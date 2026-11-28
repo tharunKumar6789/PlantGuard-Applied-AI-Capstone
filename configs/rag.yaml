@@ -1,0 +1,56 @@
+# M3 document corpus settings. Phase 2: ingestion and chunking only (no embeddings, no index yet).
+# Kept separate from app.yaml so the M1/M2 configuration stays unchanged. Paths are relative to the
+# project root. Ingestion reads only corpus_dir plus the asset registry below.
+ingestion:
+  corpus_dir: data/plantguard/corpus
+  # Asset registry, used only to derive asset metadata (class codes and the machine tags of each class).
+  asset_classes_path: data/plantguard/mock_api/asset_classes.csv
+  assets_path: data/plantguard/mock_api/assets.csv
+  output_dir: data/processed/plantguard
+  # Read the PDF copies of the Markdown documents to attach page numbers to chunks (PDFs are not indexed).
+  pdf_page_references: true
+
+chunking:
+  # A numbered section up to max_chars is one chunk; longer sections are split at block boundaries.
+  max_chars: 1500
+  # Characters of whole sentences/paragraphs repeated between consecutive parts of one split section.
+  overlap_chars: 200
+
+# M3 Phase 3: embeddings and the local vector index. Only chunks.jsonl produced by ingestion is indexed
+# (its SHA-256 must match ingestion_report.json); memory records and evaluation data are never indexed.
+embeddings:
+  # LiteLLM "provider/model". The key comes from GEMINI_API_KEY in .env, never from this file.
+  model: gemini/gemini-embedding-001
+  dimension: 768
+  # Texts per request (Gemini batchEmbedContents accepts up to 100). Kept small: the first build attempt
+  # sent 100 texts (~24-32k tokens) in one request and was rejected with HTTP 429.
+  batch_size: 20
+  # Estimated tokens per request (characters / 3, a high estimate); a batch stops at either limit.
+  max_batch_tokens: 8000
+  # Pause between request starts: 21 s means at most 3 requests (~24k estimated tokens) per minute.
+  min_seconds_between_requests: 21
+  # Retries for temporary failures only (per-minute rate limit, server error, timeout). Daily or zero
+  # quota, disabled API, billing and key errors are never retried.
+  max_retries: 2
+  backoff_base_seconds: 30
+  # A provider retry delay longer than this stops the run instead of waiting.
+  backoff_max_seconds: 90
+  document_task_type: RETRIEVAL_DOCUMENT
+  query_task_type: RETRIEVAL_QUERY
+  request_timeout_seconds: 60
+  # Longer texts are rejected, never silently truncated (model limit: 2,048 tokens).
+  max_input_chars: 6000
+
+index:
+  # Qdrant local mode: an on-disk folder, one process at a time.
+  path: runtime/qdrant
+  collection: plantguard_corpus
+  chunks_path: data/processed/plantguard/chunks.jsonl
+  documents_path: data/processed/plantguard/documents.jsonl
+  report_path: data/processed/plantguard/ingestion_report.json
+
+retrieval:
+  top_k: 5
+  max_top_k: 20
+  # Hits scoring below this cosine similarity are dropped; null keeps every hit.
+  score_threshold: null

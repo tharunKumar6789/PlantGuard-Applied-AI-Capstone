@@ -1,0 +1,32 @@
+{
+ "digests_equal": true,
+ "explanation": "The results digest is a SHA-256 over every observation without its duration and trace ID (harness.stable). Raw differences are limited to the fields listed, which are excluded by design.",
+ "normalized_differences": [],
+ "normalized_results_equal": true,
+ "raw_observation_fields_that_differ": {
+  "duration_ms": 20,
+  "trace": 15
+ },
+ "run1": {
+  "finished": "2026-11-26T15:41:32+00:00",
+  "results_digest": "9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
+  "results_sha256": "a845c9cb532cd2d982fd67cee9704515186d88c5fa2a606582d2f89075102f4f",
+  "started": "2026-11-26T15:41:15+00:00"
+ },
+ "run2": {
+  "finished": "2026-11-26T15:41:50+00:00",
+  "results_digest": "9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
+  "results_sha256": "647d6e1171b3e10be883ea92850cb28f57ba70b4f20c8ecc0b49d110c8eb165b",
+  "started": "2026-11-26T15:41:33+00:00"
+ },
+ "same_inputs": {
+  "combined_fingerprint": [
+   "bde3c39d179c26a84d1f337bd573c9fa1d6643cf520b4213159ae3a21b058887",
+   "bde3c39d179c26a84d1f337bd573c9fa1d6643cf520b4213159ae3a21b058887"
+  ],
+  "dataset_sha256": [
+   "f4cebfd4915aac75ebfbf68ea32e8ee424c050ba7804f3706b8f7fcda631ff70",
+   "f4cebfd4915aac75ebfbf68ea32e8ee424c050ba7804f3706b8f7fcda631ff70"
+  ]
+ }
+}

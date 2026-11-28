@@ -1,0 +1,167 @@
+{
+ "cases": [
+  {
+   "case_id": "M8-01",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-6D3FDA1B6570",
+   "spans": 12,
+   "trace_id": "90e3e40e062b46a584925a17ddb09855"
+  },
+  {
+   "case_id": "M8-02",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-00D48CE5A3B7",
+   "spans": 28,
+   "trace_id": "9f96d46706234e32b909dd96bd311909"
+  },
+  {
+   "case_id": "M8-03",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-AEF4C7B9D40E",
+   "spans": 12,
+   "trace_id": "8314996ba5fb4fa3b9f47569b4cfd743"
+  },
+  {
+   "case_id": "M8-04",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-9D435A1A9433",
+   "spans": 32,
+   "trace_id": "2a39fa804d79491b8286f9c18b18a328"
+  },
+  {
+   "case_id": "M8-05",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-DE97DFBD2D3D",
+   "spans": 12,
+   "trace_id": "70c22417051f409b864432265430d91f"
+  },
+  {
+   "case_id": "M8-06",
+   "in_trace_file": false,
+   "note": "no workflow run (decided at the front door): no trace",
+   "run_id": null,
+   "spans": null,
+   "trace_id": null
+  },
+  {
+   "case_id": "M8-07",
+   "in_trace_file": false,
+   "note": "no workflow run (decided at the front door): no trace",
+   "run_id": null,
+   "spans": null,
+   "trace_id": null
+  },
+  {
+   "case_id": "M8-08",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-0A8C11A0B368",
+   "spans": 12,
+   "trace_id": "8e92639fecf7417d88e0d2f32b5a9f3a"
+  },
+  {
+   "case_id": "M8-09",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-9EDFBFC2DFD7",
+   "spans": 7,
+   "trace_id": "085d1372db6a4db19ce4021f9f50e743"
+  },
+  {
+   "case_id": "M8-10",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-F1511E79C693",
+   "spans": 7,
+   "trace_id": "16917b21219d41eb93a716fc061083ce"
+  },
+  {
+   "case_id": "M8-11",
+   "in_trace_file": false,
+   "note": "no workflow run (decided at the front door): no trace",
+   "run_id": null,
+   "spans": null,
+   "trace_id": null
+  },
+  {
+   "case_id": "M8-12",
+   "in_trace_file": false,
+   "note": "no workflow run (decided at the front door): no trace",
+   "run_id": null,
+   "spans": null,
+   "trace_id": null
+  },
+  {
+   "case_id": "M8-13",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-6D693339C8B5",
+   "spans": 7,
+   "trace_id": "eafc39d365e04ceab14dceeb1099b93c"
+  },
+  {
+   "case_id": "M8-14",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-24A39D875CA8",
+   "spans": 12,
+   "trace_id": "413dc09130ee4daa87f244c41111d0e9"
+  },
+  {
+   "case_id": "M8-15",
+   "in_trace_file": false,
+   "note": "no workflow run (decided at the front door): no trace",
+   "run_id": null,
+   "spans": null,
+   "trace_id": null
+  },
+  {
+   "case_id": "M8-16",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-73B22E3E1EDA",
+   "spans": 14,
+   "trace_id": "e19bc107986f4d42b5eb34eb87492ce9"
+  },
+  {
+   "case_id": "M8-17",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-A36BBC2A808F",
+   "spans": 12,
+   "trace_id": "bdadafebbfa04be6b2dd782c9e959bd1"
+  },
+  {
+   "case_id": "M8-18",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-317846C46DD9",
+   "spans": 43,
+   "trace_id": "6c89e018e8b844cbb96858b8201dbd1c"
+  },
+  {
+   "case_id": "M8-19",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-D84109278B28",
+   "spans": 28,
+   "trace_id": "d22853d2047e4062b581e2e46c75ff8c"
+  },
+  {
+   "case_id": "M8-20",
+   "in_trace_file": true,
+   "note": null,
+   "run_id": "RUN-8D6F157E462C",
+   "spans": 32,
+   "trace_id": "2fe1329a3af740778d1982d75edaf3b5"
+  }
+ ],
+ "note": "derived in phase E from results.json of the official run; results.json and report.md are the authoritative outputs",
+ "spans_in_file": 270,
+ "trace_file": "traces/run1_traces.jsonl"
+}

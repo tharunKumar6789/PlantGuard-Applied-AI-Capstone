@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "minor_belt_existing_order",
+  "description": "Conveyor event whose cited part already has an open order: no purchase line, escalated to a human.",
+  "record": {
+    "record_id": "PLANTGUARD-96004",
+    "event_id": "VPW-E-960004",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "Belt tracking slightly off to the left, running normally.",
+    "asset_code": "CONV-BELT",
+    "asset_tag": "VPW-CONV-BELT-01",
+    "readings": {
+      "vibration_mm_s": 2.1,
+      "temp_c": 40.0,
+      "pressure_bar": null,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-conv-belt#s3-01",
+    "text": "Measure belt tracking deviation relative to idler centerlines."
+  }
+}

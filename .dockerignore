@@ -1,0 +1,19 @@
+# PlantGuard build context (M8 phase F). Whitelist: everything is excluded unless listed below, so .env, .venv,
+# .git, data/, runtime/ (databases and state), evaluation reports and backups can never enter the image.
+*
+
+!Dockerfile
+!requirements-lock.txt
+!pyproject.toml
+!configs/
+!prompts/
+!src/
+
+# never, even inside the whitelisted folders
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.env
+**/.env.*
+**/*.sqlite3
+**/*.sqlite3-*

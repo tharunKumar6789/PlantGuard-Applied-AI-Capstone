@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "critical_compressor_approve",
+  "description": "Criticality-A air compressor event: expected to wait for human approval (approved in the demo).",
+  "record": {
+    "record_id": "PLANTGUARD-90002",
+    "event_id": "VPW-E-900002",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "FLT-01 High Airend Temp alarm on the compressor, lubricant level looks low at the sight glass.",
+    "asset_code": "AIR-COMP",
+    "asset_tag": "VPW-AIR-COMP-01",
+    "readings": {
+      "vibration_mm_s": 2.0,
+      "temp_c": 40.0,
+      "pressure_bar": 7.0,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-air-comp#s4-01",
+    "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air."
+  }
+}

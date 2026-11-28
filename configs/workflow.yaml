@@ -1,0 +1,44 @@
+# PlantGuard M5 workflow settings (docs/m5_phase0_design.md, section 6). New file: the existing configuration files
+# (app.yaml, rag.yaml, retrieval.yaml, ...) are not changed by M5. Loaded by capstone.workflows.config.
+#
+# These lists only ever ADD human approval (escalate-only). Nothing here can make an event auto-loggable: auto-log
+# needs criticality C, no quality flag, every safety signal computed and false, and an answered recommendation.
+
+routing:
+  # A recommendation that cites one of these documents is a safety recommendation (decision table row 6).
+  safety_document_slugs:
+    - lockout-tagout
+    - permit-to-work
+
+  # Deterministic term list for the recommendation text (row 6). Matching is case-insensitive, on whole words, and
+  # treats "-" and spaces alike ("zero-energy" = "zero energy").
+  safety_terms:
+    - lockout
+    - tagout
+    - LOTO
+    - permit
+    - isolation
+    - zero energy
+    - safety-critical
+    - high voltage
+    - stored energy
+
+  # M1 quality flags that mean the record disagrees with itself about WHICH machine it is (row 3: clarify).
+  identity_conflict_flags:
+    - ASSET_CODE_TAG_MISMATCH
+    - TEXT_ASSET_MISMATCH
+
+  # M1 provisional triage priorities that escalate to human approval (row 7). The M1 assessment is escalate-only:
+  # it can add approval and can never remove it.
+  triage_escalation_priorities:
+    - P1
+
+context:
+  # Hours of sensor history summarised by the existing M2 get_sensor_history tool (1-720).
+  sensor_history_hours: 168
+  # Most recent plant-history records read (read-only) for the asset (1-50).
+  history_limit: 10
+
+recommendation:
+  # Characters of the record's text used in the question for the M4 answer pipeline (50-1500).
+  max_symptom_chars: 600

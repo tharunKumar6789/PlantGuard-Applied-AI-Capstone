@@ -1,0 +1,4 @@
+{
+  "_purpose": "Evaluator-side reviewer notes on golden cases found during M4 P1 validation. The golden set itself is frozen and NOT modified; these notes are reported for human review only and never reach the system under test.",
+  "PLANTGUARD-EV-903": "The AIR-COMP manual's torque table (section 6) lists airend mounting, motor foot, check-valve cover, busbar and taper-lock bushing torques but no bearing-replacement torque. The expected behaviour ('retrieves the torque figure from the AIR-COMP manual') may not be answerable as worded; confirm the intended figure before final scoring."
+}

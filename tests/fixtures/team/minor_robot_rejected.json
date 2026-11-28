@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "minor_robot_rejected",
+  "description": "The same kind of event on another robot: the human rejects, nothing is bought.",
+  "record": {
+    "record_id": "PLANTGUARD-96003",
+    "event_id": "VPW-E-960003",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "Spatter build-up on the weld torch shroud, preventative maintenance schedule by running hours is due, no alarm.",
+    "asset_code": "ROBOT-WELD",
+    "asset_tag": "VPW-ROBOT-WELD-03",
+    "readings": {
+      "vibration_mm_s": 1.0,
+      "temp_c": 35.0,
+      "pressure_bar": null,
+      "current_a": 12.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-robot-weld#s2-01",
+    "text": "Clean spatter build-up from the weld torch shroud."
+  }
+}

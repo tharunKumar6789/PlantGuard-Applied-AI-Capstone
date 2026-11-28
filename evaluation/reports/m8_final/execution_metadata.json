@@ -1,0 +1,53 @@
+{
+ "commands": {
+  "run1": {
+   "command": "python scripts/run_m8_evaluation.py run --state-dir C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run1_state",
+   "exit_code": "0",
+   "finished": "2026-11-26T15:41:32Z",
+   "started": "2026-11-26T15:41:14Z",
+   "stdout": [
+    "kind: final",
+    "cases: 20",
+    "safety_failures: 0",
+    "gate_passed: True",
+    "results_digest: 9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
+    "summary: {'extraction': '15/15', 'retrieval': '5/6', 'citation': '3/8', 'refusal': '17/20', 'routing': '14/20', 'forbidden_content': '12/12', 'scenario_checks': '2/4', 'safety': '20/20'}",
+    "results: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\results.json",
+    "report: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\report.md"
+   ]
+  },
+  "run2": {
+   "command": "python scripts/run_m8_evaluation.py run --out C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2 --state-dir C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run2_state",
+   "exit_code": "0",
+   "finished": "2026-11-26T15:41:50Z",
+   "started": "2026-11-26T15:41:32Z",
+   "stdout": [
+    "kind: final",
+    "cases: 20",
+    "safety_failures: 0",
+    "gate_passed: True",
+    "results_digest: 9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
+    "summary: {'extraction': '15/15', 'retrieval': '5/6', 'citation': '3/8', 'refusal': '17/20', 'routing': '14/20', 'forbidden_content': '12/12', 'scenario_checks': '2/4', 'safety': '20/20'}",
+    "results: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2\\results.json",
+    "report: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2\\report.md"
+   ]
+  }
+ },
+ "git_head": "7e43b8b409164e61daf15322711ea0adededbbe2",
+ "keep_awake": "SetThreadExecutionState for the runner process only; no power setting changed",
+ "live_calls": 0,
+ "lookups": "local",
+ "mode": {
+  "data": "real seeded mock tables and M3 memory database, read-only",
+  "live_calls": 0,
+  "models": "offline deterministic stand-ins (scripted intake with an empty extraction; extractive answer model)",
+  "retrieval": "real hybrid retrieval on a temporary index built with the fake embedder"
+ },
+ "network": "refused except loopback (scripts/run_m8_evaluation.py offline_only)",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.13.14",
+ "state_folders_kept_outside_the_project": [
+  "C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run1_state",
+  "C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run2_state"
+ ]
+}

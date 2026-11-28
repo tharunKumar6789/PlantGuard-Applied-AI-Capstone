@@ -1,0 +1,51 @@
+{
+  "records": 200,
+  "ok": 200,
+  "failed": 0,
+  "not_processed": 0,
+  "by_source": {
+    "inspection": {
+      "ok": 22
+    },
+    "operator_report": {
+      "ok": 50
+    },
+    "sensor_alarm": {
+      "ok": 94
+    },
+    "shift_log": {
+      "ok": 34
+    }
+  },
+  "failure_kinds": {},
+  "failed_record_ids": [],
+  "attempts": {
+    "1": 200
+  },
+  "usage": {
+    "llm_calls_recorded": 200,
+    "prompt_tokens": 258960,
+    "completion_tokens": 12639,
+    "known_cost_usd": 0.1092855,
+    "results_with_unknown_cost": 0,
+    "cost_complete": true,
+    "latency_seconds": {
+      "mean": 3.184,
+      "median": 2.851,
+      "p95": 6.194,
+      "max": 18.646
+    }
+  },
+  "quality_flags": {
+    "checks": {
+      "PHYSICALLY_IMPOSSIBLE": 15,
+      "READINGS_ABSENT": 2,
+      "READING_NOT_REPORTED": 38,
+      "SENSOR_FAULT_VALUE": 6
+    },
+    "reconciliation": {
+      "CONTRADICTION": 5,
+      "TEXT_READING_MISMATCH": 1
+    }
+  }
+}

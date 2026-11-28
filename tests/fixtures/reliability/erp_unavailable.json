@@ -1,0 +1,1 @@
+{"description": "Every inventory and purchase-order lookup fails: the ERP is not available.", "inject": [{"dependency": "erp", "mode": "unavailable"}]}

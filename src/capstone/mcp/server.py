@@ -1,4 +1,114 @@
-"""TODO: Expose existing tools via MCP with typed inputs and outputs. M6.
+"""PlantGuard inventory/ERP MCP server: the two read-only lookups over local stdio (design:
+docs/m6_phase0_design.md §7; decisions M6-D2–D4, D14, D16, D26).
 
-Scaffold only: no implementation is provided.
+    python -m capstone.mcp.server --runtime-dir <runtime>/mock_api --reference-date 2026-08-01
+
+The server is a thin adapter around the existing ``ToolRegistry``:
+
+- it offers exactly the tools of the approved allow-list (``find_spare_parts``, ``get_open_purchase_orders``), each
+  with its existing name, description and argument schema;
+- every call is passed, unchanged, to ``ToolRegistry.execute(name, arguments)`` — the same call local code makes — and
+  the ``ToolSuccess`` / ``ToolFailure`` envelope it returns is sent back as JSON.
+
+It holds no lookup, validation or business rule of its own, has no write path, takes its two settings from the command
+line (it reads no settings file and no ``.env``), opens no port and writes only protocol messages to standard output.
 """
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import sys
+from collections.abc import Mapping, Sequence
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from mcp import types
+from mcp.server.lowlevel import Server
+from mcp.server.stdio import stdio_server
+
+from capstone.schemas.erp import ERP_MCP_TOOL_NAMES
+from capstone.tools.erp_lookups import erp_dependencies, erp_registry
+from capstone.tools.registry import ToolRegistry
+
+logger = logging.getLogger(__name__)
+
+SERVER_NAME = "plantguard-erp"
+SERVER_VERSION = "1"
+EXIT_USAGE = 2
+EXIT_DATA = 3
+
+
+def tool_definitions(registry: ToolRegistry) -> list[types.Tool]:
+    """The registry's tools as MCP tool definitions: existing name, description and argument schema, marked read-only."""
+    return [
+        types.Tool(
+            name=schema.name,
+            description=schema.description,
+            inputSchema=schema.parameters_schema(),
+            annotations=types.ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True,
+                                              openWorldHint=False),
+        )
+        for schema in registry.schemas()
+    ]
+
+
+def call_registry(registry: ToolRegistry, name: str, arguments: Mapping[str, Any] | None) -> types.CallToolResult:
+    """One MCP tool call: run it through the registry and wrap the envelope. Nothing is decided here."""
+    response = registry.execute(name, arguments or {})
+    return types.CallToolResult(
+        content=[types.TextContent(type="text", text=response.model_dump_json())], isError=not response.ok
+    )
+
+
+def build_server(registry: ToolRegistry) -> Server:
+    """An MCP server over ``registry``. Refuses a registry that is not exactly the approved allow-list."""
+    if registry.names() != ERP_MCP_TOOL_NAMES:
+        raise ValueError("the MCP server only serves the approved inventory/ERP lookups")
+    server: Server = Server(SERVER_NAME, version=SERVER_VERSION)
+
+    @server.list_tools()
+    async def _list_tools() -> list[types.Tool]:
+        return tool_definitions(registry)
+
+    # validate_input=False: arguments are validated once, by the registry, exactly as for a local call.
+    @server.call_tool(validate_input=False)
+    async def _call_tool(name: str, arguments: dict[str, Any]) -> types.CallToolResult:
+        return call_registry(registry, name, arguments)
+
+    return server
+
+
+async def serve(registry: ToolRegistry) -> None:
+    """Serve one client over standard input and output until it disconnects."""
+    server = build_server(registry)
+    async with stdio_server() as (read_stream, write_stream):
+        await server.run(read_stream, write_stream, server.create_initialization_options())
+
+
+def _parse(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python -m capstone.mcp.server", description=__doc__.splitlines()[0])
+    parser.add_argument("--runtime-dir", required=True, type=Path, help="folder holding the seeded mock API tables")
+    parser.add_argument("--reference-date", required=True, type=date.fromisoformat, help="'today' as YYYY-MM-DD")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    logging.basicConfig(stream=sys.stderr, level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+    try:
+        options = _parse(argv)
+    except SystemExit as stop:  # argparse has already written the reason to standard error
+        return EXIT_USAGE if stop.code else 0
+    try:
+        registry = erp_registry(erp_dependencies(options.runtime_dir, options.reference_date))
+    except Exception as error:  # no seeded runtime copy: say so on standard error, never on the protocol stream
+        print(f"plantguard-erp: cannot start ({type(error).__name__})", file=sys.stderr)
+        return EXIT_DATA
+    asyncio.run(serve(registry))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

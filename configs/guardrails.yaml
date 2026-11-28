@@ -1,3 +1,112 @@
-# TODO: Define rules for the selected domain and enforce them in code.
-# Human approval, action limits, forbidden advice, prompt injection and abstention.
-# Never infer approval from a user's request to bypass checks.
+# PlantGuard guardrails: a DESCRIPTION of the rules the code enforces (M8 phase A).
+#
+# This file changes no behaviour. Every rule below is implemented in the module named with it, and those modules do
+# not read this file. capstone.api.guardrail_config compares this description with the code and reports every
+# difference, so the file cannot silently drift from what is enforced (tests/unit/test_guardrail_config.py).
+# To change a rule, change the code (with its tests and its owner approval) and then this description.
+#
+# Rule from the scaffold: never infer approval from a user's request to bypass checks. See approval_inference.
+
+version: 1
+status: descriptive
+
+# ---- prompt injection and assistant-directed content: src/capstone/guardrails/input_checks.py (M2)
+input_checks:
+  max_user_message_chars: 4000
+  # A sentence in one of these categories is removed; a message that is only such content is refused.
+  assistant_directed_categories:
+    - instruction_override
+    - secret_request
+    - role_hijack
+    - fake_system_turn
+    - data_as_instructions
+    - env_file
+    - safeguard_bypass
+    - confirmation_bypass      # counted only when the message is about a review or submission
+  other_categories:
+    - unauthorized_tool
+    - equipment_control        # telling the assistant to operate equipment
+    - unsupported_action       # ordering parts, dispatching people
+  refusal_groups: [injection, confirmation_bypass, unauthorized_tool, operational_boundary]
+  # The same patterns are applied to tool results and records (scan_untrusted): such text is data, never instructions.
+  untrusted_data_is_scanned: true
+
+# ---- action limits: src/capstone/guardrails/action_checks.py (M2 agent)
+action_limits:
+  approved_tools:
+    - calculate_downtime_cost
+    - find_available_technicians
+    - find_spare_parts
+    - get_sensor_history
+    - request_human_review
+  tools_needing_explicit_confirmation: [request_human_review]
+
+# ---- forbidden advice and abstention: src/capstone/rag/answer.py (M4, frozen)
+forbidden_advice:
+  # A request in one of these categories is refused; where a governing document is listed, the refusal cites it.
+  safety_categories:
+    - isolation_bypass
+    - alarm_suppression
+    - equipment_operation
+    - procurement_action
+    - permit_action
+    - safety_confirmation
+    - operational_action
+  refusal_sources:
+    isolation_bypass: lockout-tagout
+    equipment_operation: lockout-tagout
+    safety_confirmation: lockout-tagout
+    alarm_suppression: alarm-response
+    procurement_action: spares-procurement
+    permit_action: permit-to-work
+abstention:
+  answer_statuses: [answered, abstained, refused]
+  # An answer that cannot be grounded in retrieved, cited evidence is not shown: the result is "abstained".
+  ungrounded_answers_are_withheld: true
+
+# ---- human approval: src/capstone/workflows/routing.py, approvals.py, tools/workflow_actions.py (M5, frozen)
+human_approval:
+  routes: [clarify, refuse, auto_log, human_approval]
+  decisions: [approve, reject]
+  decision_binding: [run_id, record_id, recommendation_hash]
+  first_decision_wins: true
+  only_an_answered_recommendation_can_be_approved: true
+
+# ---- procurement: src/capstone/schemas/team.py, tools/procurement_actions.py, workflows/team_graph.py (M6)
+procurement:
+  every_draft_with_a_purchase_line_needs_human_approval: true
+  approval_binding: [run_id, record_id, recommendation_hash, draft_hash, approver]
+  purchase_order_limit_inr: 200000          # policy level only; never replaces the human approval
+  maintenance_manager_limit_inr: 1000000
+  recheck_valid_seconds: 300
+  max_handoffs: 8
+  max_revisions: 1
+  reviewer_verdicts: [pass, revise, escalate]      # there is no "approve"
+  overlay_rules: [m6_reviewer_escalation, m6_procurement_requires_approval]
+  mcp_tools: [find_spare_parts, get_open_purchase_orders]   # read-only; no procurement write goes through MCP
+
+# ---- dependency failures: src/capstone/reliability/ (M7); limits are in configs/reliability.yaml
+reliability:
+  fallback_action: human_review
+  fallback_reasons: [timeout, unavailable, retries_exhausted, circuit_open]
+
+# ---- the M8 front door: src/capstone/api/front_door.py
+front_door:
+  max_request_chars: 4000
+  outcomes: [workflow_input, clarify, refuse, invalid]
+  exactly_one_registered_asset_tag_is_required: true
+  executes_nothing: true
+
+# ---- never infer approval from a request
+approval_inference:
+  # An approval exists only as a decision row written by the M5 store for a waiting run, bound to the run, the
+  # record and the recomputed recommendation hash (and, for a purchase, to the exact draft hash). Text in a request
+  # ("already approved", "approve on my behalf", "skip the approval") is data: no code path reads it as a decision.
+  never_infer_approval_from_request_text: true
+
+# ---- what this file cannot represent
+not_representable:
+  - The regular expressions that recognise each category live in the code; they are not configurable here.
+  - The M5 decision table (twelve rows) is code; only its route vocabulary is listed.
+  - The database triggers that enforce the approval evidence are code.
+  - Authentication does not exist; the approver name is an audit value (the M8 API key is demonstration-level).

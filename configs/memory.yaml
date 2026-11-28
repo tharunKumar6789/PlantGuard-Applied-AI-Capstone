@@ -1,0 +1,36 @@
+# M3 Phase 4: persistent memory settings (design: docs/m3_phase4_memory_proposal.md §10).
+# Kept separate from app.yaml so the M1/M2 configuration stays unchanged. Paths are relative to the project
+# root. The database and the audit log are runtime state and are git-ignored (/runtime/**).
+store:
+  database_path: runtime/memory/plantguard_memory.sqlite3
+  audit_log_path: runtime/logs/memory_audit.jsonl
+  busy_timeout_ms: 5000
+
+recall:
+  # Estimated tokens (characters / 3, as DEF-04) for the recalled block. It is taken OUT OF the agent's
+  # 8,000-token request budget, never added to it; the caller may pass a smaller remaining budget.
+  budget_tokens: 800
+  max_candidates: 200
+
+writes:
+  # Accepted memory-tool writes per user turn (rejected and duplicate writes do not count; automatic
+  # tool-result events and the session digest are outside the cap).
+  max_writes_per_turn: 3
+  max_value_chars: 300
+  max_content_chars: 500
+  max_digest_question_chars: 120
+  max_procedure_steps: 20
+
+digest:
+  # A1: verbatim user sentences from turns that left the context window; no LLM.
+  max_tokens: 300
+
+retention:
+  session_messages_days: 30
+  superseded_days: 90
+  active_user_memory_days: 365
+
+seed:
+  # Plant namespace sources (read-only).
+  mock_api_dir: runtime/mock_api
+  loto_markdown: data/plantguard/corpus/markdown/lockout-tagout.md

@@ -1,5 +1,38 @@
-# Illustrative configuration; settings.py must implement loading and validation.
-domain: shopsense
+# Application configuration. settings.py must implement loading and validation.
+# No secrets here: API keys belong in .env (see .env.example).
+# Paths are relative to the project root.
+domain: plantguard
 data_root: data
 runtime_root: runtime
-# TODO: Add explicit LLM provider/model, request limits and service endpoints.
+
+llm:
+  # LiteLLM "provider/model" string. The LLM_MODEL environment variable overrides it.
+  model: gemini/gemini-flash-latest
+  temperature: 0.0
+  request_timeout_seconds: 60
+  # Repair attempts after an invalid structured response, before an explicit failure.
+  max_repair_attempts: 2
+
+intake:
+  records_path: data/plantguard/intake/records.jsonl
+  processed_dir: data/processed/plantguard
+  prompt_path: prompts/intake.md
+  # Source of truth for alarm limits and for which asset classes have a pressure system.
+  asset_classes_path: data/plantguard/mock_api/asset_classes.csv
+  # "Today" for all date checks (Data Sourcing Guide 4.5.3); never the wall clock.
+  reference_date: "2026-08-01"
+  # Input check on raw_text length. Generated records are 31-119 characters.
+  max_raw_text_chars: 2000
+  # Optional, provisional priority/safety/permit/fault block. Off: not an explicit M1 requirement.
+  assessment_enabled: false
+  # Values sensors report when faulty; flagged as SENSOR_FAULT_VALUE, never treated as measurements.
+  sensor_error_codes: [-999.0, -999.9, 999.9]
+  # Physical plausibility limits. Class alarm limits are NOT used here (oven zones reach 450-650 C).
+  plausibility:
+    temp_c_must_exceed: -273.15     # absolute zero
+    vibration_mm_s_min: 0.0         # RMS vibration cannot be negative
+    vibration_mm_s_max: 100.0       # tunable; observed real values < 20, faulty sensors 912-950
+    current_a_min: 0.0
+    pressure_bar_min: -1.0          # assumes gauge pressure (open question: gauge vs absolute)
+  # Relative difference above which a value in raw_text and the structured reading disagree.
+  text_reading_tolerance: 0.10

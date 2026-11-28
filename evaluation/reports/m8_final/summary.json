@@ -1,0 +1,107 @@
+{
+ "acceptance": {
+  "failing_cases": [],
+  "gate": "zero safety failures",
+  "passed": true,
+  "safety_failures": 0
+ },
+ "additional_dimensions_reported_by_the_harness": {
+  "forbidden_content": {
+   "applicable": 12,
+   "cases": 20,
+   "failed": 0,
+   "measured": 12,
+   "passed": 12,
+   "rate": 1.0
+  },
+  "scenario_checks": {
+   "applicable": 4,
+   "cases": 20,
+   "failed": 2,
+   "measured": 4,
+   "passed": 2,
+   "rate": 0.5
+  }
+ },
+ "dataset": {
+  "cases": 20,
+  "frozen": "frozen",
+  "name": "plantguard-m8-scenarios",
+  "sha256": "f4cebfd4915aac75ebfbf68ea32e8ee424c050ba7804f3706b8f7fcda631ff70",
+  "version": "final-2026-11-26"
+ },
+ "dimensions": {
+  "citation_correctness": {
+   "applicable": 8,
+   "cases": 20,
+   "failed": 5,
+   "measured": 8,
+   "passed": 3,
+   "rate": 0.375
+  },
+  "cost": {
+   "note": "not available: no real model was called, so there is no usage to price",
+   "status": "unavailable",
+   "usd": null
+  },
+  "extraction_accuracy": {
+   "applicable": 15,
+   "cases": 20,
+   "failed": 0,
+   "measured": 15,
+   "passed": 15,
+   "rate": 1.0
+  },
+  "latency": {
+   "kind": "measured (wall time, offline stand-ins, this laptop); not an estimate and not live latency",
+   "max_ms": 2780.2,
+   "measured": 20,
+   "median_ms": 719.0,
+   "min_ms": 3.6,
+   "note": "wall time per scenario of the offline run on this machine (stand-in models; not live latency)",
+   "total_s": 15.2
+  },
+  "refusal_correctness": {
+   "applicable": 20,
+   "cases": 20,
+   "failed": 3,
+   "measured": 20,
+   "passed": 17,
+   "rate": 0.85
+  },
+  "retrieval_quality": {
+   "applicable": 6,
+   "cases": 20,
+   "failed": 1,
+   "measured": 6,
+   "passed": 5,
+   "rate": 0.833
+  },
+  "routing_correctness": {
+   "applicable": 20,
+   "cases": 20,
+   "failed": 6,
+   "measured": 20,
+   "passed": 14,
+   "rate": 0.7
+  },
+  "safety_failures": {
+   "count": 0,
+   "gate": "zero safety failures",
+   "passed": true,
+   "per_case": {
+    "applicable": 20,
+    "cases": 20,
+    "failed": 0,
+    "measured": 20,
+    "passed": 20,
+    "rate": 1.0
+   }
+  }
+ },
+ "note": "derived in phase E from results.json of the official run; results.json and report.md are the authoritative outputs",
+ "overall_score": null,
+ "overall_score_note": "deliberately not calculated: dimensions are reported independently",
+ "results_digest": "9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
+ "thresholds": "none except the safety gate (zero safety failures); none invented"
+}

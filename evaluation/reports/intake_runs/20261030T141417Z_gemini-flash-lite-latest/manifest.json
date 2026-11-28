@@ -1,0 +1,80 @@
+{
+  "run_id": "20261030T141417Z_gemini-flash-lite-latest",
+  "status": "completed",
+  "created_at": "2026-10-30T14:14:17.638058Z",
+  "updated_at": "2026-10-30T14:40:14.515118Z",
+  "records_path": "data/plantguard/intake/records.jsonl",
+  "record_lines": 200,
+  "fingerprint": {
+    "records_sha256": "B3CE5B1D3EF253850E868393F99D3979B1742650677EE66A8114EC4A49D36789",
+    "prompt_sha256": "65ADABAFCE25938268612145AB7023E5520D788067342D22662ABB16E8A840B3",
+    "model": "gemini/gemini-flash-lite-latest",
+    "temperature": 0.0,
+    "max_repair_attempts": 2,
+    "intake_rules": {
+      "reference_date": "2026-08-01",
+      "max_raw_text_chars": 2000,
+      "assessment_enabled": false,
+      "sensor_error_codes": [
+        -999.0,
+        -999.9,
+        999.9
+      ],
+      "plausibility": {
+        "temp_c_must_exceed": -273.15,
+        "vibration_mm_s_min": 0.0,
+        "vibration_mm_s_max": 100.0,
+        "current_a_min": 0.0,
+        "pressure_bar_min": -1.0
+      },
+      "text_reading_tolerance": 0.1,
+      "pressure_classes": [
+        "AIR-COMP",
+        "CHILLER",
+        "HYD-PRESS",
+        "PUMP-CENT"
+      ]
+    }
+  },
+  "llm_request_timeout_seconds": 60.0,
+  "use_system_truststore": true,
+  "git": {
+    "commit": "7e43b8b409164e61daf15322711ea0adededbbe2",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.13.15",
+    "litellm": "1.106.6",
+    "pydantic": "2.14.2"
+  },
+  "sessions": [
+    {
+      "started_at": "2026-10-30T14:14:17.831971Z",
+      "finished_at": "2026-10-30T14:15:19.075374Z",
+      "status": "limit_reached",
+      "options": {
+        "limit": 10,
+        "delay_seconds": 4.0,
+        "max_consecutive_provider_errors": 5,
+        "retry_failed": false
+      },
+      "processed": 10,
+      "skipped_existing": 0
+    },
+    {
+      "started_at": "2026-10-30T14:17:16.358154Z",
+      "finished_at": "2026-10-30T14:40:14.515080Z",
+      "status": "completed",
+      "options": {
+        "limit": null,
+        "delay_seconds": 4.0,
+        "max_consecutive_provider_errors": 5,
+        "retry_failed": false
+      },
+      "processed": 190,
+      "skipped_existing": 10
+    }
+  ],
+  "records_unchanged": true,
+  "results_in_file": 200
+}

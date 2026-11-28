@@ -6,11 +6,40 @@ build-backend = "setuptools.build_meta"
 name = "applied-ai-capstone-starter"
 version = "0.1.0"
 description = "Empty educational scaffold for IIT Hyderabad Applied AI capstones"
-requires-python = ">=3.10"
-dependencies = []
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "litellm==1.106.6",
+    "pydantic==2.14.2",
+    "python-dotenv==1.2.4",
+    "pyyaml==6.0.3",
+    # M3: local on-disk vector index (Qdrant local mode).
+    "qdrant-client==1.20.0",
+    # M5: workflow orchestration and persistent checkpoints (LangGraph + SQLite saver).
+    "langgraph==1.2.20",
+    "langgraph-checkpoint-sqlite==3.1.3",
+    # M6: MCP server and client over stdio (the MCP SDK). On Windows it pulls pywin32 through its own marker.
+    "mcp==1.30.0",
+    # M8: HTTP API. Installed with the M6 set on 2026-11-24 (one reviewed resolution); first used in M8.
+    "fastapi==0.162.2",
+    "uvicorn==0.54.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "openpyxl==3.1.5"]
+# Reads the human-review workbook (scripts/import_review_workbook.py).
+review = ["openpyxl==3.1.5"]
+# Opt-in: use the OS certificate store (e.g. behind antivirus HTTPS scanning).
+local-tls = ["truststore==0.10.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Lets tests import the repository-level evaluation/ package, which is not installed.
+pythonpath = ["."]
+markers = ["live: calls a real LLM provider; run explicitly with -m live"]
+addopts = "-m 'not live'"
 
 # Add and pin the dependencies you actually use as milestones progress.
 # Evaluation/scripts remain repository-level tooling, outside this package.

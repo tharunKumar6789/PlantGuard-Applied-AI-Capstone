@@ -1,0 +1,1 @@
+{"description": "The sensor feed times out on every call.", "inject": [{"dependency": "sensor_feed", "mode": "timeout"}]}

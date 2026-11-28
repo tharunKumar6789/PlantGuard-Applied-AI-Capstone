@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "minor_belt_nothing_to_buy",
+  "description": "Minor criticality-C conveyor event whose cited parts are all in stock: reviewed, then auto-logged.",
+  "record": {
+    "record_id": "PLANTGUARD-96001",
+    "event_id": "VPW-E-960001",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "Drive pulley elastomeric seals look worn, PM-9000 major overhaul is due, running normally.",
+    "asset_code": "CONV-BELT",
+    "asset_tag": "VPW-CONV-BELT-01",
+    "readings": {
+      "vibration_mm_s": 2.1,
+      "temp_c": 40.0,
+      "pressure_bar": null,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-conv-belt#s3-02",
+    "text": "Replace all dynamic elastomeric seals at the major overhaul."
+  }
+}

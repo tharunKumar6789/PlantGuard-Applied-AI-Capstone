@@ -1,0 +1,24 @@
+# PlantGuard M7 reliability limits (owner decisions M7-D4 to D6; values approved 2026-11-25). New file: no existing
+# configuration file is changed by M7. Loaded by capstone.reliability.retries.load_reliability_config, which refuses
+# unknown keys and anything outside the ranges given here, so no setting can make retries unbounded.
+
+retries:
+  # Calls per dependency request, the first one included. Range 1-5. Only TRANSIENT failures are retried (timeout,
+  # broken pipe, service not available); invalid arguments, unknown parts and data errors never are.
+  max_attempts: 3
+  # Seconds to wait before each retry: exactly max_attempts - 1 values, each 0-10.
+  waits_s: [0.25, 0.5]
+
+timeouts:
+  # Seconds, each 0.1-60.
+  sensor_s: 2.0       # one sensor-feed lookup
+  mcp_call_s: 5.0     # one inventory or purchase-order lookup through the MCP server
+  mcp_start_s: 20.0   # starting the MCP server process
+
+circuit_breaker:
+  # Failed calls in a row (each already retried) that open the breaker. Range 1-10.
+  failure_threshold: 3
+  # Seconds the breaker stays open before one trial call is allowed. Range 1-600.
+  open_seconds: 30
+  # Trial calls in the half-open state. Fixed at 1.
+  trial_calls: 1

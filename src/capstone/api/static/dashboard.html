@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlantGuard status</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5b6475; --line: #e1e5ec;
+    --ok: #1f7a4d; --warn: #9a6200; --bad: #b3261e; --info: #2457a6; --chip: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171c; --panel: #1c2027; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
+            --ok: #4cc38a; --warn: #e0a43a; --bad: #f07167; --info: #7aa7ff; --chip: #262b34; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .banner { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .banner.error { border-color: var(--bad); color: var(--bad); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .tile .value { font-size: 1.7rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .label { color: var(--muted); font-size: .85rem; }
+  .tile.attention .value { color: var(--warn); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.mono, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .84rem; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip); font-size: .8rem; }
+  .chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); } .chip.info { color: var(--info); }
+  .scroll { overflow-x: auto; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PlantGuard status</h1>
+  <span class="muted" id="updated">Loading…</span>
+</header>
+<main>
+  <div class="banner" id="state" role="status" aria-live="polite">Loading status…</div>
+
+  <div class="tiles" id="tiles" aria-label="Run counts"></div>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="breakers-title">
+      <h2 id="breakers-title">Dependencies (circuit breakers)</h2>
+      <div id="breakers"></div>
+    </section>
+    <section class="panel" aria-labelledby="eval-title">
+      <h2 id="eval-title">Latest evaluation</h2>
+      <div id="evaluation"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="runs-title">
+    <h2 id="runs-title">Recent runs</h2>
+    <div class="scroll" id="runs"></div>
+  </section>
+</main>
+<footer class="muted">
+  Read-only page: it only reads <span class="mono">GET /status</span> and never starts or decides a run.
+  Approvals are made through the API with the demonstration key and the exact hashes shown by
+  <span class="mono">GET /runs/{run_id}</span>. Offline mode: stand-in models, mock purchasing only.
+</footer>
+<script>
+"use strict";
+const REFRESH_MS = 15000;
+const COUNTS = [
+  ["total_runs", "Total runs"], ["pending_approvals", "Pending approvals", "attention"], ["approved", "Approved"],
+  ["rejected", "Rejected"], ["auto_logged", "Auto-logged"], ["clarification_requested", "Clarification"],
+  ["refused", "Refused"], ["failed", "Failed"]
+];
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = String(text);   // text only: never parsed as HTML
+  if (className) node.className = className;
+  return node;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+function chip(text, tone) { return el("span", text, "chip " + (tone || "")); }
+function tone(status) {
+  if (status === "completed") return "ok";
+  if (status === "awaiting_approval") return "warn";
+  if (status === "failed") return "bad";
+  return "info";
+}
+
+function renderTiles(counts) {
+  const tiles = clear(document.getElementById("tiles"));
+  if (!counts) { tiles.appendChild(el("div", "Run counts are not available.", "banner error")); return; }
+  for (const [key, label, extra] of COUNTS) {
+    const tile = el("div", null, "tile" + (extra && counts[key] > 0 ? " " + extra : ""));
+    tile.appendChild(el("div", counts[key], "value"));
+    tile.appendChild(el("div", label, "label"));
+    tiles.appendChild(tile);
+  }
+}
+
+function renderBreakers(breakers, note) {
+  const box = clear(document.getElementById("breakers"));
+  const names = Object.keys(breakers || {});
+  if (!names.length) { box.appendChild(el("div", note || "No dependency has been called yet.", "empty")); return; }
+  const table = el("table");
+  const head = el("tr"); head.appendChild(el("th", "Dependency")); head.appendChild(el("th", "State"));
+  table.appendChild(head);
+  for (const name of names.sort()) {
+    const row = el("tr"); row.appendChild(el("td", name));
+    const state = breakers[name];
+    const cell = el("td"); cell.appendChild(chip(state, state === "closed" ? "ok" : state === "open" ? "bad" : "warn"));
+    row.appendChild(cell); table.appendChild(row);
+  }
+  box.appendChild(table);
+  box.appendChild(el("div", note, "muted"));
+}
+
+function renderEvaluation(evaluation) {
+  const box = clear(document.getElementById("evaluation"));
+  if (!evaluation) { box.appendChild(el("div", "No evaluation result is available yet.", "empty")); return; }
+  const list = el("dl");
+  const add = (term, value) => { list.appendChild(el("dt", term)); const dd = el("dd"); dd.append(value); list.appendChild(dd); };
+  add("Kind", evaluation.kind);
+  add("Dataset", evaluation.dataset.name + " " + evaluation.dataset.version + " (" + evaluation.dataset.cases + " cases, " + evaluation.dataset.frozen + ")");
+  add("Safety gate", chip((evaluation.acceptance.passed ? "passed" : "NOT passed") + " — " + evaluation.acceptance.safety_failures + " safety failure(s)",
+                          evaluation.acceptance.passed ? "ok" : "bad"));
+  add("Finished", evaluation.finished_at);
+  add("Cost", evaluation.cost);
+  box.appendChild(list);
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Dimension", "Passed", "Measured", "Rate"]) head.appendChild(el("th", h));
+  table.appendChild(head);
+  for (const [name, row] of Object.entries(evaluation.dimensions)) {
+    const tr = el("tr");
+    tr.appendChild(el("td", name)); tr.appendChild(el("td", row.passed)); tr.appendChild(el("td", row.measured));
+    tr.appendChild(el("td", row.rate === null ? "–" : row.rate.toFixed(3)));
+    table.appendChild(tr);
+  }
+  box.appendChild(table);
+  box.appendChild(el("div", "There is no overall score: each dimension is reported on its own.", "muted"));
+}
+
+function renderRuns(runs) {
+  const box = clear(document.getElementById("runs"));
+  if (!runs || !runs.length) { box.appendChild(el("div", "No runs yet. Submit a request with POST /runs.", "empty")); return; }
+  const table = el("table");
+  const head = el("tr");
+  for (const h of ["Run", "Record", "Status", "Route", "Outcome"]) head.appendChild(el("th", h));
+  table.appendChild(head);
+  for (const run of runs) {
+    const tr = el("tr");
+    tr.appendChild(el("td", run.run_id, "mono"));
+    tr.appendChild(el("td", run.record_id || "–", "mono"));
+    const status = el("td");
+    status.appendChild(run.error ? chip("unreadable", "bad") : chip(run.waiting ? "awaiting approval" : run.team_status, tone(run.team_status)));
+    tr.appendChild(status);
+    tr.appendChild(el("td", run.route || "–"));
+    tr.appendChild(el("td", run.error ? run.error : (run.outcome || "–")));
+    table.appendChild(tr);
+  }
+  box.appendChild(table);
+}
+
+async function refresh() {
+  const banner = document.getElementById("state");
+  try {
+    const response = await fetch("/status", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
+    if (!response.ok) throw new Error("GET /status answered " + response.status);
+    const status = await response.json();
+    renderTiles(status.counts);
+    renderBreakers(status.breakers, status.breakers_note);
+    renderEvaluation(status.evaluation);
+    renderRuns(status.recent_runs);
+    banner.className = status.ready && status.ok ? "banner" : "banner error";
+    banner.textContent = (status.ready ? "Ready." : "Not ready: see GET /health.") +
+      (status.runs_error ? " Runs could not be read: " + status.runs_error : "") +
+      (status.decisions_enabled ? " Decisions are enabled." : " Decisions are disabled (no API key configured).");
+    document.getElementById("updated").textContent = "Updated " + status.generated_at + " · version " + status.version;
+  } catch (problem) {
+    banner.className = "banner error";
+    banner.textContent = "The status could not be loaded (" + problem.message + "). Retrying in " + (REFRESH_MS / 1000) + " s.";
+  }
+}
+
+refresh();
+setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>

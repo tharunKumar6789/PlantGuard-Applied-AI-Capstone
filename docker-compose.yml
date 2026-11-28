@@ -1,2 +1,49 @@
-# TODO M8: Define the application and required services/volumes.
-# This placeholder contains no services and cannot start the application.
+# PlantGuard API (M8 phase F). STATUS: UNVERIFIED — not run (Docker is not installed on the development machine).
+# See docs/m8_deployment_guide.md.
+#
+#   PLANTGUARD_API_KEY=<16+ characters> docker compose up -d --build
+#
+# Data: the generated, git-ignored data are bind-mounted READ-ONLY from PLANTGUARD_DATA_SOURCE (default: this
+# folder), each at the exact path the application reads. runtime/ is never mounted as a whole: only its two
+# read-only subfolders are, and the writable state lives in the named volume plantguard-state.
+
+name: plantguard
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: plantguard-api:m8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"          # host loopback only; never 0.0.0.0 on the host
+    environment:
+      PLANTGUARD_STATE_DIR: /var/lib/plantguard/state
+      PLANTGUARD_API_LOOKUPS: local
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      # Taken from the shell at start; empty or shorter than 16 characters = approve/reject disabled (503).
+      PLANTGUARD_API_KEY: ${PLANTGUARD_API_KEY:-}
+    volumes:
+      - plantguard-state:/var/lib/plantguard/state
+      - ${PLANTGUARD_DATA_SOURCE:-.}/data/plantguard/mock_api:/app/data/plantguard/mock_api:ro
+      - ${PLANTGUARD_DATA_SOURCE:-.}/data/processed/plantguard:/app/data/processed/plantguard:ro
+      - ${PLANTGUARD_DATA_SOURCE:-.}/runtime/mock_api:/app/runtime/mock_api:ro
+      - ${PLANTGUARD_DATA_SOURCE:-.}/runtime/memory:/app/runtime/memory:ro
+      # Optional: the summary of the final evaluation on /status and /dashboard (holds evaluator-side values; the
+      # API shows only the summary). Remove this line to run without it.
+      - ${PLANTGUARD_DATA_SOURCE:-.}/evaluation/reports/m8_final:/app/evaluation/reports/m8_final:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=8).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  plantguard-state:

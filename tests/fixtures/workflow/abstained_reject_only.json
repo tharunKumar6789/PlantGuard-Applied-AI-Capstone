@@ -1,0 +1,24 @@
+{
+  "scenario_version": 1,
+  "name": "abstained_reject_only",
+  "description": "The answer model finds no sufficient evidence: the recommendation is abstained and can only be rejected.",
+  "record": {
+    "record_id": "PLANTGUARD-90004",
+    "event_id": "VPW-E-900004",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "Operator asks what the warranty period of the belt supplier is.",
+    "asset_code": "CONV-BELT",
+    "asset_tag": "VPW-CONV-BELT-01",
+    "readings": {
+      "vibration_mm_s": 2.1,
+      "temp_c": 40.0,
+      "pressure_bar": null,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "insufficient",
+    "reason": "the documents do not state this"
+  }
+}

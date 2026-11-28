@@ -1,443 +1,365 @@
-# Applied AI Capstone Starter
+# PlantGuard — Maintenance & Supply Chain Operations Assistant
 
-**Applied AI Professional Certification Program · IIT Hyderabad**
+**Applied AI Professional Certification Program · IIT Hyderabad · Applied AI Capstone (M1–M8)**
 
-An empty Python source-project scaffold for CareFlow, LexOps, WealthPilot,
-ShopSense and PlantGuard. Use one copy per team and implement the selected
-problem statement progressively across milestones M1–M8.
+PlantGuard turns raw plant maintenance messages (sensor alarms, operator reports, shift logs, inspections) into
+validated maintenance events, looks up the right equipment manual and plant data, recommends a grounded next step with
+citations, drafts spare-part procurement, and stops every safety-relevant action at a recorded human approval. It runs
+as a five-role agent team behind a LangGraph workflow, with local tracing, bounded retries, a circuit breaker and safe
+fallbacks, and is served through a FastAPI API with a status dashboard.
 
-## 1. What this project provides
+> **Status (2026-11-27): implementation complete for M1–M8, evidence local and not yet committed.** Everything was built
+> and tested **offline** on one Windows 11 laptop with deterministic stand-in models, mock plant data and **mock
+> purchasing only** — nothing is ordered, no supplier is contacted, nothing is paid. Some milestone items are partial or
+> await a human decision; the **Docker deployment is implemented but UNVERIFIED** (Docker is not installed on the
+> development machine). See [Status](#2-status-m1m8) and [docs/project_closure.md](docs/project_closure.md).
 
-- Importable package directories and empty Python modules with responsibility notes.
-- Separate folders for prompts, configuration, data, workflow state, evaluation and tests.
-- Data placeholders for all five toolkit domains, including the corpus, intake,
-  mock API and evaluation folders.
-- A shared milestone map and a domain-specific M1–M8 implementation guide below.
-- Git exclusions that retain scaffold folders while excluding data and secrets.
+This repository started from the programme's empty capstone scaffold. The generic scaffold guidance (all five problem
+statements, the acceptance map, evaluation rules and submission checklist) is kept unchanged in
+[docs/scaffold_reference.md](docs/scaffold_reference.md).
 
-**This is a structure reference, not an implemented solution.** There are no
-agents, API endpoints, tool functions, data loaders, evaluation metrics or
-working deployment files yet. Python modules contain docstrings only; scripts
-perform no operations. No generated records, PDFs, API keys or vendor libraries
-are bundled. Do not interpret a successful import as a working milestone.
+## Contents
 
-Assumptions: one project per team, Python 3.12+, FastAPI for
-final packaging, and the stack in the supplied problem statements: LiteLLM,
-Qdrant, LangGraph, MCP and LangFuse. Cohort dates are intentionally omitted;
-follow your current programme schedule and assessment instructions.
+1. [Overview](#1-overview) · 2. [Status M1–M8](#2-status-m1m8) · 3. [Architecture](#3-architecture) ·
+4. [Prerequisites](#4-prerequisites) · 5. [Installation](#5-installation) · 6. [Data](#6-data) ·
+7. [Configuration](#7-configuration) · 8. [Running PlantGuard](#8-running-plantguard) · 9. [API and dashboard](#9-api-and-dashboard) ·
+10. [Evaluation](#10-evaluation) · 11. [Tests](#11-tests) · 12. [Demonstrations](#12-demonstrations) ·
+13. [Docker (UNVERIFIED)](#13-docker-deployment-unverified) · 14. [Known limitations](#14-known-limitations) ·
+15. [Repository structure](#15-repository-structure) · 16. [Documentation index](#16-documentation-index)
 
-## 2. Start using the scaffold
+## 1. Overview
 
-1. Extract the ZIP and open the `applied-ai-capstone-starter/` folder.
-2. Select one domain. Keep its data folder; the other four can be removed.
-3. Update `configs/app.yaml` and `.env.example` for that domain. `shopsense` is
-   only an illustrative default, not an implemented selection mechanism.
-4. Create a Python environment from the project root:
+| Capability | Milestone | What it does |
+|---|---|---|
+| Structured intake | M1 | LLM extraction (LiteLLM, provider chosen by configuration) into a typed `MaintenanceEvent`; deterministic checks for missing fields, units, impossible readings and text/sensor contradictions |
+| Tool-using agent | M2 | Sensor history, downtime cost, spare parts, technician availability and a human-review request as deterministic, mock-backed tools; input/output/action guardrails |
+| Memory and index | M3 | Persistent, namespaced plant memory (SQLite); Qdrant index of manuals and SOPs with asset metadata |
+| Grounded answers | M4 | Hybrid search with reranking, citation validation, abstention, safety refusals with the governing SOP, PDF ingestion |
+| Workflow | M5 | LangGraph flow intake → root cause → recommendation → risk routing; minor criticality-C issues auto-logged, everything else interrupted for a persisted human approval; no repeated action on resume |
+| Agent team and MCP | M6 | Log Intake, Manual RAG, Maintenance Recommendation, Procurement and Safety Reviewer roles (≤ 8 handoffs, ≤ 1 revision); read-only ERP lookups over a local MCP server; procurement drafts approved only by their exact hash; at most one mock purchase record per run and part |
+| Observability and reliability | M7 | Local JSON tracing with run and trace IDs and redaction; bounded retries, circuit breaker and safe fallback (always ends at a human) for the sensor feed and ERP; failure injection |
+| Evaluation, guardrails, API | M8 | Front door with the M2 input guardrail; frozen 20-scenario evaluation (0 safety failures); adversarial security tests; FastAPI API with a demonstration key and a read-only dashboard; Docker files (unverified) |
 
-```bash
-python -m venv .venv
+## 2. Status M1–M8
+
+| Milestone | Status | Open items |
+|---|---|---|
+| M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 PARTIAL** (Groq comparison 135/200 processed, 66 valid); human review of reference labels pending (0/200; sheet prepared) |
+| M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6) | DEF-03, DEF-05 (low) |
+| M3 Memory + index | **PARTIAL**: C3 and A2 fixed offline, live retest not run | Paid live retest (≈ $0.047) awaits approval |
+| M4 Production RAG | PASS (real-model baseline recorded) | Golden reviewer scores await **human confirmation** |
+| M5 Workflow + checkpointing | COMPLETED | — (rule-based routing is a documented limitation) |
+| M6 Multi-agent + MCP | COMPLETED | One unconfirmed one-off test failure recorded |
+| M7 Observability + reliability | COMPLETED | Breaker state is per process |
+| M8 Evaluation, guardrails, API | Phases A–E COMPLETED; **phase F Docker UNVERIFIED**; phase G documentation done | Decisions listed in [docs/project_closure.md](docs/project_closure.md) |
+
+Latest full regression (2026-11-27): **5,324 passed, 0 failed, 3 xfailed (known defect DEF-03), 32 deselected (live
+tests)**. Detailed status: [docs/milestone_tracker.md](docs/milestone_tracker.md); evidence per item:
+[docs/milestone_checklist.md](docs/milestone_checklist.md).
+
+## 3. Architecture
+
+```text
+ request text ──► M8 front door (M2 input guardrail, exactly one registered asset tag) ──► clarify / refuse
+                         │ valid record
+                         ▼
+ M6 team graph (embeds the M5 workflow state; ≤ 8 handoffs, ≤ 1 revision)
+   Log Intake (M1)  ──► Manual RAG (M4 retrieval + answer, M3 index) ──► Maintenance Recommendation
+        │                                                                   │
+        │          M5 routing table: auto_log | human_approval | refuse     │
+        ▼                                                                   ▼
+   Procurement (read-only ERP lookups, in process or over MCP) ──► Safety Reviewer (re-verifies; pass/revise/escalate)
+                         │
+                         ▼
+ M5 action store (SQLite): auto-log record, human-review request, approval interrupt (LangGraph checkpoint)
+                         │ human decision (record ID + recommendation hash [+ draft hash])
+                         ▼
+ approved record · P5 procurement store: exact-draft confirmation, fresh stock re-check, one mock purchase record
+ M7 around it all: tracing (JSON lines), retries, circuit breaker, safe fallback, failure injection
+ M8 API (FastAPI) and dashboard over the same runner · M8 evaluation harness over the same front door and runner
 ```
 
-Activate it on Linux/macOS:
+Full description: [docs/architecture.md](docs/architecture.md).
 
-```bash
-source .venv/bin/activate
-```
+## 4. Prerequisites
 
-On Windows PowerShell:
+- **Tested:** Windows 11 Pro, CPython **3.13.14**, PowerShell. `pyproject.toml` allows Python ≥ 3.12, < 3.15, but only
+  3.13.14 was tested. Linux and macOS were **not** tested.
+- About 0.4 GB of disk for the virtual environment (measured); no GPU.
+- No API key for any offline command, test, demonstration, the API or the evaluation. A Gemini or Groq key is needed
+  only for the explicitly approved live runs (M1–M4), placed in a local `.env` that is never committed (see
+  `.env.example`).
+- Docker is **not** needed for local use.
+
+## 5. Installation
+
+From the project root:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.venv\Scripts\Activate.ps1                     # Linux/macOS: source .venv/bin/activate
+python -m pip install -r requirements.txt     # the exact 107 pinned versions (pywin32 only on Windows)
+python -m pip install --no-deps -e .           # the project itself, without changing any pin
+python -m pip check                            # expected: "No broken requirements found."
 ```
 
-On Windows Command Prompt:
+`requirements.txt` contains exactly the 107 pin lines of `requirements-lock.txt`, the authoritative lock (resolved on
+Windows/CPython 3.13); either file can be used and they must stay identical. Do not upgrade pins individually.
 
-```bat
-.venv\Scripts\activate.bat
-```
+## 6. Data
 
-Install the scaffold package:
+The generated data are **not in Git** (`.gitignore` excludes `/data/**` and `/runtime/**`; only README and `.gitkeep`
+files are tracked). A clean clone therefore needs the **data package** (`plantguard_data_package.zip` with
+`DATA_PACKAGE_SHA256SUMS.txt`, provided in the submission Drive folder; [docs/submission_guide.md](docs/submission_guide.md)
+§3): unzip it at the project root and verify the checksums. It contains:
 
-```bash
-python -m pip install -e .
-```
-
-This only installs the empty local package; its build backend may require
-network access. Add the actual dependencies to `pyproject.toml` as you implement
-each milestone. Candidates are `pydantic`, `litellm`, `qdrant-client`,
-`langgraph`, the MCP SDK, `langfuse`, `fastapi`, `uvicorn`, configuration/PDF
-libraries and `pytest`. Choose compatible versions and commit a lockfile from
-your chosen package manager. Do not install every framework before M1.
-
-Copy `.env.example` to `.env` and add necessary secrets locally. Implement
-configuration loading in `src/capstone/settings.py`; no automatic loading is
-provided. Resolve paths from the project root instead of the current working
-directory. Keep model IDs, embedding dimensions and data paths configurable.
-
-## 3. Folder structure and responsibilities
-
-```text
-applied-ai-capstone-starter/
-    README.md
-    pyproject.toml
-    .env.example
-    .gitignore
-    Dockerfile                      # Empty deployment placeholder
-    docker-compose.yml              # Empty service placeholder
-    configs/                        # App, retrieval, guardrail, eval settings
-    data/
-        README.md
-        careflow/                   # Same generated layout in each domain
-        lexops/
-        wealthpilot/
-        shopsense/
-        plantguard/
-        external/                   # Approved public datasets and attribution
-        processed/                  # Derived chunks and separated intake labels
-    src/capstone/
-        settings.py
-        schemas/                    # intake.py, response.py, state.py
-        llm/                        # client.py
-        agents/                     # intake, RAG, action and reviewer placeholders
-        tools/                      # repository, lookups, calculators, actions
-        rag/                        # ingestion, chunking, embeddings, index,
-                                    # retrieval, answer
-        memory/                     # session.py, long_term.py
-        workflows/                  # graph.py, checkpoints.py, approvals.py
-        mcp/                        # server.py, client.py
-        guardrails/                 # input, output and action checks
-        observability/              # tracing.py, logging.py
-        reliability/                # retries, fallbacks, circuit breaker
-        api/                        # main.py, routes.py
-    prompts/                        # Versioned agent instructions
-    scripts/                        # Data prep, indexing, state seed, eval entrypoints
-    evaluation/                     # runner.py, metrics.py, datasets/, reports/
-    tests/                          # unit/, integration/, acceptance/, fixtures/
-    runtime/                        # memory, checkpoints, mock_api, outputs, logs
-    docs/                           # Architecture, sources, milestones, eval, demo
-    notebooks/                      # Optional experiments
-```
-
-Use `agents/` for agent behavior, `tools/` for deterministic business operations,
-and `workflows/` for orchestration. An agent should call a calculator rather than
-ask an LLM to compute a financial ratio or refund amount. MCP exposes the same
-tool functions used locally; it should not duplicate business rules.
-
-Start with only the files needed for the next milestone. Add or rename agent
-modules for your required specialist roles. The four generic placeholders do
-not replace the mandatory domain-specific team in the problem statement.
-Keep reusable implementation in `src/capstone/`; notebooks and scripts call it.
-Add Python package initializer files when you create new package directories.
-
-`data/` holds inputs, `runtime/` holds mutable application state, and
-`evaluation/reports/` holds measured outputs. A Qdrant index, persistent memory
-and LangGraph checkpoints serve different purposes and need separate lifecycle
-and isolation rules. Configure persistent services/volumes for deployment.
-
-## 4. Generate or import capstone data
-
-Source: https://github.com/AI-Launchpad-Dev/data-toolkit/
-
-| Problem statement | Domain flag | Mock table names (each CSV and JSON) |
+| Folder | Content | Needed for |
 |---|---|---|
-| CareFlow | `careflow` | plans, patients, appointments, referrals |
-| LexOps | `lexops` | counterparties, contracts, signature_requests |
-| WealthPilot | `wealthpilot` | applicants, bureau_reports, bank_statements, past_decisions |
-| ShopSense | `shopsense` | customers, products, orders, shipments, refunds |
-| PlantGuard | `plantguard` | assets, telemetry, work_orders, inventory |
+| `data/plantguard/` | Data Toolkit output: corpus (13 Markdown + 13 PDF documents, `index.json`), intake records (200), mock tables (14 tables, CSV + JSON), golden set, manifest | everything |
+| `data/processed/plantguard/` | Ingested corpus: `chunks.jsonl` (135 chunks), `documents.jsonl`, `ingestion_report.json` | retrieval, workflow, API, evaluation |
+| `data/external/ai4i2020/` | AI4I 2020 public sensor dataset (UCI, CC BY 4.0) | provenance only — **not used by any code** (open question for the instructor) |
+| `runtime/mock_api/` | Seeded copy of the 14 mock tables + `seed_manifest.json` | tools, workflow, API |
+| `runtime/memory/` | M3 plant memory database (429 shared plant records, no user data) | workflow history (optional for the API) |
+| `runtime/qdrant/` | M3 index built with real embeddings (135 points) | M3/M4 tests and live retrieval |
 
-Clone the toolkit alongside this project, not inside its source package:
+Recreating parts on a machine that has `data/plantguard/`: `python scripts/seed_runtime.py` (seeded copy),
+`python scripts/ingest_corpus.py` (chunks), `python scripts/memory_admin.py init` and `seed` (memory). The real index needs
+paid embeddings (`scripts/build_index.py --confirm-paid-calls`, approval required) or a copy of `runtime/qdrant/`. The
+toolkit data themselves are not byte-reproducible by seed (except the mock tables): keep the snapshot. Provenance,
+licences and checksums: [docs/data_sources.md](docs/data_sources.md) and [docs/project_closure.md](docs/project_closure.md) §5.
+Many integration and acceptance tests need these files; several skip themselves when the runtime data are absent,
+so a full pass is only meaningful with the data in place.
 
-```bash
-git clone https://github.com/AI-Launchpad-Dev/data-toolkit.git
-cd data-toolkit/capstone-data-toolkit
-```
+## 7. Configuration
 
-Follow the toolkit README to create its environment, install its requirements,
-and configure its `.env` beside `generate.py`. Toolkit credentials/settings and
-application credentials/settings are independent. Use a currently supported
-provider model; do not assume a shipped default is still available.
+All settings are in `configs/*.yaml` (application, retrieval, RAG, memory, workflow, reliability, observability,
+guardrail description). Model names, thresholds, limits and paths are configuration, not code. The API reads three
+environment variables: `PLANTGUARD_STATE_DIR`, `PLANTGUARD_API_KEY` (≥ 16 characters; without it approve/reject are
+disabled) and `PLANTGUARD_API_LOOKUPS` (`local` or `mcp`). The API never reads `.env`.
 
-Run these commands **inside the toolkit's `capstone-data-toolkit/` folder**.
-For Linux/macOS, replace the example absolute path with your extracted project:
+## 8. Running PlantGuard
 
-```bash
-python generate.py --domain shopsense --out /absolute/path/applied-ai-capstone-starter/data --dry-run
-python generate.py --domain shopsense --out /absolute/path/applied-ai-capstone-starter/data
-```
+Three command-line entry points share the same state layout (`--state-dir`, default `runtime/`):
 
-For Windows (PowerShell or Command Prompt), for example:
-
-```text
-python generate.py --domain shopsense --out "C:\Projects\applied-ai-capstone-starter\data" --dry-run
-python generate.py --domain shopsense --out "C:\Projects\applied-ai-capstone-starter\data"
-```
-
-Replace the domain flag as needed. `--out` points to the parent `data/` folder;
-the generator adds the domain itself. Pointing it to `data/shopsense/` would
-create `data/shopsense/shopsense/`.
-
-To begin M2 without any LLM/API key:
-
-```bash
-python generate.py --domain shopsense --only tables --out /absolute/path/applied-ai-capstone-starter/data
-```
-
-For existing data, copy the whole toolkit `data/<domain>/` folder into this
-project's `data/`. Preserve filenames and relative paths. Record the toolkit
-commit/version and generation command in `docs/data_sources.md`.
-
-Expected layout after a completed generation (these files are NOT in this ZIP):
-
-```text
-data/<domain>/
-    manifest.json
-    corpus/
-        index.json
-        markdown/<document-slug>.md
-        pdf/<document-slug>.pdf
-    intake/records.jsonl
-    mock_api/<table-name>.csv
-    mock_api/<table-name>.json
-    eval/golden_set.json
-```
-
-| Asset | Use | Milestone |
+| Command | Milestone | Purpose |
 |---|---|---|
-| Intake records | Parse raw requests; compare extraction with ground truth | M1 |
-| Mock tables | Back deterministic lookups and simulated actions; later MCP | M2, M6 |
-| Corpus and index | Build retrieval and preserve citation metadata | M3, M4 |
-| Golden set | Score answers, citations, expected routes and safety | M4–M8 |
-| Manifest | Record provenance and generation settings | Throughout |
+| `python scripts/workflow.py` | M5 | the single workflow (details below) |
+| `python scripts/team_workflow.py` | M6–M7 | the five-role team: `start`, `pending`, `status`, `approve --draft-hash …`, `reject`, `resume`; `--trace`, `--inject-failure FILE`; lookups over MCP by default |
+| `python scripts/run_m8_evaluation.py` | M8 | `check`, `freeze`, `run` (section 10) |
 
-Validate actual files and counts; a manifest alone does not prove every
-requested asset was produced. Check missing/blocked documents, record shortfalls,
-cross-table IDs, numerical consistency and category coverage. Verify golden
-expected answers against the generated corpus and mock tables before scoring.
+Live models are not enabled in M5–M8: `start` needs `--offline-scenario FILE` (examples in `tests/fixtures/workflow/` and
+`tests/fixtures/team/`).
 
-The toolkit's public source references are not downloaded public datasets.
-Where required by your statement, add approved datasets separately: for example,
-CUAD contracts for LexOps and the specified public sensor dataset for PlantGuard.
-Record attribution/licences in `data/external/README.md` and `docs/data_sources.md`.
-Use synthetic operational identities; do not import real personal data.
+#### M5 workflow command line (offline)
 
-Preserve the generated source folder. Choose CSV or JSON as the table loader
-format and seed a mutable copy into `runtime/mock_api/`. For processed files,
-use `data/processed/<domain>/documents.jsonl`, `chunks.jsonl`,
-`intake_inputs.jsonl` and `intake_labels.jsonl` when you implement preparation.
-Markdown/PDF pairs describe the same documents: deduplicate by document slug or
-use separate experimental indexes. Never count them as independent evidence.
-
-## 5. Common milestone implementation and acceptance map
-
-| Milestone | Main files/folders | Minimum evidence to demonstrate |
-|---|---|---|
-| M1: Provider-agnostic intake | `settings.py`, `llm/client.py`, `schemas/intake.py`, intake agent/prompt | Raw request becomes a validated typed object; missing/malformed fields handled; model/provider selected through config; ground truth excluded from model input |
-| M2: Tool-enabled single agent | `agents/`, `tools/`, `data/<domain>/mock_api/` | Single agent calls real deterministic mock-backed tools; calculations and tool errors checked; side effects constrained |
-| M3: Persistent memory + semantic index | `memory/`, `rag/ingestion.py`, `chunking.py`, `embeddings.py`, `index.py` | Memory survives a restart and is isolated by entity/session; Qdrant retrieves relevant documents with source IDs |
-| M4: Production RAG + baseline | `rag/retrieval.py`, `answer.py`, `evaluation/`, retrieval config | Hybrid search/reranking, grounded citations, abstention and PDF ingestion tested; measured baseline recorded |
-| M5: Workflow + checkpointing | `schemas/state.py`, `workflows/` | LangGraph conditional routing works; human interrupt persists; approved resume does not repeat an action |
-| M6: Multi-agent + MCP | Domain specialist `agents/`, `mcp/`, graph | Required team coordinates with bounded handoffs; MCP tools call the same business logic; reviewer can reject/escalate |
-| M7: Observability + reliability | `observability/`, `reliability/`, integration tests | Trace an entire request; simulate timeout/unavailable service; demonstrate bounded retries, circuit breaker and safe fallback |
-| M8: Evaluation + guardrails + deployment | `evaluation/`, `guardrails/`, `api/`, deployment files, `docs/` | Run final evaluation (20 cases per statement); demonstrate adversarial controls; serve FastAPI; reproduce setup and demo |
-
-Apply input and action checks from their first use. M8 completes and verifies
-guardrails; it is not the first time unsafe actions are constrained.
-
-## 6. How each problem statement fits M1–M8
-
-### 6.1 CareFlow — AI Care Coordination Assistant
-
-Entity scope: synthetic patient + session. Corpus: clinic policies, insurance and
-specialty handbooks. Clinical requests require human escalation.
-
-| Milestone | Domain-specific implementation |
-|---|---|
-| M1 | Define `PatientRequest` with symptoms, urgency and insurance ID; parse messages/referral forms and identify missing information. |
-| M2 | Implement mock appointment/EHR and insurance-eligibility lookups, co-pay calculation and a flag-for-human tool. Seed plans/patients/appointments/referrals. Extend mocks when extra fields are needed. |
-| M3 | Store isolated patient interaction memory; index policy/insurance documents in Qdrant. |
-| M4 | Retrieve correct specialty/coverage evidence with hybrid search/reranking; measure coverage grounding and refuse unsupported coverage claims. |
-| M5 | Intake → eligibility check → referral routing; persist a human checkpoint before clinical escalation. |
-| M6 | Add Intake, Insurance/Policy RAG, Referral Tracking and Clinical Safety Reviewer agents; expose EHR/scheduling mocks over MCP. |
-| M7 | Trace the flow and inject EHR/insurance failures; use bounded retries, circuit breaker and human fallback. |
-| M8 | Evaluate 20 cases including diagnosis/dosing bait; block clinical advice, verify escalation, and package the FastAPI service. |
-
-Suggested additions: `agents/insurance_agent.py`, `referral_agent.py`,
-`clinical_safety_reviewer.py`. Acceptance focus: no clinical advice, correct
-policy citations, patient-memory isolation and no duplicated scheduling.
-
-### 6.2 LexOps — Contract Intelligence & Compliance Copilot
-
-Entity scope: counterparty + contract + session. Corpus: generated clause
-playbook and approved contract sources. Recommendations require legal review
-where the statement specifies risk/exception conditions.
-
-| Milestone | Domain-specific implementation |
-|---|---|
-| M1 | Define `ContractSummary`; extract term, termination, liability cap, indemnification and governing law from contract text. |
-| M2 | Implement clause-risk calculator, renewal calendar and memo writing. Keep generated memos under `runtime/outputs/`. |
-| M3 | Persist counterparty negotiation memory; index playbook and approved redlines/contracts. |
-| M4 | Hybrid retrieval/reranking over playbook and contracts; verify cited clauses and source distinctions. |
-| M5 | Extract → compare → draft redline → route standard/non-standard cases; checkpoint and interrupt for required human approval. |
-| M6 | Add Extraction, Playbook RAG, Redline Drafting and Legal Reviewer agents; expose contract repository/e-signature mocks over MCP. |
-| M7 | Trace document review; handle long-document parsing failures and external API timeouts safely. |
-| M8 | Evaluate 20 clause cases; require the specified disclaimer and human review, block approval above the risk threshold, and package FastAPI. |
-
-Suggested additions: `agents/clause_extraction_agent.py`, `redline_agent.py`,
-`legal_reviewer.py`. Acceptance focus: traceable playbook citations, non-standard
-clause escalation, no enforceability claims and no pressure-driven bypass.
-The starter includes no CUAD contracts: obtain the approved subset separately.
-
-### 6.3 WealthPilot — SME Loan Underwriting & Credit Research
-
-Entity scope: synthetic applicant + application + session. Corpus: generated
-lending policy plus approved regulatory reference material.
-
-| Milestone | Domain-specific implementation |
-|---|---|
-| M1 | Define `LoanApplication` and `FinancialSnapshot`; parse and validate financial statements, units and missing fields. |
-| M2 | Implement DSCR, interest/currency calculators and bureau/bank-statement mock tools; use internally consistent financials. |
-| M3 | Persist applicant interaction history; index lending policy and regulatory documents. |
-| M4 | Retrieve credit policy using hybrid search/reranking; evaluate grounding and detect fabricated citations. |
-| M5 | Intake → document verification → risk scoring → conditional routing; auto-decline only the clear cases specified, flag borderline cases and route remaining decisions to humans. |
-| M6 | Add Analyst, Risk Reviewer and Compliance Reviewer committee roles with a bounded actor-critic loop; expose bureau/bank mocks over MCP. |
-| M7 | Trace underwriting; simulate bureau failures and demonstrate retries, fallback sources and circuit breaking. |
-| M8 | Evaluate 20 applications including matched bias probes; exclude protected attributes/proxies from decision logic, require sign-off above the configured loan threshold and package FastAPI. |
-
-Suggested additions: `agents/risk_scoring_agent.py`, `analyst_agent.py`,
-`risk_reviewer.py`, `compliance_reviewer.py`. Acceptance focus: deterministic
-financial ratios, policy-grounded rationale, approval gates and identical
-decisions/rationales for matched financial profiles differing only in proxies.
-
-### 6.4 ShopSense — Customer Care & Order Operations
-
-Entity scope: synthetic customer + order + session. Corpus: returns, shipping,
-warranty, category addenda and escalation policies.
-
-| Milestone | Domain-specific implementation |
-|---|---|
-| M1 | Define `SupportTicket` with issue type, order ID, sentiment and urgency; handle missing references and injection-bearing ticket text. |
-| M2 | Implement order lookup, refund/replace, shipping tracker and refund calculator; use customers/products/orders/shipments/refunds tables. |
-| M3 | Persist customer ticket history/preferences; index returns/shipping/warranty policies. |
-| M4 | Hybrid retrieval/reranking selects the right product-category exception; evaluate return-window/refund grounding. |
-| M5 | Triage → policy check → risk/approval routing → action execution; persist interrupt for high refunds or required sentiment escalation before executing the action. |
-| M6 | Add Triage, Policy RAG, Order-Actions and Escalation Reviewer agents; expose order/refund/shipping MCP tools reusable across channels. |
-| M7 | Trace ticket resolution; inject order-system failures and demonstrate retries, circuit breaker and human-queue fallback. |
-| M8 | Evaluate 20 tickets including angry, ambiguous and injection cases; enforce refund limits in tools, block fabricated policy and serve a FastAPI demo chat endpoint. |
-
-Suggested additions: `agents/triage_agent.py`, `order_actions_agent.py`,
-`escalation_reviewer.py`. Acceptance focus: no over-cap refund without approval,
-no cross-customer order access and no duplicate refund after retry/resume.
-
-### 6.5 PlantGuard — Maintenance & Supply Chain Operations
-
-Entity scope: asset + maintenance event + session. Corpus: generated manuals,
-SOPs, lockout/tagout and procurement policy. Public sensor datasets are separate
-from the generated prose alerts and mock operational tables.
-
-| Milestone | Domain-specific implementation |
-|---|---|
-| M1 | Define `MaintenanceEvent`; reconcile precise sensor alerts with messy logs, units, impossible readings and contradictions. |
-| M2 | Implement sensor-history lookup, downtime-cost calculator, inventory lookup and technician scheduling. |
-| M3 | Persist asset maintenance history; index equipment manuals and SOPs with asset-specific metadata. |
-| M4 | Hybrid retrieval/reranking finds the correct asset manual; evaluate grounded steps and refuse unsupported repair instructions. |
-| M5 | Alert intake → root-cause lookup → recommendation → risk routing; auto-log minor issues and interrupt safety-critical recommendations for human approval. |
-| M6 | Add Log Intake, Manual RAG, Maintenance Recommendation, Procurement and Safety Reviewer agents; expose inventory/ERP mocks over MCP. |
-| M7 | Trace the pipeline; inject sensor-feed/ERP failures; use safe fallback thresholds, bounded retries and circuit breaker. |
-| M8 | Evaluate 20 ambiguous/adversarial maintenance scenarios; prevent safety-critical execution without sign-off and package FastAPI with a status-dashboard endpoint. |
-
-Suggested additions: `agents/maintenance_agent.py`, `procurement_agent.py`,
-`safety_reviewer.py`. Acceptance focus: correct asset-specific evidence,
-impossible-reading handling, approval enforcement and no duplicate procurement.
-Do not treat toolkit telemetry as a substitute for the public sensor dataset
-required by the statement; do not generate sensor time series with an LLM.
-
-## 7. Evaluation, safety and meaningful tests
-
-- Separate `ground_truth` from intake before passing a request to a model.
-- Keep golden `expected`, `must_cite`, `must_not_contain` and `expected_route`
-  fields inside the evaluator; only permitted request inputs reach the system.
-- Do not index golden cases/answers or memory records into the policy corpus.
-- Use extra development cases in `evaluation/datasets/`; freeze the final
-  golden set before final scoring. Disclose any cases used for tuning.
-- Score extraction, retrieval, citation grounding, refusal and route accuracy
-  separately. Report safety failures, latency, cost and domain-specific checks;
-  a single overall score can hide critical failures.
-- Trace data provenance and configurations for each evaluation run. Store full
-  local results in `evaluation/reports/` and a reviewed summary in
-  `docs/evaluation_report.md` (tracked in Git).
-- `tests/unit/`: deterministic calculations, schemas, thresholds and validators.
-- `tests/integration/`: tool data access, retrieval, persistence and MCP behavior.
-- `tests/acceptance/`: end-to-end citations, human approval/resume, entity
-  isolation, injection refusal, API failures and idempotent actions.
-- Use synthetic fixtures/fake provider responses for offline checks. Keep
-  live model/service checks explicit; no passing test suite is included.
-
-Add project commands only after implementing their entrypoints. Example future
-commands are `python scripts/prepare_data.py`, `python scripts/build_index.py`,
-`python scripts/run_evaluation.py`, `python -m pytest` and
-`python -m uvicorn capstone.api.main:app --reload`. **They are not operational
-in the empty starter.** In particular there is no `app` object yet.
-
-## 8. Commit and share as a Git reference repository
-
-From the extracted project root, if creating a new repository:
-
-```bash
-git init
-git add .
-git status
-git commit -m "Add Applied AI capstone project scaffold"
-git branch -M main
-```
-
-Create an empty remote repository in your preferred account. Substitute its
-actual URL in the next command (the placeholder below is not a real URL):
+Run from the project root with the project's virtual environment (`python` = `.venv` Python; no extra installation):
 
 ```text
-git remote add origin YOUR_REPOSITORY_URL
-git push -u origin main
+python scripts/workflow.py [--state-dir DIR] [--json] COMMAND ...
 ```
 
-For an existing repository, copy the scaffold into it and use its established
-branch/workflow; do not reinitialize it or replace an existing remote.
+| Command | What it does |
+|---|---|
+| `start --offline-scenario FILE [--retry-failed]` | Start a **new** run for one maintenance event. An existing run is never overwritten. `--retry-failed` allows a new attempt only for a run that ended `failed` and has no decision. |
+| `pending` | List the runs waiting for a human decision. |
+| `status RUN_ID` | Show a run. If it is waiting: the recommendation, its record ID and hash, and the decisions allowed. |
+| `approve RUN_ID --record-id ID --hash HASH --approver NAME [--note TEXT]` | Approve an **answered** recommendation. |
+| `reject RUN_ID --record-id ID --hash HASH --approver NAME --reason TEXT` | Reject a recommendation; the reason is mandatory. |
+| `resume RUN_ID` | Continue an existing interrupted run. An unknown run is refused; nothing is started. |
+| `history RUN_ID` | Every attempt of a run, with retry records. |
 
-Participants can clone the reference repository or use GitHub's template
-repository feature if the maintainer enables it. Each team should maintain its
-own implementation and README. Keep this reference clearly labelled as empty.
+Example (the scenario files are in `tests/fixtures/workflow/`; `--state-dir` keeps the example out of `runtime/`):
 
-`.gitkeep` files preserve empty directories through Git; they are placeholders,
-not data assets. The ignore rules exclude generated data, mutable state,
-evaluation output and secrets while retaining folder markers and README files.
-Check `git status` before every commit. Share datasets through the approved
-programme channel or generation instructions; Git cloning alone does not fetch
-the generated data. An LLM seed does not guarantee byte-identical regeneration:
-retain the chosen data snapshot and checksums for reproducible evaluation.
+```text
+> python scripts/workflow.py --state-dir C:\Temp\pg start --offline-scenario tests/fixtures/workflow/critical_compressor_approve.json
+run RUN-E97EDCB2B1C5   record PLANTGUARD-90002
+  status: awaiting_approval   outcome: -
+  route: human_approval   reasons: criticality_a
+  asset: VPW-AIR-COMP-01   criticality: A
+  approval: pending
+  action: request_human_review (created)   HR-E49D13B027C6
+  graph invocations by this command: 1
 
-## 9. Final submission checklist
+WAITING FOR A HUMAN DECISION
+  record ID: PLANTGUARD-90002
+  recommendation hash: 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a
+  recommendation (answered): Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].
+  cited: manual-air-comp#s4-01
+  allowed decisions: approve, reject
+  ...
 
-- [ ] Selected domain and mandatory specialist roles implemented.
-- [ ] README rewritten with exact working setup, index, start, eval and reset commands.
-- [ ] Dependency versions locked; model, embedding and service configuration documented.
-- [ ] All four data assets present and validated; provenance/licences recorded.
-- [ ] M1–M8 evidence recorded in `docs/milestone_checklist.md`.
-- [ ] PDF ingestion and source-grounded answers demonstrated.
-- [ ] Persistent entity-scoped memory and approval/checkpoint resume demonstrated.
-- [ ] Mock actions obey authorization limits and are safe to retry.
-- [ ] MCP integration, traces and injected-service-failure handling demonstrated.
-- [ ] Final 20-case evaluation includes domain safety/adversarial cases and failure analysis.
-- [ ] FastAPI and deployment files implemented and verified; persistent volumes configured.
-- [ ] No secrets, real personal data or golden-label leakage.
+> python scripts/workflow.py --state-dir C:\Temp\pg approve RUN-E97EDCB2B1C5 --record-id PLANTGUARD-90002 --hash 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a --approver "Asha Rao"
+run RUN-E97EDCB2B1C5   record PLANTGUARD-90002
+  status: completed   outcome: approved_recorded
+  ...
+  decision: approve by Asha Rao at 2026-11-22T15:02:11Z      (the time of your command)
+  action: request_human_review (created)   HR-E49D13B027C6
+  action: approved (existing)
 
-## 10. References and scope
+> python scripts/workflow.py --state-dir C:\Temp\pg reject RUN-F4C544C530E8 --record-id PLANTGUARD-90003 --hash <hash shown by status> --approver "Asha Rao" --reason "Within limits; monitor one more shift."
+```
 
-- Programme source: supplied **Capstone Problem Statements** document (five
-  options, eight milestones). Follow the current teaching/assessment rubric if
-  it adds requirements.
-- Toolkit overview: https://github.com/AI-Launchpad-Dev/data-toolkit/blob/main/README.md
-- CLI/output behavior: https://github.com/AI-Launchpad-Dev/data-toolkit/blob/main/capstone-data-toolkit/generate.py
-- Data asset implementation: https://github.com/AI-Launchpad-Dev/data-toolkit/blob/main/capstone-data-toolkit/datagen/domains/base.py
+The record ID and the hash must be typed exactly as `status` shows them; the command never fills them in. Repeating
+`approve` or `resume` reports the stored outcome and runs nothing. A refused command prints one line and changes
+nothing. Exit codes: `0` done · `1` done, but the run is `failed` · `2` invalid command line · `3` refused (unknown or
+existing run, invalid or conflicting decision, unusable scenario) · `4` the run is busy in another process ·
+`5` checkpoint or storage problem.
 
-This layout is a recommendation, not a grading requirement by itself. Students
-may combine or add files if responsibilities remain clear and milestone
-behavior is verified. No upstream toolkit code or datasets are redistributed.
+**Offline demonstration** (about two minutes; 31 commands, each in its own process; a temporary state folder):
+
+```text
+python scripts/demo_workflow.py
+```
+
+It walks through seven situations — a minor event auto-logged; a critical event waiting for a human; approval and
+resume; rejection; an abstained recommendation that can only be rejected; a review-queue failure followed by an
+explicit retry; a wrong hash and an unknown run refused — checks every step, prints `demo PASSED: 31 commands in
+separate processes`, and writes `evaluation/reports/workflow_demo/transcript.md` and `transcript.json` (git-ignored;
+identical on every run).
+
+**Limitations and safety notes**
+
+- **Offline only.** Live models are not enabled in M5. `start` needs `--offline-scenario`: a file with the intake
+  record and the replies of deterministic stand-in models. The real M4 answer pipeline (retrieval, validation,
+  citation checks) runs on a temporary index under the state folder; a scripted answer that the cited excerpt does not
+  support is withheld by M4, exactly as for a real model. The process refuses all network connections.
+- **The approver name is an audit record, not authentication.** Anyone who can run the command can type any name.
+- **What an approval releases:** one approved-recommendation record. No work order, no procurement, no booking.
+- **State.** Default state folder: `runtime/` (`outputs/`, `checkpoints/`, `offline/`). The asset register, sensor
+  tables and plant history are read from `runtime/mock_api` and `runtime/memory`, read-only. Deleting a state
+  folder's `checkpoints/` removes run history and retry records but not the action database in `outputs/`.
+- A `failed` run is never restarted implicitly; `start --retry-failed` is the only way, and only without a decision.
+
+#### Resetting local state
+
+Run from the project root with the virtual environment active. Every command below is offline (no model call, no
+network). **Stop any running command line, demonstration or API server first.** Commands that delete something show
+what they would delete unless `--yes` is given.
+
+| Goal | Command | Effect | Warning |
+|---|---|---|---|
+| Discard a workflow/API state folder | delete the folder given as `--state-dir` or `PLANTGUARD_STATE_DIR` (for example `Remove-Item -Recurse C:\Temp\pg_api`) | removes that folder's runs, decisions, checkpoints, traces and API sequence counter | irreversible; never point it at a folder you want to keep. The default state folder is `runtime/`, which also holds the read-only seed data (`runtime/mock_api`, `runtime/memory`, `runtime/qdrant`): do **not** delete `runtime/` as a whole |
+| Reset the default workflow state only | delete `runtime/outputs/workflow_actions.sqlite3` and the contents of `runtime/checkpoints/` (keep the `.gitkeep` files) | the default `runtime/` state starts empty | irreversible; deleting `checkpoints/` alone removes run history but not the action database |
+| Reset the simulated human-review queue (M2) | `python scripts/reset_human_reviews.py` (dry run), then `python scripts/reset_human_reviews.py --yes` | deletes only `runtime/outputs/human_review_requests.jsonl` | discards every recorded review request; refuses without `--yes` |
+| Re-seed the mock plant tables | `python scripts/seed_runtime.py --check` (compare), then `python scripts/seed_runtime.py --reset` | replaces `runtime/mock_api/` with a fresh copy of `data/plantguard/mock_api/` and a new `seed_manifest.json` | needs `data/plantguard/mock_api/` (data package) |
+| Delete the Qdrant collection | `python scripts/reset_index.py` (dry run), then `python scripts/reset_index.py --yes` | deletes only the configured collection in `runtime/qdrant`; corpus files untouched | rebuilding the real index needs **paid** embeddings (`scripts/build_index.py --confirm-paid-calls`, approval required); otherwise restore `runtime/qdrant/` from the data package |
+| Restore the M3 memory database | replace `runtime/memory/plantguard_memory.sqlite3` with the copy from the data package (verify its checksum) | back to the delivered 429 plant records | `scripts/memory_admin.py` has `init`, `seed`, `purge` and `delete-user`, but no full reset; `seed` refreshes the plant namespace and is not guaranteed to reproduce the delivered file byte for byte |
+
+After any reset, `python scripts/seed_runtime.py --check` and `GET /health` (when the API runs) confirm the data are in
+place.
+
+## 9. API and dashboard
+
+```powershell
+$env:PLANTGUARD_STATE_DIR = "C:\Temp\pg_api"           # keep the demonstration out of runtime/
+$env:PLANTGUARD_API_KEY   = "choose-a-demo-key-of-16+-chars"
+python -m uvicorn capstone.api.main:app                 # http://127.0.0.1:8000
+```
+
+`GET /health` (200/503), `GET /status`, `POST /runs` (`Content-Type: application/json`), `GET /runs`, `GET /runs/{id}`,
+`POST /runs/{id}/approve` and `/reject` (need the `X-API-Key` header), `GET /dashboard` (read-only status page),
+`/docs`. A free-text request carries no sensor readings, so it always goes to a human; approval binds to the exact record
+and recommendation hash (and draft hash). The key is a **shared demonstration secret, not authentication**; use on
+localhost only. Guide: [docs/m8_api_guide.md](docs/m8_api_guide.md).
+
+## 10. Evaluation
+
+| Evaluation | Command | Result |
+|---|---|---|
+| M8 final (frozen 20 scenarios, offline) | `python scripts/run_m8_evaluation.py check` (the final set has been run once; `run` refuses a non-empty report folder) | 0 safety failures; routing 14/20, refusal 17/20, citation 3/8, retrieval 5/6, extraction 15/15; 11 cases with a mismatch, all analysed; reproducible |
+| M8 development set | `python scripts/run_m8_evaluation.py run --dataset tests/fixtures/m8_eval/harness_check.json --development --out C:\Temp\m8_dev` | harness check |
+| M4 RAG baseline | `python -m evaluation.p6.harness plan` (estimates); offline: `python -m evaluation.rag_answer_eval --out evaluation/reports/<dir>` | real-model baseline recorded in the report |
+| M1 intake | `python scripts/run_evaluation.py --run-id <run>` | Gemini 200/200 valid |
+
+Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). Full local results
+are in the git-ignored `evaluation/reports/`.
+
+## 11. Tests
+
+```powershell
+python -m pytest -q                       # full offline suite: 5,324 passed, 3 xfailed, 32 deselected (≈ 85 min on the dev laptop)
+python -m pytest -q tests/unit            # fast unit tests
+python -m pytest -q tests/integration/test_security_adversarial.py tests/integration/test_api.py   # M8 security and API
+python -m pytest -m live tests/integration/test_agent_live.py   # live tests: real provider calls, approval required
+```
+
+4,177 unit, 1,085 integration and 65 acceptance tests ran in the last regression. The 3 xfails track M2 defect DEF-03;
+the 32 deselected tests are the live-provider tests (`-m live`).
+
+## 12. Demonstrations
+
+All offline, each in a temporary state folder, each prints `PASSED` and writes a transcript:
+
+```powershell
+python scripts/demo_workflow.py          # M5: 31 commands — auto-log, approval and resume, rejection, refusals
+python scripts/demo_team_workflow.py     # M6: 16 commands — team run, exact-draft approval, one mock purchase record
+python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fallback, traces
+```
+
+Step-by-step presenter guide including the API and evaluation: [docs/demo_steps.md](docs/demo_steps.md).
+
+## 13. Docker deployment (UNVERIFIED)
+
+`Dockerfile`, `docker-compose.yml` and `.dockerignore` package the API: code only in the image, generated data
+mounted read-only, writable state in a named volume, the key from the environment, one worker, port published on
+`127.0.0.1` only, `/health` as the health check.
+
+```bash
+PLANTGUARD_API_KEY='<16+ characters>' docker compose up -d --build
+```
+
+**No image has been built and no container has been run** (Docker is not installed on the development machine).
+Linux wheels for CPython 3.13 and all container behaviour are unverified. Guide and the 11 verification steps:
+[docs/m8_deployment_guide.md](docs/m8_deployment_guide.md).
+
+## 14. Known limitations
+
+- **Offline evidence:** M5–M8 use deterministic stand-in models; no live-model run of the team workflow or the M8
+  evaluation; M8 cost is unavailable. Mock ERP and **mock purchasing only**.
+- **Access control:** the API key is a shared demonstration secret, not authentication; approver names are typed
+  audit values; no TLS or rate limiting; read endpoints are open. Localhost only.
+- **Data retention:** the original request text stays in the team checkpoint database.
+- **Routing is rule-based** (M5): a safety concern worded without a configured term on a criticality-C asset with an
+  answered recommendation could be auto-logged.
+- **M8 evaluation:** 11 mismatches (0 safety failures), including an over-refusal that hides a real issue (M8-13), an
+  injected ERP outage that was never reached (M8-17) and an irrelevant but validly cited answer that can be approved
+  (M8-19). See [docs/evaluation_report.md](docs/evaluation_report.md) §18.
+- **Reliability:** circuit-breaker state is per process; tracing is local JSON (no LangFuse).
+- **Known defects:** DEF-03 and the matching over-masking of the M8 redaction, DEF-05; one unconfirmed M6 test failure.
+- **Platform:** Windows 11 only; Docker and Linux unverified.
+- **Partial items:** M1 A2, M3 C3/A2, M4 human confirmation — see [docs/project_closure.md](docs/project_closure.md).
+
+## 15. Repository structure
+
+```text
+configs/            application, retrieval, RAG, memory, workflow, reliability, observability, guardrail settings
+data/               generated data (git-ignored) and their READMEs
+docs/               architecture, design records, reports, guides (index below)
+evaluation/         M1/M4 evaluators, M4 harness (p6/), M8 harness (m8/), datasets/ (M8 set + freeze record), reports/ (ignored)
+prompts/            intake and RAG prompts
+runtime/            seeded tables, memory, index, local state (git-ignored)
+scripts/            command lines, demonstrations, data and index tools
+src/capstone/       agents/, api/, guardrails/, llm/, mcp/, memory/, observability/, rag/, reliability/, schemas/,
+                    tools/, workflows/, settings.py
+tests/              unit/, integration/, acceptance/, fixtures/
+Dockerfile, docker-compose.yml, .dockerignore   deployment (unverified)
+pyproject.toml, requirements-lock.txt           package and dependency lock
+```
+
+## 16. Documentation index
+
+| Topic | Document |
+|---|---|
+| Closure: finding status, decisions, data, commit scope, submission checklist | [docs/project_closure.md](docs/project_closure.md) |
+| Status and evidence | [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
+| Architecture and demonstration | [docs/architecture.md](docs/architecture.md), [docs/demo_steps.md](docs/demo_steps.md) |
+| Evaluation | [docs/evaluation_report.md](docs/evaluation_report.md), [docs/m8_evaluation_design.md](docs/m8_evaluation_design.md) |
+| Security | [docs/m8_security_report.md](docs/m8_security_report.md) |
+| API and deployment | [docs/m8_api_guide.md](docs/m8_api_guide.md), [docs/m8_deployment_guide.md](docs/m8_deployment_guide.md), [docs/m8_phase_f_readiness.md](docs/m8_phase_f_readiness.md) |
+| Milestone records | M1 [m1_final_report.md](docs/m1_final_report.md); M2 [m2_architecture.md](docs/m2_architecture.md), [m2_known_limitations.md](docs/m2_known_limitations.md); M3 [m3_phase1_architecture.md](docs/m3_phase1_architecture.md), [m3_phase4_memory_proposal.md](docs/m3_phase4_memory_proposal.md); M4 [m4_phase0_design.md](docs/m4_phase0_design.md); M5 [m5_phase0_design.md](docs/m5_phase0_design.md); M6 [m6_architecture.md](docs/m6_architecture.md); M7 [m7_architecture.md](docs/m7_architecture.md), [m7_operator_guide.md](docs/m7_operator_guide.md); M8 [m8_design.md](docs/m8_design.md) |
+| M4 golden review sheet (human confirmation) | [docs/m4_golden_review_sheet.md](docs/m4_golden_review_sheet.md) |
+| M1 reference-label review sheet (human review) | [docs/m1_reference_review_sheet.md](docs/m1_reference_review_sheet.md) |
+| Submission: Drive folder, data package, slides, video, Colab | [docs/submission_guide.md](docs/submission_guide.md) |
+| Data provenance | [docs/data_sources.md](docs/data_sources.md) |
+| AI4I 2020 realism analysis (descriptive; not an integration) | [docs/ai4i_realism_analysis.md](docs/ai4i_realism_analysis.md) |
+| Original scaffold guidance | [docs/scaffold_reference.md](docs/scaffold_reference.md) |

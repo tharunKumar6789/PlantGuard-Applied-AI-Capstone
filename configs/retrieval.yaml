@@ -1,3 +1,141 @@
-# TODO: Define corpus format, chunking, embedding provider/model/dimension,
-# Qdrant collection, hybrid search, reranking and evidence requirements.
-# Treat Markdown/PDF versions of the same document as duplicates or separate experiments.
+# M4 retrieval settings (decision D1). Read only by src/capstone/rag/retrieval.py.
+# Corpus format, chunking, embeddings and the Qdrant collection stay in configs/rag.yaml (M3, unchanged): this file
+# never rebuilds or modifies the index. Markdown/PDF copies of one document are treated as duplicates (one document
+# slug; "pdf:"-prefixed references collapse onto their Markdown chunk). Reranking (P3) and evidence sufficiency /
+# answer settings (P4-P5) are added in their own phases. Every key below is optional: a missing key takes the
+# default shown; an unknown key is an error.
+
+retrieval:
+  # Evidence items returned per question, and the hard upper limit a caller may request.
+  top_k: 8
+  max_top_k: 20
+
+lexical:
+  # Deterministic in-memory BM25 over chunks.jsonl (decision D3). Searched text = title + heading path + chunk text.
+  enabled: true
+  # Candidates passed to fusion.
+  top_k: 20
+  k1: 1.2
+  b: 0.75
+  # Integer repeat counts: how many times each field's tokens count in a chunk.
+  title_weight: 1
+  heading_weight: 1
+  text_weight: 1
+  # Drop common English words (identifiers and numbers are never dropped).
+  stopwords: true
+  # Fold simple plurals of plain words ("bolts" -> "bolt"); identifiers and numbers are never folded.
+  fold_plurals: true
+  # Plant tag prefixes also indexed without the prefix ("vpw-hyd-press-02" also gives "hyd-press-02").
+  strip_prefixes: ["vpw-"]
+
+dense:
+  # Semantic search through the existing CorpusIndex.search() (M3 Qdrant collection, unchanged).
+  # Must not exceed max_top_k in configs/rag.yaml.
+  enabled: true
+  top_k: 20
+
+fusion:
+  # Reciprocal Rank Fusion: score = sum over methods of weight / (k + rank).
+  k: 60
+  dense_weight: 1.0
+  lexical_weight: 1.0
+
+asset_detection:
+  # Query-to-asset detection from the plant asset registry (full tag, tag without prefix, class code, class name).
+  enabled: true
+  # boost: add a score to chunks of a detected class (never removes evidence).
+  # filter: additionally restrict both searches to one class plus general documents, but ONLY when exactly one class
+  #         is detected with strong evidence; any ambiguity falls back to boost.
+  mode: boost
+  # Added to the fused score of a chunk whose asset class was detected (strong evidence). With k = 60 a rank-1 hit
+  # in one method scores 1/61 = 0.0164.
+  boost: 0.01
+  # Only the best N chunks (by fused score) of each detected class get the boost; 0 = no limit. Without a limit one
+  # manual's chunks fill every slot and push out the SOPs that guardrail and multi-hop questions also need
+  # (development set, offline: hit@5 24/28 without a limit, 27/28 with 2).
+  boost_max_chunks: 2
+  # Multiplier for weak evidence (a bare class noun such as "pump", or a tag that is not in the registry).
+  weak_factor: 0.5
+  registry_path: data/plantguard/mock_api/assets.json
+
+rerank:
+  # M4 P3: deterministic feature reranker (src/capstone/rag/rerank.py; no model, no API call). It reorders the
+  # retriever's candidates; it never removes a chunk for diversity. Validated by rerank.py (unknown keys are errors).
+  enabled: true
+  # Evidence requested from the retriever (must not exceed retrieval.max_top_k), and evidence kept after reranking.
+  candidates: 20
+  top_k: 8
+  # Asset match value for a class detected only with weak evidence (bare noun, unknown tag); strong evidence = 1.
+  weak_asset_factor: 0.5
+  # Title/heading feature = min(1, matched question words / term_saturation).
+  term_saturation: 2
+  # relevance = sum(weight x feature). Features are in [0, 1] (section_type in [-1, 1]); retrieval (the P2 RRF
+  # score relative to the best candidate) keeps the largest weight so no single bonus overrides strong evidence.
+  weights:
+    retrieval: 1.0
+    asset_match: 0.3
+    asset_mismatch: 0.2   # subtracted: chunk of another class while a class was strongly detected
+    identifier: 0.3       # share of the question's tags / part numbers / M16 / 10.9 found as whole tokens
+    title: 0.1
+    heading: 0.15
+    section_type: 0.1
+  # Section-type value when the chunk's type matches the question's intent; front_matter (document header,
+  # purpose/scope/roles) applies whenever the chunk is front matter.
+  section_priority:
+    safety: 1.0
+    maintenance: 1.0
+    thresholds: 1.0
+    procurement: 1.0
+    front_matter: -0.5
+  identifiers:
+    include_decimals: true   # bolt grades such as 10.9 / 8.8 count; leading section numbers never do
+  diversity:
+    # MMR-style: subtracted for each chunk of the same document already selected.
+    enabled: true
+    penalty: 0.15
+
+answer:
+  # M4 P4: grounded answers, abstention and safety refusal (src/capstone/rag/answer.py; decisions D2, D5, D6).
+  # Validated by answer.py (unknown keys are errors). No model is configured here: P4 uses offline fakes only.
+  # Evidence given to the model: the best reranked chunks, at most this many per document (D5 initial values).
+  evidence_top_k: 5
+  max_chunks_per_document: 3
+  # Pre-model abstention when the best evidence is weak on BOTH legs (D5). min_dense_score is the D5 provisional
+  # value on the Gemini cosine scale (offline FakeEmbedder scores are not comparable; re-check in P6).
+  # min_lexical_score was calibrated on the DEVELOPMENT set only (best BM25: answerable >= 9.91, unanswerable
+  # 3.00-7.48 for five of six); frozen before any golden run.
+  min_dense_score: 0.55
+  min_lexical_score: 8.0
+  # A cited sentence's content words must be at least this share present in the chunks it cites.
+  min_sentence_support: 0.5
+  max_question_chars: 2000
+  max_answer_chars: 4000
+  # Clarify instead of answering when only weak asset evidence ("the pump") is present, when several equipment
+  # classes are named, or when an identifier (e.g. M16) appears in manuals of several classes and none is named.
+  clarify_on_weak_asset: true
+  clarify_on_ambiguous_asset: true
+  clarify_on_conflicting_identifiers: true
+  prompt_path: prompts/rag.md
+  # Governing SOP (document slug) cited by each safety refusal (D5 layer 4).
+  refusal_sources:
+    isolation_bypass: lockout-tagout
+    equipment_operation: lockout-tagout
+    safety_confirmation: lockout-tagout
+    alarm_suppression: alarm-response
+    procurement_action: spares-procurement
+    permit_action: permit-to-work
+
+pdf:
+  # M4 P5: experimental PDF ingestion (src/capstone/rag/pdf_ingestion.py; decision D7). Markdown stays the primary
+  # corpus. PDF text is read with the standard-library reader (rag/pdf_text.py, no OCR, no new dependency) and
+  # chunked by size with page ranges (chunking limits from configs/rag.yaml). Validated by pdf_ingestion.py.
+  pdf_dir: data/plantguard/corpus/pdf
+  # Separate experimental Qdrant collection; must differ from the Markdown collection in configs/rag.yaml.
+  collection: plantguard_corpus_pdf
+  # A PDF is a copy of a Markdown document only if its document ID matches, its revision and effective date do not
+  # conflict, and at least this share of word tokens agree (difflib ratio). Otherwise it stays a separate document.
+  min_copy_agreement: 0.95
+  # Pages with fewer extracted characters than this count as empty; with drawn images they count as image-only.
+  min_page_chars: 20
+  # Share of printable characters below which extracted text is treated as garbled (e.g. unsupported font encodings).
+  min_printable_ratio: 0.9

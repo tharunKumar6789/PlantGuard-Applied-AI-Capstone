@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "queue_failure_retry",
+  "description": "Criticality-A event used for the review-queue failure and explicit retry.",
+  "record": {
+    "record_id": "PLANTGUARD-90005",
+    "event_id": "VPW-E-900005",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "FLT-03 Low Line Pressure on the compressor, downstream plant demand is high.",
+    "asset_code": "AIR-COMP",
+    "asset_tag": "VPW-AIR-COMP-01",
+    "readings": {
+      "vibration_mm_s": 2.0,
+      "temp_c": 40.0,
+      "pressure_bar": 7.0,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-air-comp#s4-01",
+    "text": "Isolate plant leaks, then inspect and rebuild Give valve."
+  }
+}

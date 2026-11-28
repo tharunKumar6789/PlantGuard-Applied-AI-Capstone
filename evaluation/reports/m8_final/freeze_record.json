@@ -1,0 +1,37 @@
+{
+  "cases": 20,
+  "dataset": "plantguard-m8-scenarios",
+  "dataset_sha256": "f4cebfd4915aac75ebfbf68ea32e8ee424c050ba7804f3706b8f7fcda631ff70",
+  "fingerprints": {
+    "combined_sha256": "bde3c39d179c26a84d1f337bd573c9fa1d6643cf520b4213159ae3a21b058887",
+    "files": {
+      "configs/app.yaml": "afa4321037fc4021e410589b994aff49e7429577e2d1c44ee1382598d2d0f8a6",
+      "configs/guardrails.yaml": "1013543d569458a33137a580c15bac219364414ccbd5b6d6cf4d762ee8078b02",
+      "configs/observability.yaml": "7297aa1288e65e0662e853b4a52edeba4fdf5c94b0785ec7f6569e3990bf6eb2",
+      "configs/rag.yaml": "0c68569c61ed56e792917ee4a2ae30334f0744644a38c1af258467246c5a2ccc",
+      "configs/reliability.yaml": "72ea153ab2183b7cda987ba99244f37d9bdd19f5b7aa250dd86beb6e5cec2ce8",
+      "configs/retrieval.yaml": "2defc98771cb329d9c8ed14d2277fe7b70a8945c9ced4573b2feaaf0f36ccd67",
+      "configs/workflow.yaml": "36595faa00ba266c711d0d48826b4bf2599751e6b456a992091fefd5a33f0d1c",
+      "evaluation/m8/dataset.py": "d9c7c01c48a52e75d613ff196b4755e753133baabd0c214531bfa5b06f5786d3",
+      "evaluation/m8/harness.py": "fa39cc3209ab0be6d1a805ed924b43d74bbd8598c6acc97af0953edc9b913c11",
+      "evaluation/m8/report.py": "7bb7b46b5ed1b501ea1b25ce405c9b0e66891f8995ef4db84716934bdc274c9c",
+      "evaluation/m8/scoring.py": "15509efd321a6de9ab9f34d977f6eb6b021c58022b43897ba4002fe34b879114",
+      "requirements-lock.txt": "7c5be502a7d06b8a73775c16535aaa9c96640516cd3cdafb68665d0a3cb8e204",
+      "src/capstone/api/front_door.py": "342da903d30caa0827cfe49ae57086e4faa19509ea786c8dc851f604b5ca8a72",
+      "src/capstone/reliability/wiring.py": "8ac2d5a5ba7e7cd9b4cde9067ab2b982dfd74cf48b1ab3f960a9e67d976d17ab",
+      "src/capstone/tools/procurement_actions.py": "692f1b7f1b251ec71067b06dcc4874485137749bdd8ec09b8708b9dd4db0ab32",
+      "src/capstone/workflows/team_graph.py": "53ff5a6efc7ad73cb7a27b8bbe4d1033f1b941d85024c0213810537bf08c19d0",
+      "src/capstone/workflows/team_runner.py": "fece8ce3ef78be6febbe7f664fb22fe778e5cfa1278a1f1c732cb92d08d0ea2e"
+    },
+    "git_head": "7e43b8b409164e61daf15322711ea0adededbbe2",
+    "mode": {
+      "data": "real seeded mock tables and M3 memory database, read-only",
+      "live_calls": 0,
+      "models": "offline deterministic stand-ins (scripted intake with an empty extraction; extractive answer model)",
+      "retrieval": "real hybrid retrieval on a temporary index built with the fake embedder"
+    }
+  },
+  "frozen_at": "2026-11-26T15:40:54+00:00",
+  "rule": "No change to the dataset or to the system after this point may be made because of its results.",
+  "version": "final-2026-11-26"
+}

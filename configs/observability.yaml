@@ -1,0 +1,11 @@
+# PlantGuard M7 tracing (owner decisions M7-D1, D2, D3, D9; values approved 2026-11-25). New file. Loaded by
+# capstone.observability.logging.load_observability_config (strict: unknown keys and out-of-range values are errors).
+# Traces are local JSON-lines files only. Nothing is sent to any service.
+
+tracing:
+  # Relative to the state folder (default state folder: runtime/, so runtime/logs/traces.jsonl).
+  trace_file: logs/traces.jsonl
+  # Rotate when the file would exceed this many bytes. Range 1024-100000000.
+  max_bytes: 10000000
+  # Rotated files kept (traces.jsonl.1 ... .N); the oldest is deleted. Range 1-20.
+  backup_count: 5

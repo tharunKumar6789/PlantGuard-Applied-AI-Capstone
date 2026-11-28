@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "critical_compressor_reject",
+  "description": "A second criticality-A event: expected to wait for human approval (rejected in the demo).",
+  "record": {
+    "record_id": "PLANTGUARD-90003",
+    "event_id": "VPW-E-900003",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "FLT-02 High Vibration Trip on the compressor, mounting bolts may be loose.",
+    "asset_code": "AIR-COMP",
+    "asset_tag": "VPW-AIR-COMP-01",
+    "readings": {
+      "vibration_mm_s": 2.0,
+      "temp_c": 40.0,
+      "pressure_bar": 7.0,
+      "current_a": 9.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-air-comp#s4-01",
+    "text": "Check foundation bolt torque and realign drive coupling to within 0.05 mm."
+  }
+}

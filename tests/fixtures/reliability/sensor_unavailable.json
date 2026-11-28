@@ -1,0 +1,1 @@
+{"description": "The sensor feed answers that it is not available, on every call.", "inject": [{"dependency": "sensor_feed", "mode": "unavailable"}]}

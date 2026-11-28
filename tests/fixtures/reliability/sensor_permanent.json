@@ -1,0 +1,1 @@
+{"description": "The sensor feed fails with a permanent error (never retried).", "inject": [{"dependency": "sensor_feed", "mode": "permanent"}]}
