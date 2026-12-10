@@ -44,7 +44,7 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 
 | Milestone | Status | Open items |
 |---|---|---|
-| M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 PARTIAL** (Groq comparison 135/200 processed, 66 valid); human review of reference labels pending (0/200; sheet prepared) |
+| M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
 | M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6) | DEF-03, DEF-05 (low) |
 | M3 Memory + index | **PARTIAL**: C3 and A2 fixed offline, live retest not run | Paid live retest (≈ $0.047) awaits approval |
 | M4 Production RAG | PASS (real-model baseline recorded) | Golden reviewer scores await **human confirmation** |

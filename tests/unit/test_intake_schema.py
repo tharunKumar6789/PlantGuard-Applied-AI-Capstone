@@ -436,6 +436,17 @@ def test_intake_result_success_and_failure():
     assert failed.status is s.ResultStatus.FAILED and failed.event is None
 
 
+def test_usage_served_model_fields_are_optional_and_round_trip():
+    old_line = {"prompt_tokens": 10, "completion_tokens": 2, "latency_seconds": 0.5, "cost_usd": 0.001}
+    assert s.Usage.model_validate(old_line).served_models == ()  # results written before 2026-12-10 still load
+    usage = s.Usage(**old_line, served_models=("gemini-2.5-flash-lite",), system_fingerprints=("fp_1",))
+    dumped = usage.model_dump(mode="json")
+    assert dumped["served_models"] == ["gemini-2.5-flash-lite"] and dumped["system_fingerprints"] == ["fp_1"]
+    assert s.Usage.model_validate(dumped) == usage
+    with pytest.raises(ValidationError):
+        s.Usage(served_models=("a", 1))
+
+
 def test_intake_result_rejects_inconsistent_states():
     event = s.build_event(parse(record()), s.TextExtraction(), RULES)
     with pytest.raises(ValidationError):

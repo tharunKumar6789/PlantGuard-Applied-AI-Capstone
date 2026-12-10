@@ -203,6 +203,36 @@ def test_usage_and_cost_summed_across_attempts():
     assert result.usage.cost_usd == pytest.approx(0.004)
 
 
+def test_served_model_and_fingerprint_are_kept_per_reply_when_the_provider_sends_them():
+    first = response("nope", 100, 20)
+    first.model = "gemini-2.5-flash-lite"
+    second = response('{"asset": "A"}', 150, 25)
+    second.model, second.system_fingerprint = "gemini-2.5-flash-lite", "fp_abc"
+    result = run(FakeCompletion(first, second))
+    assert result.ok and result.usage.served_models == ("gemini-2.5-flash-lite", "gemini-2.5-flash-lite")
+    assert result.usage.system_fingerprints == ("fp_abc",)  # only replies that carried one
+
+
+def test_served_model_is_never_invented_when_the_provider_sends_none():
+    result = run(FakeCompletion(response('{"asset": "A"}')))  # no model attribute on the reply
+    assert result.ok and result.usage.served_models == () and result.usage.system_fingerprints == ()
+    blank = response('{"asset": "A"}')
+    blank.model, blank.system_fingerprint = "  ", None
+    result = run(FakeCompletion(blank))
+    assert result.usage.served_models == () and result.usage.system_fingerprints == ()
+    # a rejected reply (Groq JSON mode) has no response object and therefore adds nothing
+    repaired = response('{"asset": "A"}')
+    repaired.model = "openai/gpt-oss-20b"
+    result = run(FakeCompletion(groq_rejected_json(), repaired), settings=GROQ)
+    assert result.ok and result.attempts == 2 and result.usage.served_models == ("openai/gpt-oss-20b",)
+
+
+def test_llm_usage_keeps_its_positional_shape_for_older_callers():
+    usage = client.LLMUsage(10, 5, 0.5, 0.001)
+    assert (usage.prompt_tokens, usage.completion_tokens, usage.latency_seconds, usage.cost_usd) == (10, 5, 0.5, 0.001)
+    assert usage.served_models == () and usage.system_fingerprints == ()
+
+
 def test_long_error_messages_are_truncated():
     huge = '{"asset": ' + '"' + "x" * 5000
     result = run(FakeCompletion(huge, '{"asset": "A"}'))

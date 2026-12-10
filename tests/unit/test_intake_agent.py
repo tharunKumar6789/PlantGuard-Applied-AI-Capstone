@@ -161,6 +161,19 @@ def test_load_pressure_classes_errors(tmp_path):
 # --- successful processing ----------------------------------------------------------------
 
 
+def test_served_model_identifiers_reach_the_result_when_the_reply_carries_them():
+    first = reply(EMPTY_EXTRACTION)
+    first.model, first.system_fingerprint = "gemini-2.5-flash-lite", "fp_x"
+    agent, _ = make_agent(first)
+    result = agent.process(raw_record())
+    assert result.status is s.ResultStatus.OK and result.model == "gemini/gemini-flash-latest"  # configured name as before
+    assert result.usage.served_models == ("gemini-2.5-flash-lite",) and result.usage.system_fingerprints == ("fp_x",)
+    line = json.loads(json.dumps(result.model_dump(mode="json")))
+    assert s.IntakeResult.model_validate(line).usage.served_models == ("gemini-2.5-flash-lite",)
+    agent, _ = make_agent(EMPTY_EXTRACTION)  # a reply without identifiers records none
+    assert agent.process(raw_record()).usage.served_models == ()
+
+
 def test_successful_record_returns_validated_event_and_usage():
     agent, fake = make_agent(EMPTY_EXTRACTION)
     result = agent.process(raw_record())

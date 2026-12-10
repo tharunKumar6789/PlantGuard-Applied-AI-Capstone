@@ -190,4 +190,6 @@ def _usage(usage: LLMUsage) -> Usage:
         completion_tokens=usage.completion_tokens,
         latency_seconds=usage.latency_seconds,
         cost_usd=usage.cost_usd,
+        served_models=usage.served_models,
+        system_fingerprints=usage.system_fingerprints,
     )

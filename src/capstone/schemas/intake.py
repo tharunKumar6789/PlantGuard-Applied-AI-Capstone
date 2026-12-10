@@ -477,6 +477,11 @@ class Usage(_Frozen):
     completion_tokens: int | None = Field(default=None, ge=0)
     latency_seconds: float | None = Field(default=None, ge=0)
     cost_usd: float | None = Field(default=None, ge=0)
+    # The provider's own model identifier and fingerprint per received reply, in attempt order, as the
+    # gateway saw them (LiteLLM response.model / response.system_fingerprint). Empty when not reported
+    # and in every result written before 2026-12-10; such lines still validate.
+    served_models: tuple[str, ...] = ()
+    system_fingerprints: tuple[str, ...] = ()
 
 
 class IntakeResult(_Frozen):

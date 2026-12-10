@@ -1,5 +1,11 @@
 # PlantGuard M1 final report: provider-agnostic LLM client and structured intake
 
+> **Historical record (M1 report of 2026-11-02; statuses as of that date).** The M1 work was committed in `d7f369b` on
+> 2026-11-28. M1.A3 was later assessed as met because the M5 router decides from the typed `MaintenanceEvent` (reason in
+> `docs/project_closure.md` §3.4; current status in `docs/milestone_tracker.md`). A2 was met on 2026-12-10 with a
+> same-20-record Gemini vs Groq comparison (see the dated update block after the configuration section below); the
+> reference labels remain unconfirmed by a human (0/200).
+
 **Status: M1 implementation complete; M1 evaluation PROVISIONAL.** The `missing_fields` metric is
 measured. The text-reading and contradiction metrics, the only ones that measure the LLM itself, wait for
 human review (0/200 references confirmed). The full M1 evaluation is **not** validated.
@@ -200,6 +206,33 @@ decided by code from configuration.
 
   To meet A2: resume the Groq run with the cost fix and a larger delay (≈20 s for the 8,000 tokens per
   minute limit), then commit a comparison table generated from both run summaries.
+
+- **Update 2026-12-10 (evaluator feedback M1.A2): met with a same-records comparison.** `scripts/compare_intake_providers.py`
+  sends the first 20 records of `records.jsonl` (byte for byte, subset sha256 `00634BE2…`; 9 sensor alarms, 5 operator
+  reports, 4 shift logs, 2 inspections) through both providers with the same gateway, prompt, validation and bounded
+  repair, 15 s between calls, and writes `comparison.json` / `comparison.md` next to the two ordinary batch runs in
+  `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/`.
+
+| | Gemini `gemini/gemini-flash-lite-latest` | Groq `groq/openai/gpt-oss-20b` |
+|---|---|---|
+| Records | **20/20 OK**; first pass 16 OK + 4 HTTP 503 ("high demand"), all 4 recovered in one retry pass | **20/20 OK**, first pass; one record needed a repair attempt |
+| LLM calls (provider errors) | 24 (4) | 20 (0) |
+| Prompt / completion tokens | 25,932 / 1,359 (≈1,297 / 68 per call) | 26,136 / 7,629 (≈1,307 / 381 per call; reasoning inside completion) |
+| Latency, end-to-end per record (every call for the record summed; the 60 s retry wait and the 15 s pacing delay are excluded) | mean 1.94 s, median 1.46 s, p95 4.96 s, max 5.02 s (n=20; 24 calls) | mean 1.17 s, median 0.94 s, p95 1.83 s, max 3.94 s (n=20; 20 calls, equals the row below) |
+| Latency, latest result only (the call that produced the stored result; failed 503 attempts not counted) | mean 1.48 s, median 1.37 s, p95 2.44 s, max 5.02 s | mean 1.17 s, median 0.94 s, p95 1.83 s, max 3.94 s |
+| First attempt only (n=20, failures included) / failed attempts / retry calls | 1.68 s mean (p95 3.71 s) / 2.31 s mean (n=4) / 1.31 s mean (n=4) | 1.17 s mean (p95 1.83 s) / none / none |
+| Cost (LiteLLM 1.106.6 list price, local map) | **$0.011177**, complete; $0.000559 per record; ≈ $0.112 per 200 | **$0.003994** over 19 records; one call unknown (Groq rejected the first JSON reply and reports no tokens for it); $0.000210 per known record; ≈ $0.042 per 200 |
+| List price per million tokens in / out | $0.30 / $2.50 | $0.075 / $0.30 |
+
+  Reading: Groq is about 2.7× cheaper at list price and, **end to end, about 40 % faster per record** (1.17 s vs 1.94 s
+  mean); on the latest-result view, which ignores Gemini's four failed 503 attempts, the gap is about 20 % (1.17 s vs
+  1.48 s). Groq produces 5–6× more completion tokens (reasoning) and rejected one of its own replies (one repair inside
+  the same call, counted in its latency); Gemini's `-latest` alias answered with 503 on 4 of 20 first attempts that day.
+  Retry methodology: the runner sends each record once with a 15 s pacing delay; records that failed with a provider
+  error are re-sent once in a single retry pass after a 60 s wait (`--retry-passes 1`, `--retry-wait 60`); each attempt
+  is stored with its own latency and tokens, so the end-to-end figure sums every attempt for a record while the
+  latest-result figure keeps only the attempt that produced the stored result. Neither includes the waits. Both are run from the same CLI with only the model string changed. Remaining limitation: output
+  accuracy is still not compared (human review of the reference labels pending).
 
 #### M1.A3: Typed objects also used for decisions elsewhere — **NOT MET**
 

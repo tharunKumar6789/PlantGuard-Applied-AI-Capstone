@@ -44,12 +44,20 @@ _REJECTED_JSON = "invalid JSON: the provider rejected the generated JSON (json_v
 
 @dataclass(frozen=True)
 class LLMUsage:
-    """Totals across every attempt of one structured call. cost_usd is None when unknown."""
+    """Totals across every attempt of one structured call. cost_usd is None when unknown.
+
+    served_models and system_fingerprints hold, per received reply in attempt order, the model
+    identifier and fingerprint the provider put in its response (LiteLLM's response.model and
+    response.system_fingerprint), when it sent one. A rejected or failed attempt has no reply and
+    adds nothing. Older callers that never look at these fields are unaffected.
+    """
 
     prompt_tokens: int = 0
     completion_tokens: int = 0
     latency_seconds: float = 0.0
     cost_usd: float | None = None
+    served_models: tuple[str, ...] = ()
+    system_fingerprints: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -213,6 +221,8 @@ class _UsageTally:
     completion_tokens: int = 0
     latency: float = 0.0
     costs: list[float | None] = field(default_factory=list)
+    served_models: list[str] = field(default_factory=list)
+    system_fingerprints: list[str] = field(default_factory=list)
 
     def add(self, response: Any, latency: float, cost_usd: float | None) -> None:
         raw = getattr(response, "usage", None)
@@ -220,6 +230,13 @@ class _UsageTally:
         self.completion_tokens += getattr(raw, "completion_tokens", None) or 0
         self.latency += latency
         self.costs.append(cost_usd)
+        # the provider's own identifiers, exactly as returned; absent attributes are not invented
+        served = getattr(response, "model", None)
+        if isinstance(served, str) and served.strip():
+            self.served_models.append(served.strip())
+        fingerprint = getattr(response, "system_fingerprint", None)
+        if isinstance(fingerprint, str) and fingerprint.strip():
+            self.system_fingerprints.append(fingerprint.strip())
 
     def usage(self) -> LLMUsage:
         known = self.costs and all(c is not None for c in self.costs)
@@ -228,6 +245,8 @@ class _UsageTally:
             completion_tokens=self.completion_tokens,
             latency_seconds=self.latency,
             cost_usd=sum(self.costs) if known else None,
+            served_models=tuple(self.served_models),
+            system_fingerprints=tuple(self.system_fingerprints),
         )
 
 

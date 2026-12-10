@@ -19,7 +19,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | AUD-01 | M8 F | Docker build and runtime never executed (README §9 asks "implemented and verified") | **UNVERIFIED** | `docs/m8_deployment_guide.md` (11 verification steps); decision D1 |
 | AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline; live retest not run | **PENDING APPROVAL** | §3.1; decision D2 |
 | AUD-03 | M1/M2 data | AI4I public sensor dataset present (checksum verified); not used by the application. Since 2026-11-28 a separate, read-only level-B realism analysis exists (`evaluation/ai4i/`, `scripts/run_ai4i_analysis.py`, `docs/ai4i_realism_analysis.md`) — descriptive, not an integration | **PENDING APPROVAL** (instructor: whether more than level B is required) | §3.2; decision D4 |
-| AUD-04 | M1 | A2 Groq comparison: 135/200 processed (67.5 %), 66/200 valid (33.0 %), 69 provider errors (rate limit), 65 never processed (PLANTGUARD-00135 onwards); completing it needs the live Groq provider (free tier, network, key) — not possible offline | **PARTIAL** | §3.3; per-record list `m6_install\final_completion\m1_a2_groq_status.json`; decision D6 |
+| AUD-04 | M1 | A2 Groq comparison: the 2026-10-31 200-record run reached 135/200 processed (66 valid, 69 rate-limit errors, 65 never processed). Superseded on 2026-12-10 by a live same-20-record Gemini vs Groq comparison through the one gateway: both 20/20 OK, latency, tokens and cost recorded side by side, raw runs preserved | **COMPLETED** (2026-12-10; counts for assessment once the comparison folder is committed) | §3.3; `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/`; per-record list of the old run `m6_install\final_completion\m1_a2_groq_status.json`; decision D6 |
 | AUD-04 | M1 | A4 per-type success counts: table now recorded in the tracked checklist from the run summary | **COMPLETED** (counts for assessment once committed) | `docs/milestone_checklist.md` M1 |
 | M1 A3 | M1 | Typed events drive decisions elsewhere | **COMPLETED** — status changed from NOT MET; reason in §3.4 | tracker, checklist |
 | AUD-05 | M4 | Golden reviewer scores not human-confirmed | **PENDING APPROVAL** (team member) | `docs/m4_golden_review_sheet.md`; decision D3 |
@@ -91,13 +91,24 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 
 - **A2:** Gemini 200/200 valid ($0.1093, mean 3.18 s); Groq `20261031T114226Z_openai-gpt-oss-20b` 135/200 processed
   (67.5 %): 66 OK (33.0 %), 69 provider errors (the 8,000 tokens-per-minute on-demand limit), 65 not processed
-  (PLANTGUARD-00135 onwards); Groq cost not recorded. The comparison is **PARTIAL**. It cannot be completed offline:
+  (PLANTGUARD-00135 onwards); Groq cost not recorded. At closure (2026-11-28) the comparison was **PARTIAL**
+  (superseded on 2026-12-10, next bullet). It could not be completed offline:
   the documented completion is a live run, `$env:LLM_MODEL = "groq/openai/gpt-oss-20b"` then
   `python scripts/run_intake_batch.py --resume 20261031T114226Z_openai-gpt-oss-20b --retry-failed --delay 20`
   (`docs/m1_final_report.md` §9; free tier, needs a Groq key in `.env`, network and the owner's approval), followed by
   `python scripts/run_evaluation.py --run-id 20261031T114226Z_openai-gpt-oss-20b` and a committed comparison. The
   README acceptance map (§5) asks for "model/provider selected through config", which is met (C2); the committed
   comparison is an advanced item of the programme checklist. Whether the rubric requires it is unknown (D6).
+- **A2 update (2026-12-10): MET.** The evaluator feedback asked for a committed comparison, so instead of resuming the
+  rate-limited 200-record run, `scripts/compare_intake_providers.py` sent the same 20 records (first 20 of
+  `records.jsonl`, subset sha256 `00634BE2…`) through Gemini `gemini-flash-lite-latest` and Groq `openai/gpt-oss-20b`
+  with the same gateway, prompt, validation and bounded repair: both **20/20 OK** (Gemini: 4 first-pass HTTP 503
+  re-sent once after a 60 s wait and recovered, 24 calls; Groq: 20 calls, one in-call repair); end-to-end latency per
+  record mean 1.94 s vs 1.17 s; tokens 25,932/1,359 vs 26,136/7,629; list-price cost $0.0112 complete vs $0.0040 known
+  over 19 records (one Groq JSON-rejected call reports no tokens). Report and raw runs:
+  `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/` (`comparison.md`, `comparison.json`, both batch folders,
+  console output). Details and methodology: `docs/m1_final_report.md`, update block of 2026-12-10. Output accuracy is
+  still not compared (human review of the reference labels pending, AUD-28).
 - **A4:** per-source success counts from `evaluation/reports/intake_runs/20261030T141417Z_gemini-flash-lite-latest/summary.json`
   are now in the tracked checklist: sensor_alarm 94/94, operator_report 50/50, shift_log 34/34, inspection 22/22.
 

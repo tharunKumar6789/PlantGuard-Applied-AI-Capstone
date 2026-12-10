@@ -14,7 +14,7 @@ staged or committed since; all work is uncommitted. Finding status and open deci
 
 | Milestone | Status | Main open items |
 |---|---|---|
-| M1 Provider-agnostic intake | **PARTIAL** — core C1–C5 PASS; A1 PASS; **A3 PASS** and **A4 PASS** since 2026-11-27 (evidence in the checklist); **A2 PARTIAL** | A2 Groq comparison 135/200 (decision D6); human review of reference labels 0/200 and 8 answer-key disagreements (AUD-28); commit |
+| M1 Provider-agnostic intake | **PASS (local)** since 2026-12-10 — core C1–C5 PASS; A1 PASS; **A3 PASS** and **A4 PASS** since 2026-11-27 (evidence in the checklist); **A2 MET 2026-12-10** (was PARTIAL: Groq 135/200, rate-limited) | Commit the comparison folder `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/` (`git add -f`); human review of reference labels 0/200 and 8 answer-key disagreements (AUD-28) |
 | M2 Tool-enabled single agent | **PASS (local)** | Commit; DEF-03/DEF-05 decisions; instructor question on telemetry |
 | M3 Memory + semantic index | **PARTIAL** (C3, A2 not met) | §19.4 fixes implemented offline 2026-11-20; live T1–T9 retest needed (≈ $0.047, **PENDING APPROVAL**, decision D2; procedure in `project_closure.md` §3.1) |
 | M4 Production RAG + baseline | **PASS (local)** — all README M4 items met with verified evidence (2026-11-22) | Human confirmation of the golden reviewer scores (**PENDING**, review sheet `docs/m4_golden_review_sheet.md`); commit; official rubric not available |
@@ -50,7 +50,7 @@ the worst case is about $0.21–$0.34. A budget proposal follows after M7.
 |---|---|---|
 | C1–C5 (provider layer, config, typed model, structured output, downstream use) | PASS | checklist M1 |
 | A1 cross-field validators | PASS | checklist M1 |
-| A2 provider swap with committed comparison | PARTIAL | Groq 135/200 processed (67.5 %), 66/200 valid (33.0 %), 69 rate-limit errors, 65 not processed; finishing needs a live free-tier run (approval, D6; command in `project_closure.md` §3.3) and a committed comparison |
+| A2 provider swap with committed comparison | **MET** (was PARTIAL; changed 2026-12-10) | Same 20 records (first 20 of `records.jsonl`) through Gemini `gemini-flash-lite-latest` and Groq `openai/gpt-oss-20b` with the one gateway: both **20/20 OK**; end-to-end latency per record mean 1.94 s vs 1.17 s (Gemini had 4 first-pass HTTP 503 re-sent once and recovered); tokens 25,932/1,359 vs 26,136/7,629; list-price cost $0.0112 complete vs $0.0040 known over 19 records. `scripts/compare_intake_providers.py`; report `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/` (`comparison.md`, `comparison.json`, both raw runs). The 2026-10-31 Groq 200-record run (135/200, rate-limited) stays in the checklist as history. Counts for assessment once committed |
 | A3 typed objects drive decisions elsewhere | **PASS** (was NOT MET; changed 2026-11-27) | The M5 router decides from the typed `MaintenanceEvent` (`workflows/routing.py:139-216`); reason in `project_closure.md` §3.4 |
 | A4 edge cases and per-type success counts committed | **PASS** (was PARTIAL; changed 2026-11-27) | Per-type table now in the tracked checklist (sensor_alarm 94/94, operator_report 50/50, shift_log 34/34, inspection 22/22); counts once committed |
 | Human review of reference labels | **PENDING** (AUD-28) | Text-reading and contradiction references 0/200 confirmed; 8 `missing_fields` disagreements not adjudicated; review sheet `docs/m1_reference_review_sheet.md` |

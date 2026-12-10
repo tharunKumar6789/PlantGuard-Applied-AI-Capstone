@@ -1,0 +1,1038 @@
+{
+  "created_at": "2026-12-10T11:12:29.508810Z",
+  "finished_at": "2026-12-10T11:24:55.956928Z",
+  "inputs": {
+    "records_path": "data/plantguard/intake/records.jsonl",
+    "records_sha256": "B3CE5B1D3EF253850E868393F99D3979B1742650677EE66A8114EC4A49D36789",
+    "subset": "the first records of the file, byte for byte, in file order",
+    "count": 20,
+    "subset_sha256": "00634BE28FC2E57651D03242D8B1FB0F11FE23C55929AC5FA4F086E77E8AAF2F",
+    "record_ids": [
+      "PLANTGUARD-00000",
+      "PLANTGUARD-00001",
+      "PLANTGUARD-00002",
+      "PLANTGUARD-00003",
+      "PLANTGUARD-00004",
+      "PLANTGUARD-00005",
+      "PLANTGUARD-00006",
+      "PLANTGUARD-00007",
+      "PLANTGUARD-00008",
+      "PLANTGUARD-00009",
+      "PLANTGUARD-00010",
+      "PLANTGUARD-00011",
+      "PLANTGUARD-00012",
+      "PLANTGUARD-00013",
+      "PLANTGUARD-00014",
+      "PLANTGUARD-00015",
+      "PLANTGUARD-00016",
+      "PLANTGUARD-00017",
+      "PLANTGUARD-00018",
+      "PLANTGUARD-00019"
+    ],
+    "by_source": {
+      "inspection": 2,
+      "operator_report": 5,
+      "sensor_alarm": 9,
+      "shift_log": 4
+    },
+    "same_inputs_for_every_model": true
+  },
+  "configuration": {
+    "temperature": 0.0,
+    "request_timeout_seconds": 60.0,
+    "max_repair_attempts": 2,
+    "delay_seconds_between_calls": 15.0,
+    "max_consecutive_provider_errors": 5,
+    "retry_passes_for_provider_errors": 1,
+    "retry_wait_seconds": 60.0,
+    "prompt_sha256": "65ADABAFCE25938268612145AB7023E5520D788067342D22662ABB16E8A840B3",
+    "cost_source": "LiteLLM list price for the reported token counts (bundled price map, LITELLM_LOCAL_MODEL_COST_MAP=True); not a provider invoice"
+  },
+  "models": [
+    {
+      "model": "gemini/gemini-flash-lite-latest",
+      "provider": "gemini",
+      "run_id": "20261210T111229Z_gemini-flash-lite-latest",
+      "status": "completed",
+      "sessions": 2,
+      "records": 20,
+      "ok": 20,
+      "failed": 0,
+      "not_processed": 0,
+      "failure_kinds": {},
+      "failed_record_ids": [],
+      "first_pass": {
+        "ok": 16,
+        "failed": 4,
+        "failure_kinds": {
+          "provider_error": 4
+        },
+        "failed_record_ids": [
+          "PLANTGUARD-00009",
+          "PLANTGUARD-00011",
+          "PLANTGUARD-00016",
+          "PLANTGUARD-00017"
+        ],
+        "errors": [
+          "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand."
+        ]
+      },
+      "retry_passes": {
+        "sessions": 1,
+        "records_resent": [
+          "PLANTGUARD-00009",
+          "PLANTGUARD-00011",
+          "PLANTGUARD-00016",
+          "PLANTGUARD-00017"
+        ],
+        "recovered": [
+          "PLANTGUARD-00009",
+          "PLANTGUARD-00011",
+          "PLANTGUARD-00016",
+          "PLANTGUARD-00017"
+        ],
+        "still_failed": []
+      },
+      "attempts": {
+        "1": 20
+      },
+      "llm_calls_recorded": 20,
+      "llm_calls_including_retries": 24,
+      "provider_errors_total": 4,
+      "tokens": {
+        "prompt_total": 25932,
+        "completion_total": 1359,
+        "prompt_mean_per_call": 1296.6,
+        "completion_mean_per_call": 68.0,
+        "note": "totals over the latest result of every record; a provider error reports no tokens"
+      },
+      "latency_seconds": {
+        "first_attempt_all": {
+          "n": 20,
+          "mean": 1.677,
+          "median": 1.458,
+          "p95": 3.707,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "first_attempt_ok": {
+          "n": 16,
+          "mean": 1.517,
+          "median": 1.322,
+          "p95": 2.98,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "first_attempt_failed": {
+          "n": 4,
+          "mean": 2.313,
+          "median": 1.987,
+          "p95": 3.411,
+          "min": 1.642,
+          "max": 3.638
+        },
+        "retry_calls": {
+          "n": 4,
+          "mean": 1.306,
+          "median": 1.365,
+          "p95": 1.436,
+          "min": 1.053,
+          "max": 1.441
+        },
+        "every_call_made": {
+          "n": 24,
+          "mean": 1.615,
+          "median": 1.432,
+          "p95": 3.437,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "end_to_end_per_record": {
+          "n": 20,
+          "mean": 1.938,
+          "median": 1.458,
+          "p95": 4.962,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "ok_records": {
+          "n": 20,
+          "mean": 1.475,
+          "median": 1.365,
+          "p95": 2.437,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "all_llm_calls": {
+          "n": 20,
+          "mean": 1.475,
+          "median": 1.365,
+          "p95": 2.437,
+          "min": 0.664,
+          "max": 5.016
+        },
+        "note": "every figure is wall-clock time of one structured call, repair attempts inside it summed; the pacing delay and the retry wait are excluded. first_attempt_* cover the first pass only (failures included); retry_calls the re-sent calls; every_call_made both; end_to_end_per_record sums every call a record needed; ok_records and all_llm_calls use the latest result per record (a retried record counts its retry only), as the side-by-side table did before 2026-12-10"
+      },
+      "cost_usd": {
+        "known_total": 0.0111771,
+        "calls_with_unknown_cost": 0,
+        "records_with_unknown_cost": [],
+        "complete": true,
+        "ok_records_with_known_cost": 20,
+        "mean_per_ok_record_with_known_cost": 0.00055886,
+        "extrapolated_200_records": 0.111772,
+        "note": "known_total is the plain sum of the stored cost_usd of the records whose cost is known; a record is unknown (null) when any attempt of its call returned no token counts, and no part of such a record, not even a priced attempt, is estimated or added. mean_per_ok_record_with_known_cost divides known_total's OK share by ok_records_with_known_cost; the extrapolation multiplies that mean by 200 and is a list-price estimate"
+      },
+      "served_models": {
+        "from_responses": {},
+        "system_fingerprints": {},
+        "note": "model identifiers the provider put in its replies (response.model / system_fingerprint), counted per received reply; empty when the run predates their capture (before 2026-12-10) or the provider sent none. Never inferred from the configured name"
+      },
+      "price_per_million_tokens_usd": {
+        "input": 0.3,
+        "output": 2.5,
+        "source": "LiteLLM 1.106.6 bundled price map"
+      }
+    },
+    {
+      "model": "groq/openai/gpt-oss-20b",
+      "provider": "groq",
+      "run_id": "20261210T111946Z_openai-gpt-oss-20b",
+      "status": "completed",
+      "sessions": 1,
+      "records": 20,
+      "ok": 20,
+      "failed": 0,
+      "not_processed": 0,
+      "failure_kinds": {},
+      "failed_record_ids": [],
+      "first_pass": {
+        "ok": 20,
+        "failed": 0,
+        "failure_kinds": {},
+        "failed_record_ids": [],
+        "errors": []
+      },
+      "retry_passes": {
+        "sessions": 0,
+        "records_resent": [],
+        "recovered": [],
+        "still_failed": []
+      },
+      "attempts": {
+        "1": 19,
+        "2": 1
+      },
+      "llm_calls_recorded": 20,
+      "llm_calls_including_retries": 20,
+      "provider_errors_total": 0,
+      "tokens": {
+        "prompt_total": 26136,
+        "completion_total": 7629,
+        "prompt_mean_per_call": 1306.8,
+        "completion_mean_per_call": 381.4,
+        "note": "totals over the latest result of every record; a provider error reports no tokens"
+      },
+      "latency_seconds": {
+        "first_attempt_all": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "first_attempt_ok": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "first_attempt_failed": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "retry_calls": {
+          "n": 0,
+          "mean": null,
+          "median": null,
+          "p95": null,
+          "min": null,
+          "max": null
+        },
+        "every_call_made": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "end_to_end_per_record": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "ok_records": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "all_llm_calls": {
+          "n": 20,
+          "mean": 1.17,
+          "median": 0.941,
+          "p95": 1.829,
+          "min": 0.626,
+          "max": 3.938
+        },
+        "note": "every figure is wall-clock time of one structured call, repair attempts inside it summed; the pacing delay and the retry wait are excluded. first_attempt_* cover the first pass only (failures included); retry_calls the re-sent calls; every_call_made both; end_to_end_per_record sums every call a record needed; ok_records and all_llm_calls use the latest result per record (a retried record counts its retry only), as the side-by-side table did before 2026-12-10"
+      },
+      "cost_usd": {
+        "known_total": 0.00399428,
+        "calls_with_unknown_cost": 1,
+        "records_with_unknown_cost": [
+          "PLANTGUARD-00009"
+        ],
+        "complete": false,
+        "ok_records_with_known_cost": 19,
+        "mean_per_ok_record_with_known_cost": 0.00021023,
+        "extrapolated_200_records": 0.042046,
+        "note": "known_total is the plain sum of the stored cost_usd of the records whose cost is known; a record is unknown (null) when any attempt of its call returned no token counts, and no part of such a record, not even a priced attempt, is estimated or added. mean_per_ok_record_with_known_cost divides known_total's OK share by ok_records_with_known_cost; the extrapolation multiplies that mean by 200 and is a list-price estimate"
+      },
+      "served_models": {
+        "from_responses": {},
+        "system_fingerprints": {},
+        "note": "model identifiers the provider put in its replies (response.model / system_fingerprint), counted per received reply; empty when the run predates their capture (before 2026-12-10) or the provider sent none. Never inferred from the configured name"
+      },
+      "price_per_million_tokens_usd": {
+        "input": 0.075,
+        "output": 0.3,
+        "source": "LiteLLM 1.106.6 bundled price map"
+      }
+    }
+  ],
+  "records": [
+    {
+      "record_id": "PLANTGUARD-00000",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1309,
+          "completion_tokens": 86,
+          "latency_seconds": 5.016,
+          "cost_usd": 0.0006077,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1315,
+          "completion_tokens": 614,
+          "latency_seconds": 1.453,
+          "cost_usd": 0.00028283,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00001",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1293,
+          "completion_tokens": 52,
+          "latency_seconds": 0.991,
+          "cost_usd": 0.0005179,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1304,
+          "completion_tokens": 124,
+          "latency_seconds": 0.745,
+          "cost_usd": 0.000135,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00002",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1306,
+          "completion_tokens": 64,
+          "latency_seconds": 2.301,
+          "cost_usd": 0.0005518,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1309,
+          "completion_tokens": 468,
+          "latency_seconds": 1.055,
+          "cost_usd": 0.00023857,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00003",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1294,
+          "completion_tokens": 56,
+          "latency_seconds": 1.221,
+          "cost_usd": 0.0005282,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1306,
+          "completion_tokens": 313,
+          "latency_seconds": 1.633,
+          "cost_usd": 0.00019185,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00004",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1300,
+          "completion_tokens": 82,
+          "latency_seconds": 1.627,
+          "cost_usd": 0.000595,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "SENSOR_FAULT_VALUE"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1306,
+          "completion_tokens": 407,
+          "latency_seconds": 1.044,
+          "cost_usd": 0.00022005,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "SENSOR_FAULT_VALUE"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00005",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1287,
+          "completion_tokens": 52,
+          "latency_seconds": 0.914,
+          "cost_usd": 0.0005161,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1298,
+          "completion_tokens": 118,
+          "latency_seconds": 0.978,
+          "cost_usd": 0.00013275,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00006",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1290,
+          "completion_tokens": 76,
+          "latency_seconds": 1.424,
+          "cost_usd": 0.000577,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1302,
+          "completion_tokens": 458,
+          "latency_seconds": 1.156,
+          "cost_usd": 0.00023505,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00007",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1308,
+          "completion_tokens": 83,
+          "latency_seconds": 1.061,
+          "cost_usd": 0.0005999,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "PHYSICALLY_IMPOSSIBLE"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1310,
+          "completion_tokens": 472,
+          "latency_seconds": 0.828,
+          "cost_usd": 0.00023985,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "PHYSICALLY_IMPOSSIBLE"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00008",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1300,
+          "completion_tokens": 55,
+          "latency_seconds": 1.093,
+          "cost_usd": 0.0005275,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1309,
+          "completion_tokens": 346,
+          "latency_seconds": 0.904,
+          "cost_usd": 0.00020197,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00009",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1302,
+          "completion_tokens": 81,
+          "latency_seconds": 1.322,
+          "cost_usd": 0.0005931,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": true,
+          "first_pass_error": "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand.",
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 2,
+          "prompt_tokens": 1343,
+          "completion_tokens": 513,
+          "latency_seconds": 3.938,
+          "cost_usd": null,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00010",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1288,
+          "completion_tokens": 53,
+          "latency_seconds": 1.447,
+          "cost_usd": 0.0005189,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1299,
+          "completion_tokens": 158,
+          "latency_seconds": 0.626,
+          "cost_usd": 0.00014483,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00011",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1300,
+          "completion_tokens": 61,
+          "latency_seconds": 1.441,
+          "cost_usd": 0.0005425,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": true,
+          "first_pass_error": "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand.",
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1307,
+          "completion_tokens": 318,
+          "latency_seconds": 0.86,
+          "cost_usd": 0.00019342,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00012",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1287,
+          "completion_tokens": 57,
+          "latency_seconds": 1.624,
+          "cost_usd": 0.0005286,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1298,
+          "completion_tokens": 306,
+          "latency_seconds": 0.792,
+          "cost_usd": 0.00018915,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00013",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1298,
+          "completion_tokens": 74,
+          "latency_seconds": 0.797,
+          "cost_usd": 0.0005744,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1309,
+          "completion_tokens": 703,
+          "latency_seconds": 1.223,
+          "cost_usd": 0.00030908,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00014",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1290,
+          "completion_tokens": 75,
+          "latency_seconds": 0.664,
+          "cost_usd": 0.0005745,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1302,
+          "completion_tokens": 335,
+          "latency_seconds": 0.888,
+          "cost_usd": 0.00019815,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00015",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1289,
+          "completion_tokens": 77,
+          "latency_seconds": 1.522,
+          "cost_usd": 0.0005792,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1298,
+          "completion_tokens": 303,
+          "latency_seconds": 1.718,
+          "cost_usd": 0.00018825,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00016",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1293,
+          "completion_tokens": 55,
+          "latency_seconds": 1.053,
+          "cost_usd": 0.0005254,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": true,
+          "first_pass_error": "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand.",
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1303,
+          "completion_tokens": 295,
+          "latency_seconds": 0.831,
+          "cost_usd": 0.00018622,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00017",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1296,
+          "completion_tokens": 81,
+          "latency_seconds": 1.409,
+          "cost_usd": 0.0005913,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": true,
+          "first_pass_error": "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand.",
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1303,
+          "completion_tokens": 392,
+          "latency_seconds": 0.874,
+          "cost_usd": 0.00021532,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00018",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1293,
+          "completion_tokens": 75,
+          "latency_seconds": 1.469,
+          "cost_usd": 0.0005754,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1302,
+          "completion_tokens": 475,
+          "latency_seconds": 0.785,
+          "cost_usd": 0.00024015,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": [
+            "READING_NOT_REPORTED"
+          ]
+        }
+      }
+    },
+    {
+      "record_id": "PLANTGUARD-00019",
+      "source": "unknown",
+      "by_model": {
+        "20261210T111229Z_gemini-flash-lite-latest": {
+          "model": "gemini/gemini-flash-lite-latest",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1309,
+          "completion_tokens": 64,
+          "latency_seconds": 1.109,
+          "cost_usd": 0.0005527,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        },
+        "20261210T111946Z_openai-gpt-oss-20b": {
+          "model": "groq/openai/gpt-oss-20b",
+          "status": "ok",
+          "attempts": 1,
+          "prompt_tokens": 1313,
+          "completion_tokens": 511,
+          "latency_seconds": 1.061,
+          "cost_usd": 0.00025177,
+          "failure_kind": null,
+          "error": null,
+          "resent_after_provider_error": false,
+          "first_pass_error": null,
+          "quality_flags": []
+        }
+      }
+    }
+  ],
+  "rebuilt_at": "2026-12-10T11:49:21.320665Z"
+}

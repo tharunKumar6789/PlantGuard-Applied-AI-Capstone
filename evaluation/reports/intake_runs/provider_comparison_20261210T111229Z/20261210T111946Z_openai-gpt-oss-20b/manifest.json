@@ -1,0 +1,67 @@
+{
+  "run_id": "20261210T111946Z_openai-gpt-oss-20b",
+  "status": "completed",
+  "created_at": "2026-12-10T11:19:46.917309Z",
+  "updated_at": "2026-12-10T11:24:55.925915Z",
+  "records_path": "records_subset.jsonl",
+  "record_lines": 20,
+  "fingerprint": {
+    "records_sha256": "00634BE28FC2E57651D03242D8B1FB0F11FE23C55929AC5FA4F086E77E8AAF2F",
+    "prompt_sha256": "65ADABAFCE25938268612145AB7023E5520D788067342D22662ABB16E8A840B3",
+    "model": "groq/openai/gpt-oss-20b",
+    "temperature": 0.0,
+    "max_repair_attempts": 2,
+    "intake_rules": {
+      "reference_date": "2026-08-01",
+      "max_raw_text_chars": 2000,
+      "assessment_enabled": false,
+      "sensor_error_codes": [
+        -999.0,
+        -999.9,
+        999.9
+      ],
+      "plausibility": {
+        "temp_c_must_exceed": -273.15,
+        "vibration_mm_s_min": 0.0,
+        "vibration_mm_s_max": 100.0,
+        "current_a_min": 0.0,
+        "pressure_bar_min": -1.0
+      },
+      "text_reading_tolerance": 0.1,
+      "pressure_classes": [
+        "AIR-COMP",
+        "CHILLER",
+        "HYD-PRESS",
+        "PUMP-CENT"
+      ]
+    }
+  },
+  "llm_request_timeout_seconds": 60.0,
+  "use_system_truststore": true,
+  "git": {
+    "commit": "d7f369bbfd7b0a82439e815ab2d012a19f5f323e",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.13.14",
+    "litellm": "1.106.6",
+    "pydantic": "2.14.2"
+  },
+  "sessions": [
+    {
+      "started_at": "2026-12-10T11:19:47.216488Z",
+      "finished_at": "2026-12-10T11:24:55.925893Z",
+      "status": "completed",
+      "options": {
+        "limit": null,
+        "delay_seconds": 15.0,
+        "max_consecutive_provider_errors": 5,
+        "retry_failed": false
+      },
+      "processed": 20,
+      "skipped_existing": 0
+    }
+  ],
+  "records_unchanged": true,
+  "results_in_file": 20
+}
