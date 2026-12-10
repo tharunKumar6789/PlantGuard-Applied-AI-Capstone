@@ -169,7 +169,13 @@ sent to a model.
 `purchase_orders` (117).
 
 - Sensor tables come from the toolkit's seeded degradation simulator, not from an LLM.
-- `telemetry.seeded_fault` is a ground-truth column and must not be shown to the model.
+- `telemetry.seeded_fault` is the simulator's fault label: `true` from the hour a seeded degradation starts
+  (2,159 of 20,160 rows on 6 of 28 assets), `false` elsewhere. It must not be shown to the model: the M2 loader
+  (`src/capstone/tools/repository.py`, `HIDDEN_COLUMNS`) requires the column and strips it before validation, so it
+  never reaches a tool result, a prompt or a transcript (tests in `tests/unit/test_mock_repository.py` and
+  `tests/integration/test_mock_data_integrity.py`). No evaluation in this repository scores against it; the AI4I
+  realism analysis only counts it. The table is tracked in Git unchanged since 2026-12-10 (its SHA-256 is the `data/plantguard/mock_api/telemetry.json`
+  line of `DATA_PACKAGE_SHA256SUMS.txt`).
 - All dates are anchored to a reference "today" of 2026-08-01.
 
 ### Golden eval set

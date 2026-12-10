@@ -1,1 +1,2 @@
 *.pdf binary
+data/plantguard/mock_api/*.json -text

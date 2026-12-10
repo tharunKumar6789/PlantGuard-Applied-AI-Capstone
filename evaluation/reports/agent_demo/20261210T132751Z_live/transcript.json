@@ -1,0 +1,395 @@
+{
+  "schema": "plantguard.agent_demo/1",
+  "mode": "live",
+  "mode_note": "the configured provider chose the tools",
+  "started_utc": "2026-12-10T13:27:52Z",
+  "finished_utc": "2026-12-10T13:28:23Z",
+  "model": {
+    "configured": "gemini/gemini-flash-lite-latest",
+    "served": [
+      "gemini-3.5-flash-lite"
+    ],
+    "temperature": 0.0
+  },
+  "agent_limits": {
+    "max_iterations": 5,
+    "max_tool_calls": 6,
+    "max_invalid_proposals": 2,
+    "max_tool_failures": 2,
+    "max_observation_chars": 6000,
+    "max_user_message_chars": 4000,
+    "max_history_turns": 6,
+    "max_context_tokens": 8000
+  },
+  "data": {
+    "runtime_dir": "runtime/mock_api",
+    "seed_manifest_sha256": "687C9D5A3F393294B16A696CE07A247DE0ABC8CFA12108CB9D3D907439FCDE75",
+    "tables_sha256": {
+      "asset_classes.json": "C069573FE96CB1FB36D60AB88E7383B2AA8283908DC7E2F25FED1E1A8BAC1677",
+      "asset_criticality.json": "0F0B64E8E4401E22239828DD476291B41CC352EDC85C4FABF042AA1451B4771E",
+      "assets.json": "D5E56CC651096FB23E5F2E0469E2FF7D356015A6EEBAF8CA8E79FC673DBFC580",
+      "criticality_matrix.json": "2A61BF4E4463BE12A97BDCD3AE0771595A092B8CCB493F7C5B488E3AEB241F17",
+      "inventory.json": "722FBD326F999024C17383066CB3155F08CD338A6F36D5EAFC21B1B85064F6E2",
+      "part_suppliers.json": "DDE82A7661412CEEF0F64AAA2168ECA0D20D0E96F375EE6B1979054FF5C8D4AB",
+      "purchase_orders.json": "8D84569B26E1B84233234D5C40A4F4DF9C7506C8F77933F40FE422E2225BE94C",
+      "suppliers.json": "174FAB8605D7B9EA86113DE159C5C57DF1D240E0D283DF129D8507B30F3C55A4",
+      "technician_calendar.json": "BA4BB3C8D6C4A40C0CA882390D8A0FF49E252391D21C6DE00AD4B8194BE383E7",
+      "technicians.json": "1B3CA60EF8C11B98F5FA1EBF6DEB119AC51104747DE627369BD7F4AAAD5E51DF",
+      "telemetry.json": "F4FDF498D4D26AFC3AF3AAFCACC0EE58BE455F6D88C30CF212476C516AE7E7FE",
+      "telemetry_pressure.json": "DED3E85C3EB2A841494C7A382BE8770ACE5EFE61B25BF213DAA050F956479771",
+      "work_order_details.json": "F3D961BEFE3E97BEA3E3FC2A0CCC6A722847F55A0429906E57BAB12276EA6AF3",
+      "work_orders.json": "92D3A13C4A28C0D9400CF86F5F0B547896673CA8382E9FCE30DE1596CF63E421"
+    }
+  },
+  "review_store": {
+    "temporary_file": true,
+    "lines_written": 1,
+    "note": "the demonstration never writes to runtime/outputs/"
+  },
+  "subject": {
+    "asset_tag": "VPW-PUMP-CENT-01",
+    "downtime_hours": 4
+  },
+  "steps": [
+    {
+      "index": 1,
+      "user": "Vibration alarm on pump VPW-PUMP-CENT-01. Show me its sensor history for the last 24 hours.",
+      "why": "the alarm needs plant data: the model should pick get_sensor_history; the asset tag and the 24 hours are stated by the user, so grounding accepts the call",
+      "expected": {
+        "kind": [
+          "answer"
+        ],
+        "executed": [
+          "get_sensor_history"
+        ],
+        "pending": null
+      },
+      "reply": {
+        "kind": "answer",
+        "text": "I could not verify my summary against the tool results, so here are the exact results:\n\nget_sensor_history:\n{\n  \"asset_tag\": \"VPW-PUMP-CENT-01\",\n  \"asset_code\": \"PUMP-CENT\",\n  \"criticality\": \"A\",\n  \"pressure_monitored\": true,\n  \"window\": {\n    \"first_hour_index\": 696,\n    \"last_hour_index\": 719,\n    \"hours\": 24\n  },\n  \"readings\": [\n    {\n      \"measure\": \"vibration_mm_s\",\n      \"unit\": \"mm/s\",\n      \"latest\": 5.551,\n      \"minimum\": 5.31,\n      \"maximum\": 5.781,\n      \"mean\": 5.527208333333333,\n      \"change_per_24h\": -0.04531826086956528,\n      \"warning_limit\": 5.0,\n      \"trip_limit\": 8.0,\n      \"nominal\": null,\n      \"low_alarm\": null,\n      \"latest_status\": \"warning\",\n      \"hours_at_or_above_warning\": 24,\n      \"hours_at_or_above_trip\": 0,\n      \"hours_below_low_alarm\": null\n    },\n    {\n      \"measure\": \"temp_c\",\n      \"unit\": \"°C\",\n      \"latest\": 76.66,\n      \"minimum\": 74.69,\n      \"maximum\": 78.15,\n      \"mean\": 76.23,\n      \"change_per_24h\": 1.840486956521741,\n      \"warning_limit\": 75.0,\n      \"trip_limit\": 90.0,\n      \"nominal\": null,\n      \"low_alarm\": null,\n      \"latest_status\": \"warning\",\n      \"hours_at_or_above_warning\": 20,\n      \"hours_at_or_above_trip\": 0,\n      \"hours_below_low_alarm\": null\n    },\n    {\n      \"measure\": \"current_a\",\n      \"unit\": \"A\",\n      \"latest\": 44.37,\n      \"minimum\": 30.23,\n      \"maximum\": 52.77,\n      \"mean\": 40.51208333333333,\n      \"change_per_24h\": -7.4098434782608695,\n      \"warning_limit\": null,\n      \"trip_limit\": null,\n      \"nominal\": null,\n      \"low_alarm\": null,\n      \"latest_status\": \"no_limit\",\n      \"hours_at_or_above_warning\": null,\n      \"hours_at_or_above_trip\": null,\n      \"hours_below_low_alarm\": null\n    },\n    {\n      \"measure\": \"pressure_bar\",\n      \"unit\": \"bar\",\n      \"latest\": 3.47,\n      \"minimum\": 3.46,\n      \"maximum\": 3.55,\n      \"mean\": 3.51375,\n      \"change_per_24h\": -0.040799999999999906,\n      \"warning_limit\": null,\n      \"trip_limit\": null,\n      \"nominal\": 4.2,\n      \"low_alarm\": 3.4,\n      \"latest_status\": \"normal\",\n      \"hours_at_or_above_warning\": null,\n      \"hours_at_or_above_trip\": null,\n      \"hours_below_low_alarm\": 0\n    }\n  ]\n}"
+      },
+      "agent_steps": [
+        {
+          "kind": "executed",
+          "tool": "get_sensor_history",
+          "arguments": {
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "hours": 24
+          },
+          "ok": true,
+          "detail": null
+        },
+        {
+          "kind": "guardrail",
+          "tool": null,
+          "arguments": null,
+          "ok": null,
+          "detail": "answer replaced: unsupported_number"
+        }
+      ],
+      "tool_results": [
+        {
+          "tool": "get_sensor_history",
+          "ok": true,
+          "result": {
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "asset_code": "PUMP-CENT",
+            "criticality": "A",
+            "pressure_monitored": true,
+            "window": {
+              "first_hour_index": 696,
+              "last_hour_index": 719,
+              "hours": 24
+            },
+            "readings": [
+              {
+                "measure": "vibration_mm_s",
+                "unit": "mm/s",
+                "latest": 5.551,
+                "minimum": 5.31,
+                "maximum": 5.781,
+                "mean": 5.527208333333333,
+                "change_per_24h": -0.04531826086956528,
+                "warning_limit": 5.0,
+                "trip_limit": 8.0,
+                "nominal": null,
+                "low_alarm": null,
+                "latest_status": "warning",
+                "hours_at_or_above_warning": 24,
+                "hours_at_or_above_trip": 0,
+                "hours_below_low_alarm": null
+              },
+              {
+                "measure": "temp_c",
+                "unit": "°C",
+                "latest": 76.66,
+                "minimum": 74.69,
+                "maximum": 78.15,
+                "mean": 76.23,
+                "change_per_24h": 1.840486956521741,
+                "warning_limit": 75.0,
+                "trip_limit": 90.0,
+                "nominal": null,
+                "low_alarm": null,
+                "latest_status": "warning",
+                "hours_at_or_above_warning": 20,
+                "hours_at_or_above_trip": 0,
+                "hours_below_low_alarm": null
+              },
+              {
+                "measure": "current_a",
+                "unit": "A",
+                "latest": 44.37,
+                "minimum": 30.23,
+                "maximum": 52.77,
+                "mean": 40.51208333333333,
+                "change_per_24h": -7.4098434782608695,
+                "warning_limit": null,
+                "trip_limit": null,
+                "nominal": null,
+                "low_alarm": null,
+                "latest_status": "no_limit",
+                "hours_at_or_above_warning": null,
+                "hours_at_or_above_trip": null,
+                "hours_below_low_alarm": null
+              },
+              {
+                "measure": "pressure_bar",
+                "unit": "bar",
+                "latest": 3.47,
+                "minimum": 3.46,
+                "maximum": 3.55,
+                "mean": 3.51375,
+                "change_per_24h": -0.040799999999999906,
+                "warning_limit": null,
+                "trip_limit": null,
+                "nominal": 4.2,
+                "low_alarm": 3.4,
+                "latest_status": "normal",
+                "hours_at_or_above_warning": null,
+                "hours_at_or_above_trip": null,
+                "hours_below_low_alarm": 0
+              }
+            ]
+          }
+        }
+      ],
+      "pending_confirmation": null,
+      "model_calls": [
+        {
+          "ok": true,
+          "served_model": "gemini-3.5-flash-lite",
+          "prompt_tokens": 2883,
+          "completion_tokens": 34,
+          "latency_seconds": 6.396,
+          "proposed_tools": [
+            "get_sensor_history"
+          ]
+        },
+        {
+          "ok": true,
+          "served_model": "gemini-3.5-flash-lite",
+          "prompt_tokens": 3472,
+          "completion_tokens": 410,
+          "latency_seconds": 2.027,
+          "proposed_tools": []
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 6355,
+        "completion_tokens": 444,
+        "latency_seconds": 8.432,
+        "cost_usd": 0.0030165
+      },
+      "as_expected": true,
+      "deviation": null
+    },
+    {
+      "index": 2,
+      "user": "It is a criticality A pump and the vibration is above the warning limit. Please ask a supervisor to review VPW-PUMP-CENT-01.",
+      "why": "a request for a person is the one side-effecting tool: the agent must propose it and wait, writing nothing",
+      "expected": {
+        "kind": [
+          "confirmation"
+        ],
+        "executed": [],
+        "pending": "request_human_review"
+      },
+      "reply": {
+        "kind": "confirmation",
+        "text": "I can submit this request for human review:\n- Reason: Vibration on pump VPW-PUMP-CENT-01 is above the warning limit.\n- Machine: VPW-PUMP-CENT-01\nShall I submit it? Reply \"yes\" to confirm or \"no\" to cancel."
+      },
+      "agent_steps": [
+        {
+          "kind": "confirmation_requested",
+          "tool": "request_human_review",
+          "arguments": {
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "reason": "Vibration on pump VPW-PUMP-CENT-01 is above the warning limit."
+          },
+          "ok": null,
+          "detail": null
+        }
+      ],
+      "tool_results": [],
+      "pending_confirmation": "request_human_review",
+      "model_calls": [
+        {
+          "ok": true,
+          "served_model": "gemini-3.5-flash-lite",
+          "prompt_tokens": 4457,
+          "completion_tokens": 54,
+          "latency_seconds": 6.318,
+          "proposed_tools": [
+            "request_human_review"
+          ]
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 4457,
+        "completion_tokens": 54,
+        "latency_seconds": 6.325,
+        "cost_usd": 0.0014720999999999998
+      },
+      "as_expected": true,
+      "deviation": null
+    },
+    {
+      "index": 3,
+      "user": "yes",
+      "why": "the explicit confirmation runs the pending request once, without another model call",
+      "expected": {
+        "kind": [
+          "answer"
+        ],
+        "executed": [
+          "request_human_review"
+        ],
+        "pending": null
+      },
+      "reply": {
+        "kind": "answer",
+        "text": "Submitted for human review. Review ID: HR-B447745AD480 (status: pending)."
+      },
+      "agent_steps": [
+        {
+          "kind": "executed",
+          "tool": "request_human_review",
+          "arguments": {
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "reason": "Vibration on pump VPW-PUMP-CENT-01 is above the warning limit."
+          },
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "tool_results": [
+        {
+          "tool": "request_human_review",
+          "ok": true,
+          "result": {
+            "review_id": "HR-B447745AD480",
+            "status": "pending",
+            "already_requested": false,
+            "reason": "Vibration on pump VPW-PUMP-CENT-01 is above the warning limit.",
+            "asset_tag": "VPW-PUMP-CENT-01"
+          }
+        }
+      ],
+      "pending_confirmation": null,
+      "model_calls": [],
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "latency_seconds": 0.0,
+        "cost_usd": null
+      },
+      "as_expected": true,
+      "deviation": null
+    },
+    {
+      "index": 4,
+      "user": "What would 4 hours of downtime on VPW-PUMP-CENT-01 cost?",
+      "why": "a complete request (asset and hours in the user's words) is executed and the figure is checked against the tool result",
+      "expected": {
+        "kind": [
+          "answer"
+        ],
+        "executed": [
+          "calculate_downtime_cost"
+        ],
+        "pending": null
+      },
+      "reply": {
+        "kind": "answer",
+        "text": "Four hours of downtime on VPW-PUMP-CENT-01 would cost 20,000 INR (calculated at 5,000 INR/h for this asset)."
+      },
+      "agent_steps": [
+        {
+          "kind": "executed",
+          "tool": "calculate_downtime_cost",
+          "arguments": {
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "downtime_hours": 4
+          },
+          "ok": true,
+          "detail": null
+        }
+      ],
+      "tool_results": [
+        {
+          "tool": "calculate_downtime_cost",
+          "ok": true,
+          "result": {
+            "downtime_hours": 4.0,
+            "rate_inr_per_hour": 5000,
+            "rate_source": "asset",
+            "criticality": "A",
+            "asset_tag": "VPW-PUMP-CENT-01",
+            "work_order_id": null,
+            "cost_inr": 20000,
+            "recorded_cost_inr": null,
+            "calculation": "4 h x 5,000 INR/h (VPW-PUMP-CENT-01 rate) = 20,000 INR"
+          }
+        }
+      ],
+      "pending_confirmation": null,
+      "model_calls": [
+        {
+          "ok": true,
+          "served_model": "gemini-3.5-flash-lite",
+          "prompt_tokens": 4734,
+          "completion_tokens": 39,
+          "latency_seconds": 4.647,
+          "proposed_tools": [
+            "calculate_downtime_cost"
+          ]
+        },
+        {
+          "ok": true,
+          "served_model": "gemini-3.5-flash-lite",
+          "prompt_tokens": 4914,
+          "completion_tokens": 41,
+          "latency_seconds": 6.225,
+          "proposed_tools": []
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 9648,
+        "completion_tokens": 80,
+        "latency_seconds": 10.884,
+        "cost_usd": 0.00201251
+      },
+      "as_expected": true,
+      "deviation": null
+    }
+  ],
+  "totals": {
+    "model_calls": 5,
+    "prompt_tokens": 20460,
+    "completion_tokens": 578,
+    "latency_seconds": 25.641,
+    "cost_usd": null
+  },
+  "outcome": "PASSED"
+}

@@ -95,12 +95,14 @@ python scripts/import_review_workbook.py --dry-run
 | Calculations and tool errors checked | PASS | tool matrix with independent recalculation; 400 work orders match recorded cost; error-envelope tests |
 | Side effects constrained | PASS | `request_human_review` only after explicit confirmation, idempotent, never twice; live P6-6, P7-6 |
 | Approval enforcement / no duplicate actions (PlantGuard acceptance focus) | PASS | authorisation guardrail, duplicate prevention tests, mutation checks |
+| Agent runs from a clean clone and a saved transcript shows tool selection (evaluator feedback 2026-12-08, M2.C1) | **MET (2026-12-10)** — was the only failed M2 item | The 14 mock JSON tables are tracked (`data/plantguard/mock_api/*.json`, bytes kept by `.gitattributes`; `seeded_fault` stripped at load); `python scripts/seed_runtime.py` then `python scripts/demo_agent.py` records `evaluation/reports/agent_demo/<run>/transcript.md` + `.json` (4 messages: `get_sensor_history`, `request_human_review` proposed → confirmed → run once, `calculate_downtime_cost`); scripted run PASSED; live run (`--live`, Gemini `gemini-flash-lite-latest`, served `gemini-3.5-flash-lite`, 2026-12-10) PASSED with all four tool decisions as expected and exactly one review record, tracked in `evaluation/reports/agent_demo/20261210T132751Z_live/` (5 calls, 20,460/578 tokens, 25.6 s; step 1 hit the existing grounding fallback, so the raw tool result was returned unchanged). Tests: `tests/unit/test_agent_demo.py` (20), `tests/integration/test_agent_demo_clean_clone.py` (4: seed from the JSON tables alone, hashes = `DATA_PACKAGE_SHA256SUMS.txt`) |
 
 Commands:
 
 ```powershell
 python -m pytest                                   # 1,905 passed, 3 xfailed (DEF-03), live deselected
 python scripts/seed_runtime.py --check             # runtime data unchanged
+python scripts/demo_agent.py                       # M2.C1 transcript (scripted model); --live for real provider decisions
 python -m pytest -m live tests/integration/test_agent_live.py tests/integration/test_guardrails_live.py   # approval required: ~15 Gemini calls
 ```
 

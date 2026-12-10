@@ -52,6 +52,10 @@ flowchart LR
   (see [data_sources.md](data_sources.md)).
 - **Runtime copy:** `scripts/seed_runtime.py` copies them to `runtime/mock_api/` with a checksum manifest;
   `seed_runtime.py --check` proves nothing changed. Tools read **only** the runtime copy.
+- **In Git since 2026-12-10 (evaluator feedback M2.C1):** the 14 JSON tables are tracked
+  (`data/plantguard/mock_api/*.json`, marked `-text` in `.gitattributes` so their bytes and checksums survive
+  checkout). A clean clone needs only `python scripts/seed_runtime.py` before the agent runs;
+  `python scripts/demo_agent.py` records a transcript (`src/capstone/agents/agent_demo.py`).
 - **Typed rows:** every table is validated into strict Pydantic row models on load. The hidden ground-truth
   column `telemetry.seeded_fault` is dropped at load, so no tool can return it.
 - **Reference date:** "today" is the configured `2026-08-01`, never the wall clock.

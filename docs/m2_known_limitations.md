@@ -57,6 +57,19 @@ setting. Details and evidence: [m2_phase8_test_report.md](m2_phase8_test_report.
   availability lookup; the only recorded action is a pending human-review request.
 - Sensor history uses the toolkit's **simulated telemetry**; the real AI4I 2020 dataset is obtained but not
   used by M2 (open question for the instructor, [data_sources.md](data_sources.md) §8 item 5 and §10).
+- The 14 mock JSON tables are **tracked in Git** since 2026-12-10 so the agent runs from a clean clone. `telemetry.json`
+  keeps the simulator's `seeded_fault` label column (`true` from the hour a seeded degradation starts: 2,159 of
+  20,160 rows on 6 of 28 assets). The loader requires the column and removes it before validation, so no tool result,
+  model prompt or transcript can carry it (`tests/unit/test_mock_repository.py`,
+  `tests/integration/test_mock_data_integrity.py`); it is a label for people reading the data, and no evaluation in
+  this repository scores against it. Readers of the raw file can see which assets degrade.
+- The tracked live transcript (`evaluation/reports/agent_demo/20261210T132751Z_live/`, Gemini, 2026-12-10) shows two things worth knowing. Step 1's
+  model summary of the sensor history failed the grounding check (a value in the prose was not in the tool result), so
+  the agent returned the raw tool result with the "I could not verify my summary" prefix: safe, verbatim, less fluent.
+  Its `totals.cost_usd` reads `null` ("unknown" in the Markdown) because the first version of the totals helper treated
+  the no-model-call confirmation step as unpriced; the per-step prices are present and sum to 0.006501 USD. The helper
+  was corrected the same day (steps without a model call are ignored; a real call without a price still yields
+  unknown), and the transcript is kept as recorded rather than regenerated with another paid call.
 - Single agent only; no persistence, RAG, workflow checkpointing, multi-agent coordination, MCP server,
   observability or API service — these belong to M3–M8.
 - LiteLLM is called with a private flag (`_skip_mcp_handler=True`) to avoid an optional MCP import in 1.106.6;

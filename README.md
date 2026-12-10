@@ -45,7 +45,7 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 | Milestone | Status | Open items |
 |---|---|---|
 | M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
-| M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6) | DEF-03, DEF-05 (low) |
+| M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6); **C1 clean clone met (2026-12-10)**: the 14 mock JSON tables are tracked and `scripts/demo_agent.py` records a transcript of the agent choosing tools for a pump alarm (§12) | DEF-03, DEF-05 (low); live Gemini transcript of 2026-12-10 tracked in `evaluation/reports/agent_demo/20261210T132751Z_live/` |
 | M3 Memory + index | **PARTIAL**: C3 and A2 fixed offline, live retest not run | Paid live retest (≈ $0.047) awaits approval |
 | M4 Production RAG | PASS (real-model baseline recorded) | Golden reviewer scores await **human confirmation** |
 | M5 Workflow + checkpointing | COMPLETED | — (rule-based routing is a documented limitation) |
@@ -109,7 +109,7 @@ Windows/CPython 3.13); either file can be used and they must stay identical. Do 
 ## 6. Data
 
 The generated data are **not in Git** (`.gitignore` excludes `/data/**` and `/runtime/**`; only README and `.gitkeep`
-files are tracked). A clean clone therefore needs the **data package** (`plantguard_data_package.zip` with
+files are tracked), with one exception since 2026-12-10: the 14 mock JSON tables (next paragraph). A clean clone therefore needs the **data package** (`plantguard_data_package.zip` with
 `DATA_PACKAGE_SHA256SUMS.txt`, provided in the submission Drive folder; [docs/submission_guide.md](docs/submission_guide.md)
 §3): unzip it at the project root and verify the checksums. It contains:
 
@@ -121,6 +121,13 @@ files are tracked). A clean clone therefore needs the **data package** (`plantgu
 | `runtime/mock_api/` | Seeded copy of the 14 mock tables + `seed_manifest.json` | tools, workflow, API |
 | `runtime/memory/` | M3 plant memory database (429 shared plant records, no user data) | workflow history (optional for the API) |
 | `runtime/qdrant/` | M3 index built with real embeddings (135 points) | M3/M4 tests and live retrieval |
+
+**Tracked since 2026-12-10 (evaluator feedback M2.C1):** the 14 mock JSON tables `data/plantguard/mock_api/*.json`
+(5.2 MB, byte-identical to the package; `.gitattributes` marks them `-text` so their bytes and checksums survive checkout on
+every platform). A clean clone can therefore seed the runtime copy and run the M2 agent without the package:
+`python scripts/seed_runtime.py` then `python scripts/demo_agent.py` (§12). `telemetry.json` keeps the simulator's
+`seeded_fault` label column; the loader strips it before anything reaches a model ([docs/data_sources.md](docs/data_sources.md)).
+The CSV twins, corpus, intake records, golden set, processed chunks, memory database and index still come from the package.
 
 Recreating parts on a machine that has `data/plantguard/`: `python scripts/seed_runtime.py` (seeded copy),
 `python scripts/ingest_corpus.py` (chunks), `python scripts/memory_admin.py init` and `seed` (memory). The real index needs
@@ -146,6 +153,7 @@ Three command-line entry points share the same state layout (`--state-dir`, defa
 | `python scripts/workflow.py` | M5 | the single workflow (details below) |
 | `python scripts/team_workflow.py` | M6–M7 | the five-role team: `start`, `pending`, `status`, `approve --draft-hash …`, `reject`, `resume`; `--trace`, `--inject-failure FILE`; lookups over MCP by default |
 | `python scripts/run_m8_evaluation.py` | M8 | `check`, `freeze`, `run` (section 10) |
+| `python scripts/demo_agent.py` | M2 | the single tool-using agent on a pump alarm, recorded as a transcript (section 12); `--live` for real provider decisions |
 
 Live models are not enabled in M5–M8: `start` needs `--offline-scenario FILE` (examples in `tests/fixtures/workflow/` and
 `tests/fixtures/team/`).
@@ -288,9 +296,10 @@ the 32 deselected tests are the live-provider tests (`-m live`).
 
 ## 12. Demonstrations
 
-All offline, each in a temporary state folder, each prints `PASSED` and writes a transcript:
+All offline by default, each in a temporary state folder, each prints `PASSED` and writes a transcript:
 
 ```powershell
+python scripts/demo_agent.py             # M2: 4 messages — pump alarm, sensor history, review request + confirmation, downtime cost (scripted model; --live = real tool selection, approval required)
 python scripts/demo_workflow.py          # M5: 31 commands — auto-log, approval and resume, rejection, refusals
 python scripts/demo_team_workflow.py     # M6: 16 commands — team run, exact-draft approval, one mock purchase record
 python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fallback, traces
