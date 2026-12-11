@@ -1,2 +1,5 @@
+* text=auto eol=lf
 *.pdf binary
 data/plantguard/mock_api/*.json -text
+configs/rag.yaml -text
+src/capstone/workflows/__init__.py -text
