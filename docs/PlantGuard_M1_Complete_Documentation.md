@@ -1,5 +1,10 @@
 # PlantGuard Milestone 1: Complete Documentation
 
+> **Historical record (statuses as of its date).** The M1 work was committed in `d7f369b` on 2026-11-28. M1.A3 was later
+> assessed as met (`docs/project_closure.md` §3.4), and M1.A2 was met on 2026-12-10 (same-20-record Gemini vs Groq
+> comparison; `docs/milestone_tracker.md`). The reference labels remain unconfirmed by a human (0/200). Current status:
+> `docs/milestone_tracker.md`.
+
 **Provider-agnostic LLM client and structured maintenance intake**
 
 IIT Hyderabad Applied AI Capstone · Problem statement PS5 PlantGuard (predictive maintenance and operations copilot)

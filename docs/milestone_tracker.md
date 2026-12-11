@@ -110,7 +110,7 @@ persists — PASS (interrupt in one process, visible and decidable in another); 
 action — PASS (crash points, races and replays leave exactly one decision and one approved record). PlantGuard flow
 (§6.5): intake → root-cause lookup → recommendation → risk routing; minor criticality-C issues auto-logged; everything
 else interrupted for human approval — PASS. Evidence: 607 workflow tests; `python scripts/demo_workflow.py` PASSED
-(31 commands in separate processes; transcript in `evaluation/reports/workflow_demo/`, git-ignored).
+(31 commands in separate processes; transcript in `evaluation/reports/workflow_demo/`, tracked since 2026-12-11).
 
 Open for later milestones: approver authentication and HTTP API (M8); agents and MCP (M6); tracing and reliability
 (M7); a live run would need a new decision and budget.

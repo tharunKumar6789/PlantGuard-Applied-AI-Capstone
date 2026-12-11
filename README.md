@@ -8,7 +8,12 @@ citations, drafts spare-part procurement, and stops every safety-relevant action
 as a five-role agent team behind a LangGraph workflow, with local tracing, bounded retries, a circuit breaker and safe
 fallbacks, and is served through a FastAPI API with a status dashboard.
 
-> **Status (2026-11-27): implementation complete for M1–M8, evidence local and not yet committed.** Everything was built
+> **Status (2026-12-11): implementation complete for M1–M8.** The submitted version is commit `d7f369b` (2026-11-28),
+> pushed to [github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone](https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone)
+> (`personal/main`). The post-feedback remediation commits of 2026-12-10 and 2026-12-11 are **local only and have not been
+> pushed**: at commit `387ea71`, local `main` was 10 commits ahead of `personal/main` and 11 commits ahead of `origin/main`
+> (the course starter repository, still at the scaffold commit `7e43b8b`). Nothing has been pushed since 2026-11-28.
+> Everything was built
 > and tested **offline** on one Windows 11 laptop with deterministic stand-in models, mock plant data and **mock
 > purchasing only** — nothing is ordered, no supplier is contacted, nothing is paid. Some milestone items are partial or
 > await a human decision; the **Docker deployment is implemented but UNVERIFIED** (Docker is not installed on the
@@ -244,8 +249,14 @@ python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_re
 It walks through seven situations — a minor event auto-logged; a critical event waiting for a human; approval and
 resume; rejection; an abstained recommendation that can only be rejected; a review-queue failure followed by an
 explicit retry; a wrong hash and an unknown run refused — checks every step, prints `demo PASSED: 31 commands in
-separate processes`, and writes `evaluation/reports/workflow_demo/transcript.md` and `transcript.json` (git-ignored;
-identical on every run).
+separate processes`, and writes `transcript.md` and `transcript.json` to the `--report-dir` folder. The runnable demo
+commands in this README, `DATA_PACKAGE.md`, `docs/demo_steps.md` and `docs/milestone_checklist.md` all pass
+`--report-dir evaluation/reports/workflow_demo_rerun`, a git-ignored scratch folder. Without `--report-dir` the script
+writes to its default folder `evaluation/reports/workflow_demo/`, which holds the committed reference transcripts
+(tracked since 2026-12-11 and pinned in the M5 frozen manifest), and overwrites them, even when the run fails. The
+transcript uses placeholders instead of times, folders and checkpoint IDs, so a passing run reproduces the reference
+byte for byte (verified on the development machine on 2026-12-11). Compare a rerun with the reference:
+`git diff --no-index evaluation/reports/workflow_demo evaluation/reports/workflow_demo_rerun` (no output: identical).
 
 **Limitations and safety notes**
 
@@ -301,8 +312,14 @@ localhost only. Guide: [docs/m8_api_guide.md](docs/m8_api_guide.md).
 | M4 RAG baseline | `python -m evaluation.p6.harness plan` (estimates); offline: `python -m evaluation.rag_answer_eval --out evaluation/reports/<dir>` | real-model baseline recorded in the report |
 | M1 intake | `python scripts/run_evaluation.py --run-id <run>` | Gemini 200/200 valid |
 
-Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). Full local results
-are in the git-ignored `evaluation/reports/`.
+Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). `evaluation/reports/`
+is git-ignored, but six run folders are tracked (force-added) as evidence: the final M8 run
+`evaluation/reports/m8_final/` (its `execution_metadata.json` records the absolute state-folder paths of the run machine),
+the M4 golden baseline summary `rag_eval/20261122T061013Z_A2/`, the Gemini intake summary
+`intake_runs/20261030T141417Z_gemini-flash-lite-latest/`, the same-20-record Gemini vs Groq comparison
+`intake_runs/provider_comparison_20261210T111229Z/`, the live M2 agent transcript `agent_demo/20261210T132751Z_live/`
+and the M5 workflow reference transcript `workflow_demo/` (tracked since 2026-12-11). All other run folders exist only
+on the development machine.
 
 ## 11. Tests
 
@@ -312,6 +329,12 @@ python -m pytest -q tests/unit            # fast unit tests
 python -m pytest -q tests/integration/test_security_adversarial.py tests/integration/test_api.py   # M8 security and API
 python -m pytest -m live tests/integration/test_agent_live.py   # live tests: real provider calls, approval required
 ```
+
+In a fresh clone, before the seeding steps of §6 (no `runtime/` folders, no Qdrant index), the suite still collects and
+runs: tests that need the seeded `runtime/` folders, the Qdrant index or other files that are not in Git are
+**skipped** with a reason naming the missing file (shared guard `tests/pg_helpers.py`, Phase 2 fix F-01). That such a
+run finishes with no failures and no errors is **pending final verification**: the full clean-clone regression has
+not been run yet. Tests marked `perf` assert wall-clock budgets; on a loaded runner exclude them with `-m 'not perf'`.
 
 4,177 unit, 1,085 integration and 65 acceptance tests ran in the last regression. The 3 xfails track M2 defect DEF-03;
 the 32 deselected tests are the live-provider tests (`-m live`).
@@ -385,7 +408,7 @@ pyproject.toml, requirements-lock.txt           package and dependency lock
 | Status and evidence | [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
 | Architecture and demonstration | [docs/architecture.md](docs/architecture.md), [docs/demo_steps.md](docs/demo_steps.md) |
 | Evaluation | [docs/evaluation_report.md](docs/evaluation_report.md), [docs/m8_evaluation_design.md](docs/m8_evaluation_design.md) |
-| Security | [docs/m8_security_report.md](docs/m8_security_report.md) |
+| Security | [docs/m8_security_report.md](docs/m8_security_report.md); Phase 1 remediation (fixes and remaining limitations): [docs/phase1_security_remediation.md](docs/phase1_security_remediation.md) |
 | API and deployment | [docs/m8_api_guide.md](docs/m8_api_guide.md), [docs/m8_deployment_guide.md](docs/m8_deployment_guide.md), [docs/m8_phase_f_readiness.md](docs/m8_phase_f_readiness.md) |
 | Milestone records | M1 [m1_final_report.md](docs/m1_final_report.md); M2 [m2_architecture.md](docs/m2_architecture.md), [m2_known_limitations.md](docs/m2_known_limitations.md); M3 [m3_phase1_architecture.md](docs/m3_phase1_architecture.md), [m3_phase4_memory_proposal.md](docs/m3_phase4_memory_proposal.md); M4 [m4_phase0_design.md](docs/m4_phase0_design.md); M5 [m5_phase0_design.md](docs/m5_phase0_design.md); M6 [m6_architecture.md](docs/m6_architecture.md); M7 [m7_architecture.md](docs/m7_architecture.md), [m7_operator_guide.md](docs/m7_operator_guide.md); M8 [m8_design.md](docs/m8_design.md) |
 | M4 golden review sheet (human confirmation) | [docs/m4_golden_review_sheet.md](docs/m4_golden_review_sheet.md) |
