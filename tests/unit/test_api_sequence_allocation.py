@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from capstone.api import main as api_main
 from capstone.api import service as svc
 from capstone.api.sequence import FIRST, LAST, SequenceUnavailable
+from capstone.rag import index as rag_index
 from capstone.tools import repository as repo_module
 from capstone.workflows import team_runner as trn
 import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
@@ -62,6 +63,7 @@ def service(tmp_path, monkeypatch):
         return SimpleNamespace(state=fake_state(record), waiting=True, request=None, invocations=1)
 
     monkeypatch.setattr(trn, "start_team_run", start_team_run)
+    monkeypatch.setattr(rag_index, "load_corpus_chunks", lambda config: ([], "0" * 64))  # SEC-3 check: corpus ready
     service = svc.PlantGuardService(tmp_path / "state", api_key="demo-key-for-tests-0123456789")
 
     @contextmanager
@@ -213,3 +215,52 @@ def test_over_http_malformed_bodies_and_wrong_media_types_use_no_number(client):
     assert client.post("/runs", content=b'{"request": "x"}', headers={"Content-Type": "text/plain"}).status_code == 415
     assert client.post("/runs", content=b"x" * 20_000, headers={"Content-Type": "application/json"}).status_code == 413
     assert client.app.state.service.sequence.last() is None and not (client.app.state.service.state_dir / "api").exists()
+
+
+# ---------------------------------------------------------------- 5. SEC-3: the corpus is checked before a number is used
+
+
+def corpus_missing(config):
+    raise rag_index.VectorIndexError("corpus files missing; run scripts/ingest_corpus.py first (No such file)")
+
+
+def test_a_corpus_failure_uses_no_number_and_writes_no_file_and_the_first_number_follows(service, monkeypatch):
+    monkeypatch.setattr(rag_index, "load_corpus_chunks", corpus_missing)
+    with pytest.raises(rag_index.VectorIndexError):
+        service.submit(VALID, "operator_report")
+    assert counter(service) is None and not service.sequence.path.exists() and service.started_records == []
+    assert not (service.state_dir / "offline").exists() and not (service.state_dir / "api").exists()
+    refused = service.submit(REFUSED, "operator_report")  # the check is on the accepted path only
+    assert refused["started"] is False and refused["sequence"] is None
+    monkeypatch.setattr(rag_index, "load_corpus_chunks", lambda config: ([], "0" * 64))  # the corpus is back
+    result = service.submit(VALID, "operator_report")
+    assert result["started"] and result["sequence"] == FIRST and result["run"]["record_id"] == f"PLANTGUARD-{FIRST}"
+    assert service.started_records == [f"PLANTGUARD-{FIRST}"] and counter(service) == FIRST
+    assert len(list((service.state_dir / "offline" / "scenarios").glob("*.json"))) == 1
+
+
+def test_a_failure_after_the_number_was_allocated_keeps_it_used_never_reused(service, monkeypatch):
+    calls = []
+
+    def fails_once(record, deps, checkpoints):
+        calls.append(record["record_id"])
+        if len(calls) == 1:
+            raise RuntimeError("the workflow failed after the number was allocated")
+        return SimpleNamespace(state=fake_state(record), waiting=True, request=None, invocations=1)
+
+    monkeypatch.setattr(trn, "start_team_run", fails_once)
+    with pytest.raises(RuntimeError):
+        service.submit(VALID, "operator_report")
+    assert counter(service) == FIRST
+    assert service.submit(VALID, "operator_report")["sequence"] == FIRST + 1
+    assert calls == [f"PLANTGUARD-{FIRST}", f"PLANTGUARD-{FIRST + 1}"]
+
+
+def test_over_http_a_corpus_failure_is_503_and_uses_no_number(client, monkeypatch):
+    monkeypatch.setattr(repo_module.MockApiRepository, "from_settings", classmethod(lambda cls, settings: Register()))
+    monkeypatch.setattr(rag_index, "load_corpus_chunks", corpus_missing)
+    response = client.post("/runs", json={"request": VALID})
+    assert response.status_code == 503 and response.json()["error"] == "corpus_unavailable"
+    service = client.app.state.service
+    assert service.sequence.last() is None and not service.sequence.path.exists()
+    assert not (service.state_dir / "api").exists() and not (service.state_dir / "offline").exists()

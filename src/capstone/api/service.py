@@ -235,6 +235,7 @@ class PlantGuardService:
         refused, clarified or invalid request uses no number (``"sequence": None``), so unauthenticated junk cannot
         exhaust the 98001-99999 range. The front door is deterministic, so it is run first with a probe number
         (``PROBE_SEQUENCE``, below every real range, never stored) and, once accepted, again with the allocated one."""
+        from capstone.rag.index import load_corpus_chunks, load_index_config
         from capstone.schemas.state import run_id_for
         from capstone.settings import load_settings
         from capstone.tools.repository import MockApiRepository
@@ -247,6 +248,10 @@ class PlantGuardService:
         front = fd.convert(request, repository, sequence=PROBE_SEQUENCE, received_at=received_at, source=source)
         number: int | None = None
         if front.accepted:
+            # SEC-3: the corpus the run needs is checked before a number is used, so a missing or damaged corpus
+            # (VectorIndexError, answered 503 corpus_unavailable) uses no number and writes no scenario file. A
+            # failure after this point keeps its number: numbers are never reused.
+            load_corpus_chunks(load_index_config())
             number = self.sequence.next()  # only now: the request is a valid, routable record
             front = fd.convert(request, repository, sequence=number, received_at=received_at, source=source)
         # phase D.1: the request text is not echoed back (the sender has it; it may hold something they should not
@@ -314,7 +319,11 @@ class PlantGuardService:
     # ---------------------------------------------------------------- health and status
 
     def health(self) -> dict[str, Any]:
-        """Each dependency is actually checked; a check that cannot be made is reported as not ok, with the reason."""
+        """Each dependency is actually checked; a check that cannot be made is reported as not ok, with the reason.
+        SEC-2: the reason passes through the shared redaction first, so absolute paths (which name the OS user and the
+        install layout) and secrets never reach this unauthenticated endpoint; the operator hint is kept."""
+        from capstone.guardrails.redaction import redact as redact_text
+
         checks: dict[str, dict[str, Any]] = {}
 
         def check(name: str, required: bool, function: Any) -> None:
@@ -323,7 +332,8 @@ class PlantGuardService:
                 detail = function()
                 checks[name] = {"ok": True, "required": required, "detail": detail}
             except Exception as error:  # reported, never hidden
-                checks[name] = {"ok": False, "required": required, "detail": f"{type(error).__name__}: {str(error)[:200]}"}
+                checks[name] = {"ok": False, "required": required,
+                                "detail": f"{type(error).__name__}: {redact_text(str(error))[:200]}"}
             checks[name]["ms"] = round((time.perf_counter() - started) * 1000.0, 1)
 
         def state_folder() -> str:

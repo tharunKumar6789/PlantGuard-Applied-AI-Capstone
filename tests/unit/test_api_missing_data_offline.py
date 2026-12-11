@@ -93,3 +93,25 @@ def test_the_health_check_still_reports_the_missing_dependency_as_degraded(serve
     response = client.get("/health")
     assert response.status_code == 503 and response.json()["status"] == "degraded"
     assert response.json()["checks"]["mock_tables"]["ok"] is False
+
+
+def test_the_health_details_mask_absolute_paths_but_keep_the_operator_hint(served, no_seeded_runtime):
+    """SEC-2: /health is unauthenticated, so a failed check names no OS user, absolute path or folder layout."""
+    client, _ = served
+    response = client.get("/health")
+    detail = response.json()["checks"]["mock_tables"]["detail"]
+    assert response.status_code == 503 and detail.startswith("SeedError: no seeded runtime copy in [PATH]")
+    assert "run scripts/seed_runtime.py first" in detail
+    text = response.text
+    assert LOCAL_PATH not in text and "someone" not in text and "Users" not in text and "\\" not in text
+
+
+def test_a_real_unwritable_state_folder_is_reported_without_its_path(tmp_path):
+    state = tmp_path / "no_such_parent" / "state"  # the parent does not exist: the state_folder check fails
+    with TestClient(api_main.create_app(state, api_key=KEY, guard_network=True), raise_server_exceptions=False) as client:
+        response = client.get("/health")
+    detail = response.json()["checks"]["state_folder"]["detail"]
+    assert response.status_code == 503 and detail == "PermissionError: [PATH] is not a writable folder"
+    text = response.text
+    assert str(tmp_path) not in text and tmp_path.as_posix() not in text and "no_such_parent" not in text
+    assert str(Path.home()) not in text and Path.home().name not in text

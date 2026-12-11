@@ -104,10 +104,10 @@ the image); a 503 raises, so the probe fails. Start period 30 s, every 30 s, 3 r
 
 **Known gap [verified outside a container]:** the API does not refuse requests while it is unhealthy. With data
 missing, `POST /runs`, `GET /runs/{run_id}`, approve and reject answer 503 (`runtime_data_unavailable` or
-`corpus_unavailable`, fixed message, no local path) instead of the earlier 500. With the corpus missing, `POST /runs`
-has already used a sequence number before the corpus is checked (numbers are never reused); moving that check ahead of
-the allocation is deferred. Check that the container is `healthy` before sending requests. The memory database is not
-part of `/health`.
+`corpus_unavailable`, fixed message, no local path) instead of the earlier 500. The corpus is checked before a
+sequence number is allocated, so a request answered `corpus_unavailable` uses no number and writes no file; a failure
+after the allocation keeps its number (numbers are never reused). Check that the container is `healthy` before sending
+requests. The memory database is not part of `/health`.
 
 ## 7. Exposure and security
 
