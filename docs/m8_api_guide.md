@@ -149,6 +149,7 @@ X-API-Key: <key>
 | 413 | `body_too_large` | body over 16 KB |
 | 415 | `unsupported_media_type` | `POST /runs` body not sent as `application/json` |
 | 503 | `sequence_unavailable`, `store_unavailable`, `checkpoint_unavailable` | storage problem; nothing was changed |
+| 503 | `runtime_data_unavailable`, `corpus_unavailable` | the seeded runtime tables (`runtime/mock_api`) or the corpus files (`data/processed/plantguard`) are not available: run `scripts/seed_runtime.py` or `scripts/ingest_corpus.py`; `GET /health` names the failing check. The message is fixed text (no local path). |
 
 ## 6. Dashboard
 

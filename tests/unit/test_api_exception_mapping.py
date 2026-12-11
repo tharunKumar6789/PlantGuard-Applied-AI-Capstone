@@ -5,14 +5,21 @@ What is proven: every refusal the existing components raise maps to the document
 documented precedence (a draft conflict is answered as 409 draft_conflict although it is also a procurement
 rejection; a missing run is 404 although it is also a checkpoint error); an exception that is not a documented
 refusal is re-raised so that it becomes a server error instead of a guessed answer; the message is the exception's
-own text, cleaned of validator noise and bounded; ``reason`` is the exception's ``code`` when it has one."""
+own text, cleaned of validator noise and bounded; ``reason`` is the exception's ``code`` when it has one.
+
+API missing-data remediation: a missing runtime copy (``SeedError``, ``MockDataError``) or corpus (``VectorIndexError``
+and its subclasses) is 503 with a fixed operator message, so the local paths in those exceptions never reach a client;
+``memory.seed.SeedError`` and ``OfflineError`` are deliberately not mapped (not reachable through the routes; M5-frozen)."""
 
 import json
+from pathlib import Path
 
 import pytest
 
 from capstone.api import routes
 from capstone.api.sequence import SequenceUnavailable
+from capstone.rag.index import BuildInterrupted, VectorIndexError
+from capstone.tools.repository import MockDataError, SeedError
 from capstone.schemas.state import StateError
 from capstone.schemas.team import TeamStateError
 from capstone.tools.procurement_actions import DraftConflict, ProcurementRejected, ProcurementStoreError
@@ -78,3 +85,50 @@ def test_validator_noise_is_removed_whitespace_collapsed_and_the_message_bounded
 def test_the_answer_is_json_and_never_carries_extra_fields():
     response = routes.map_exception(DecisionRejected("not eligible"))
     assert response.media_type == "application/json" and set(body(response)) == {"ok", "error", "reason", "message"}
+
+
+# ---------------------------------------------------------------- API missing-data remediation
+
+LOCAL_PATH = r"C:\Users\someone\PlantGuard\runtime\mock_api"  # the kind of text the real exceptions carry
+RUNTIME_MESSAGE = "The seeded runtime tables are unavailable. Run the runtime seeding procedure and check GET /health."
+CORPUS_MESSAGE = "The corpus is unavailable. Run the corpus ingestion procedure and check GET /health."
+
+
+@pytest.mark.parametrize("exc, code, message", [
+    (SeedError(f"no seeded runtime copy in {LOCAL_PATH}; run scripts/seed_runtime.py first"),
+     "runtime_data_unavailable", RUNTIME_MESSAGE),
+    (MockDataError("inventory", Path(LOCAL_PATH) / "inventory.json",
+                   "file not found; run scripts/seed_runtime.py to create the runtime copy"),
+     "runtime_data_unavailable", RUNTIME_MESSAGE),
+    (VectorIndexError(f"corpus files missing; run scripts/ingest_corpus.py first (No such file: {LOCAL_PATH})"),
+     "corpus_unavailable", CORPUS_MESSAGE),
+    (BuildInterrupted(f"build interrupted in {LOCAL_PATH}", stored=3, remaining=9, cause=OSError("disk")),
+     "corpus_unavailable", CORPUS_MESSAGE),
+])
+def test_missing_runtime_data_or_corpus_is_503_with_a_fixed_operator_message(exc, code, message):
+    response = routes.map_exception(exc)
+    assert response.status_code == 503
+    assert body(response) == {"ok": False, "error": code, "reason": None, "message": message}
+    text = response.body.decode("utf-8")
+    assert LOCAL_PATH not in text and "Users" not in text and "mock_api" not in text and "inventory.json" not in text
+    assert "\\" not in text  # no path separator of any kind survives (a backslash would be JSON-escaped as two)
+    assert message == routes.FIXED_MESSAGES[code]
+
+
+def test_the_fixed_messages_apply_only_to_the_missing_data_codes():
+    assert set(routes.FIXED_MESSAGES) == {"runtime_data_unavailable", "corpus_unavailable"}
+    for text in routes.FIXED_MESSAGES.values():
+        assert "/" not in text.replace("GET /health", "") and "\\" not in text and ":" not in text
+    unchanged = routes.map_exception(cp.CheckpointError(f"cannot read {LOCAL_PATH}"))  # existing rows are not rewritten
+    assert unchanged.status_code == 503 and body(unchanged)["message"] == f"cannot read {LOCAL_PATH}"
+
+
+def test_the_memory_seed_error_and_the_offline_error_are_deliberately_not_mapped():
+    from capstone.memory.seed import SeedError as MemorySeedError
+    from capstone.workflows.offline import OfflineError
+
+    for exc in (MemorySeedError("the LOTO SOP has no document ID, title or section 3.0"),
+                OfflineError("the offline index cannot be used")):
+        with pytest.raises(type(exc)) as raised:
+            routes.map_exception(exc)
+        assert raised.value is exc

@@ -26,6 +26,13 @@ DASHBOARD = Path(__file__).resolve().parent / "static" / "dashboard.html"
 API_KEY_HEADER = "X-API-Key"
 JSON_MEDIA_TYPE = "application/json"
 _DETAIL = re.compile(r"\s*\[type=.*?input_type=\w+\]|\s*For further information visit \S+")
+# API missing-data remediation: a missing runtime copy or corpus is answered as 503 with a fixed operator message. The
+# exceptions' own text names local files and folders, which must not reach a client.
+FIXED_MESSAGES = {
+    "runtime_data_unavailable": "The seeded runtime tables are unavailable. Run the runtime seeding procedure and check "
+                                "GET /health.",
+    "corpus_unavailable": "The corpus is unavailable. Run the corpus ingestion procedure and check GET /health.",
+}
 
 router = APIRouter()
 
@@ -40,10 +47,13 @@ def error(status: int, code: str, message: str, reason: str | None = None) -> JS
 
 
 def map_exception(exc: Exception) -> JSONResponse:
-    """The existing components' refusals, as HTTP answers. Anything not listed here is re-raised (a server error)."""
+    """The existing components' refusals, as HTTP answers. Anything not listed here is re-raised (a server error).
+    Missing runtime data or corpus files (503 ``runtime_data_unavailable`` / ``corpus_unavailable``) get a fixed message."""
+    from capstone.rag.index import VectorIndexError
     from capstone.schemas.state import StateError
     from capstone.schemas.team import TeamStateError
     from capstone.tools.procurement_actions import DraftConflict, ProcurementRejected, ProcurementStoreError
+    from capstone.tools.repository import MockDataError, SeedError
     from capstone.tools.workflow_actions import ActionStoreError, DecisionConflict, DecisionRejected
     from capstone.workflows import checkpoints as cp
     from capstone.workflows.locks import RunBusy
@@ -55,10 +65,12 @@ def map_exception(exc: Exception) -> JSONResponse:
         (cp.CheckpointInconsistent, 409, "checkpoint_inconsistent"), (cp.CheckpointError, 503, "checkpoint_unavailable"),
         (SequenceUnavailable, 503, "sequence_unavailable"), (ProcurementStoreError, 503, "store_unavailable"),
         (ActionStoreError, 503, "store_unavailable"), (TeamStateError, 422, "invalid_state"), (StateError, 422, "invalid_state"),
+        (SeedError, 503, "runtime_data_unavailable"), (MockDataError, 503, "runtime_data_unavailable"),
+        (VectorIndexError, 503, "corpus_unavailable"),
     )
     for cls, status, code in table:
         if isinstance(exc, cls):
-            return error(status, code, str(exc) or code, getattr(exc, "code", None))
+            return error(status, code, FIXED_MESSAGES.get(code) or str(exc) or code, getattr(exc, "code", None))
     raise exc
 
 
