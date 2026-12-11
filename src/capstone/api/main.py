@@ -25,6 +25,7 @@ from fastapi import FastAPI
 
 from capstone.api.routes import error, router
 from capstone.api.service import PROJECT_ROOT, PlantGuardService, app_version
+from capstone.guardrails.redaction import install_log_redaction
 
 MAX_BODY_BYTES = 16_384
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
@@ -95,6 +96,7 @@ def create_app(state_dir: Path | str | None = None, *, api_key: str | None = Non
                evaluation_report: Path | str | None = None, guard_network: bool = True) -> FastAPI:
     """Build the application. Arguments override the environment (tests pass a temporary state folder). Building it
     reads no file and writes nothing."""
+    install_log_redaction()  # Phase 1 fix C-02: every log record of this process (messages, tracebacks) is redacted
     environment = os.environ
     service = PlantGuardService(
         Path(state_dir) if state_dir is not None else Path(environment.get("PLANTGUARD_STATE_DIR") or PROJECT_ROOT / "runtime"),

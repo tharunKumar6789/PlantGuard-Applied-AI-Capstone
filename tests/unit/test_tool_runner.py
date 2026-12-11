@@ -14,6 +14,7 @@ import pytest
 from capstone.schemas import tools as t
 from capstone.schemas.response import MAX_ERROR_MESSAGE_CHARS, ToolErrorCode, ToolFailure, ToolSuccess
 from capstone.tools import repository as repo
+from capstone.guardrails import redaction as rd
 from capstone.tools.runner import ToolCallError, run_tool
 
 CLASS_RESULT = {
@@ -152,6 +153,17 @@ def test_invalid_lookup_key_becomes_invalid_argument():
     assert "hour_index" in response.error.message
 
 
+@pytest.fixture
+def redacted_logging():
+    """Run with the start-up log redaction installed (Phase 1 fix C-02), restoring the previous
+    record factory afterwards so the test is deterministic in any order."""
+    previous_factory, previous_flag = logging.getLogRecordFactory(), rd._installed
+    rd.install_log_redaction()
+    yield
+    logging.setLogRecordFactory(previous_factory)
+    rd._installed = previous_flag
+
+
 @pytest.mark.parametrize(
     "error",
     [
@@ -161,13 +173,18 @@ def test_invalid_lookup_key_becomes_invalid_argument():
         PermissionError(13, "Permission denied", "C:/secret/file"),
     ],
 )
-def test_data_problems_become_data_unavailable_without_details(error, caplog):
+def test_data_problems_become_data_unavailable_without_details(error, caplog, redacted_logging):
     with caplog.at_level(logging.ERROR, logger="capstone.tools.runner"):
         response, _ = run_downtime(error)
     assert_failure(response, ToolErrorCode.DATA_UNAVAILABLE)
     assert "secret" not in response.error.message and ".json" not in response.error.message
     assert "do not guess" in response.error.message
-    assert "data unavailable" in caplog.text and str(error) in caplog.text  # details are logged, not shown
+    # Details are logged, not shown. Since Phase 1 fix C-02 the process-wide log redaction is
+    # installed at start-up, so the operator log keeps the exception type and message but file
+    # paths (and any secret) are masked; the raw path must never reach the log.
+    assert "data unavailable" in caplog.text and type(error).__name__ in caplog.text
+    assert rd.redact(str(error)) in caplog.text
+    assert "C:/secret" not in caplog.text
 
 
 @pytest.mark.parametrize("error", [ValueError("boom C:/secret"), KeyError("rate"), ZeroDivisionError(), RuntimeError("x" * 2000)])

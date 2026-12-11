@@ -36,6 +36,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:  # evaluation/ is repository tooling, not part of the package
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from capstone.guardrails.redaction import install_log_redaction  # noqa: E402
 from evaluation.m8 import dataset as ds  # noqa: E402
 from evaluation.m8 import harness, report, scoring  # noqa: E402
 
@@ -131,6 +132,7 @@ def command_run(dataset: ds.Dataset, args: argparse.Namespace, err: Any = None) 
 
 
 def main(argv: list[str] | None = None, *, out: Any = None, err: Any = None) -> int:
+    install_log_redaction()  # Phase 1 fix C-02: once per process, before anything can log
     out, err = out or sys.stdout, err or sys.stderr
     try:
         args = build_parser().parse_args(argv)

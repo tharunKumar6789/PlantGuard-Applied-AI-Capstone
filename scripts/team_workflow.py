@@ -61,6 +61,7 @@ from contextlib import contextmanager  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
 
+from capstone.guardrails.redaction import install_log_redaction  # noqa: E402
 from capstone.observability.logging import (  # noqa: E402
     JsonLinesWriter,
     NullWriter,
@@ -400,6 +401,7 @@ _ERRORS: tuple[tuple[type[Exception], int], ...] = (
 
 
 def main(argv: list[str] | None = None, *, out: Any = None, err: Any = None) -> int:
+    install_log_redaction()  # Phase 1 fix C-02: once per process, before anything can log
     out, err = out or sys.stdout, err or sys.stderr
     try:
         args = build_parser().parse_args(argv)

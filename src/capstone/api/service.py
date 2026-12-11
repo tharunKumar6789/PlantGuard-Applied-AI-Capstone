@@ -229,7 +229,12 @@ class PlantGuardService:
         return datetime(reference.year, reference.month, reference.day, clock.hour, clock.minute, clock.second, tzinfo=UTC)
 
     def submit(self, request: str, source: str) -> dict[str, Any]:
-        """Front door, then - only for a valid record - one new workflow run. Nothing is approved."""
+        """Front door, then - only for a valid record - one new workflow run. Nothing is approved.
+
+        Phase 1 fix E-01: a sequence number is allocated only after the front door has accepted the request. A
+        refused, clarified or invalid request uses no number (``"sequence": None``), so unauthenticated junk cannot
+        exhaust the 98001-99999 range. The front door is deterministic, so it is run first with a probe number
+        (``PROBE_SEQUENCE``, below every real range, never stored) and, once accepted, again with the allocated one."""
         from capstone.schemas.state import run_id_for
         from capstone.settings import load_settings
         from capstone.tools.repository import MockApiRepository
@@ -237,9 +242,13 @@ class PlantGuardService:
         from capstone.workflows import team_runner as trn
 
         submitted = now_text()
-        number = self.sequence.next()
         repository = MockApiRepository.from_settings(load_settings(environ={}, use_env_file=False))
-        front = fd.convert(request, repository, sequence=number, received_at=self.received_at(), source=source)
+        received_at = self.received_at()
+        front = fd.convert(request, repository, sequence=PROBE_SEQUENCE, received_at=received_at, source=source)
+        number: int | None = None
+        if front.accepted:
+            number = self.sequence.next()  # only now: the request is a valid, routable record
+            front = fd.convert(request, repository, sequence=number, received_at=received_at, source=source)
         # phase D.1: the request text is not echoed back (the sender has it; it may hold something they should not
         # have typed). The record stays out too; the run view below shows what the workflow made of it.
         shown = {k: v for k, v in front.as_json().items() if k not in NOT_ECHOED}
@@ -263,10 +272,14 @@ class PlantGuardService:
 
     def decide(self, run_id: str, decision: str, *, record_id: str, recommendation_hash: str, approver: str,
                note: str, draft_hash: str | None) -> dict[str, Any]:
-        """Pass the operator's bound decision to the M6 runner, which validates everything and records it through M5."""
+        """Pass the operator's bound decision to the M6 runner, which validates everything and records it through M5.
+        Phase 1 fix C-01: the free-text note or reason is stored by M5 as typed, so secret-shaped text in it is
+        masked here first (the binding values - record ID, hashes, approver name - are not touched)."""
+        from capstone.api.redaction import redact
         from capstone.workflows import offline
         from capstone.workflows import team_runner as trn
 
+        note, _ = redact(note)
         scenario = offline.saved_scenario(offline.StatePaths(self.state_dir), run_id)
         with self._traced(decision, run_id) as context:
             with self._deps(scenario, with_pipeline=False, run_id=run_id, guarded=True) as deps:
@@ -407,6 +420,7 @@ class PlantGuardService:
 
 
 NOT_ECHOED = ("record", "original_request", "request_text")
+PROBE_SEQUENCE = 0  # the front door's acceptance check only; below every real range (fixtures start at 90001)
 
 
 def scenario_copy_for_file(scenario: Any) -> Any:

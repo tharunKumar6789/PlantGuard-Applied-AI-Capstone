@@ -8,7 +8,11 @@ redact() replaces, in any text that may reach a user, a model, an error message 
 - absolute file paths (C:\\…, C:/…, /home/…, /Users/…), which reveal internal layout.
 
 Maintenance content (asset tags, readings such as 4.2 mm/s, costs, dates) is not affected.
-install_log_redaction() applies the same function to every log record.
+redact_secrets() is the format-independent part on its own (secret environment values and credential formats) for
+callers that store user text on purpose (the API's copy of a request, a decision note) and match labelled phrases
+and bearer tokens with their own punctuation-preserving patterns (``capstone.api.redaction``).
+install_log_redaction() applies redact() to every log record: the message, the exception traceback and the stack
+information (Phase 1 fix C-02; before it, only the message was covered).
 """
 
 from __future__ import annotations
@@ -47,14 +51,23 @@ def _secret_env_values() -> list[str]:
     return sorted(set(values), key=len, reverse=True)
 
 
-def redact(text: str) -> str:
-    """Text with secrets and internal paths replaced; other content unchanged."""
+def redact_secrets(text: str) -> str:
+    """Text with the values of secret environment variables (whatever their format) and well-known credential
+    formats replaced; labelled phrases, bearer tokens, paths and every other content unchanged."""
     if not isinstance(text, str) or not text:
         return text
     for value in _secret_env_values():
         text = text.replace(value, REDACTED)
     for pattern in _CREDENTIAL_FORMATS:
         text = pattern.sub(REDACTED, text)
+    return text
+
+
+def redact(text: str) -> str:
+    """Text with secrets and internal paths replaced; other content unchanged."""
+    if not isinstance(text, str) or not text:
+        return text
+    text = redact_secrets(text)
     text = _BEARER.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
     text = _ASSIGNMENT.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}{REDACTED}", text)
     for pattern in _PATHS:
@@ -74,10 +87,19 @@ def redact_data(value: Any) -> Any:
 
 
 _installed = False
+_TRACEBACK_FORMATTER = logging.Formatter()
+
+
+def log_redaction_installed() -> bool:
+    """Whether install_log_redaction() has taken effect in this process."""
+    return _installed
 
 
 def install_log_redaction() -> None:
-    """Redact every log record's message when it is created (all loggers). Safe to call repeatedly."""
+    """Redact every log record when it is created (all loggers, all handlers): the message, the formatted exception
+    traceback (``exc_text``, which every ``logging.Formatter`` reuses instead of formatting ``exc_info`` again) and
+    the stack information. Meant to be called once at process start-up (API, command lines, evaluation, intake batch);
+    safe to call repeatedly: the factory is installed exactly once."""
     global _installed
     if _installed:
         return
@@ -92,6 +114,14 @@ def install_log_redaction() -> None:
         cleaned = redact(message)
         if cleaned != message:
             record.msg, record.args = cleaned, None
+        exc_info = record.exc_info
+        if isinstance(exc_info, tuple) and len(exc_info) == 3 and exc_info[1] is not None and not record.exc_text:
+            try:
+                record.exc_text = redact(_TRACEBACK_FORMATTER.formatException(exc_info))
+            except Exception:  # an unformattable exception: drop the traceback rather than write it unredacted
+                record.exc_text = f"{type(exc_info[1]).__name__}: [traceback not formatted]"
+        if isinstance(record.stack_info, str) and record.stack_info:
+            record.stack_info = redact(record.stack_info)
         return record
 
     logging.setLogRecordFactory(factory)

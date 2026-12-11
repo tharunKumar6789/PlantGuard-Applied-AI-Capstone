@@ -58,12 +58,13 @@ class ErrorBody(_Strict):
 
 
 class RunCreated(BaseModel):
-    """What POST /runs returns. ``started`` is True only when a workflow run was started."""
+    """What POST /runs returns. ``started`` is True only when a workflow run was started. ``sequence`` is the record
+    number of a started run and None when the front door clarified or refused (Phase 1 fix E-01: no number is used)."""
 
     ok: bool = True
     started: bool
     front_door: dict[str, Any]
-    sequence: int
+    sequence: int | None
     submitted_at: str
     run: dict[str, Any] | None = None
     waiting: bool = False

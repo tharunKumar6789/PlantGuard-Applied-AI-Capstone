@@ -31,6 +31,7 @@ from capstone.agents.intake_batch import (
     RunStatus,
     run_batch,
 )
+from capstone.guardrails.redaction import install_log_redaction
 from capstone.settings import ConfigError, get_settings
 
 EXIT_CODES = {
@@ -60,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None, *, agent: IntakeAgent | None = None) -> int:
+    install_log_redaction()  # Phase 1 fix C-02: once per process, before anything can log
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     if args.retry_failed and not args.resume:

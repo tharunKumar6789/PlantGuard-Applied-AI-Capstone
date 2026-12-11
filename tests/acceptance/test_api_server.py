@@ -117,7 +117,9 @@ def test_a_real_request_through_the_server_starts_a_run_that_waits_and_a_clarifi
     created = json.loads(body)
     assert status == 201 and created["started"] and created["waiting"] and created["run"]["route"] == "human_approval"
     assert [a["action_type"] for a in created["run"]["actions"]] == ["request_human_review"]
-    assert created["sequence"] == 98002  # 98001 went to the clarified request: numbers are never reused
+    # Phase 1 fix E-01: the clarified request used no number, so the first started run gets 98001 (numbers are
+    # still never reused: see tests/integration/test_api_sequence_allocation_on_runtime_data.py)
+    assert created["sequence"] == 98001
     after = json.loads(results["status_after"][1])
     assert after["counts"]["total_runs"] == 1 and after["counts"]["pending_approvals"] == 1
     assert json.loads(results["runs"][1])["runs"][0]["run_id"] == created["run"]["run_id"]

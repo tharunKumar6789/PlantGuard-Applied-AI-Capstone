@@ -80,3 +80,81 @@ def test_a_scenario_without_secrets_is_written_unchanged():
 
 def test_the_submit_response_never_carries_the_request_text_or_the_record():
     assert set(NOT_ECHOED) == {"record", "original_request", "request_text"}
+
+
+# ---------------------------------------------------------------- Phase 1 fix C-01: one secret masking for stored text
+
+
+def test_secret_environment_values_are_masked_whatever_their_format(monkeypatch):
+    monkeypatch.setenv("PLANTGUARD_API_KEY", "demo-key-for-tests-0123456789")
+    monkeypatch.setenv("GEMINI_API_KEY", "plainlookingvalue99")
+    monkeypatch.setenv("PLANT_DB_PASSWORD", "Correct Horse Battery")
+    text, count = redact("Seal worn; keys demo-key-for-tests-0123456789 and plainlookingvalue99, Correct Horse Battery. Check.")
+    assert text == f"Seal worn; keys {MASK} and {MASK}, {MASK}. Check." and count == 1
+
+
+def test_short_environment_values_and_unrelated_variables_are_not_masked(monkeypatch):
+    monkeypatch.setenv("PLANTGUARD_API_KEY", "short")  # below 8 characters: masking it would hit ordinary words
+    monkeypatch.setenv("PLANTGUARD_STATE_DIR", "conveyor")  # not a secret variable name
+    assert redact("short conveyor belt") == ("short conveyor belt", 0)
+
+
+@pytest.mark.parametrize("phrase, value", [
+    ("gsk_{}", "a1B2" * 10),
+    ("GEMINI_API_KEY={}", "whatever-value-123"),
+    ("the auth token: {}", "abcd1234efgh"),
+    ("access_token = {}", "SYNTHETIC-ACCESS"),
+    ("pwd: {}", "Hunter2-SYNTHETIC"),
+])
+def test_credential_formats_and_prefixed_labels_are_masked_and_punctuation_kept(phrase, value):
+    text, count = redact("Oven door seal worn; " + phrase.format(value) + ". Please check.")
+    assert value not in text and MASK in text and count == 1
+    assert text.startswith("Oven door seal worn; ") and text.endswith(". Please check.")
+
+
+@pytest.mark.parametrize("text", [
+    r"See the manual at C:\manuals\pump.pdf and the log in /var/log/plantguard/x.log.",
+    "Vibration 4.2 mm/s on VPW-PUMP-CENT-02, 72,000 INR, shift A 06:00-14:00, 2026-08-02.",
+    "Use 24 h of history; flow 3.5 m3/h; 1/2 inch seal; criticality A: high; token ring cabinet warm.",
+])
+def test_paths_readings_and_technical_wording_are_kept_in_the_stored_copy(text):
+    assert redact(text) == (text, 0)
+
+
+def test_the_scenario_copy_masks_an_environment_secret(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "plain-looking-groq-value")
+    copy = scenario_copy_for_file(scenario("Seal worn; use plain-looking-groq-value to log in."))
+    assert copy.record["raw_text"] == f"Seal worn; use {MASK} to log in."
+
+
+def test_the_decision_note_is_masked_before_it_reaches_the_runner_and_plain_notes_pass(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    from capstone.api.service import PlantGuardService
+    from capstone.workflows import team_runner as trn
+
+    seen = []
+
+    def decide_team_run(run_id, deps, checkpoints, **kwargs):
+        seen.append(kwargs)
+        state = {"run_id": run_id, "record_id": kwargs["record_id"], "team_status": "completed", "handoffs": [], "reviews": [],
+                 "workflow": {"approval": {"decision": kwargs["decision"], "approver": kwargs["approver"], "note": kwargs["note"]},
+                              "actions": [], "errors": []}}
+        return SimpleNamespace(state=state, waiting=False, request=None, invocations=0)
+
+    monkeypatch.setattr(trn, "decide_team_run", decide_team_run)
+    monkeypatch.setenv("GEMINI_API_KEY", "plain-looking-gemini-value")
+    service = PlantGuardService(tmp_path / "state", api_key="demo-key-for-tests-0123456789")
+
+    @contextmanager
+    def no_context(*args, **kwargs):
+        yield SimpleNamespace(tracer=SimpleNamespace(trace_id="0" * 32), fallback_summaries=lambda: [], breakers={})
+
+    service._traced = service._deps = no_context  # type: ignore[method-assign]
+    common = dict(record_id="PLANTGUARD-98001", recommendation_hash="a" * 64, approver="Asha Rao", draft_hash=None)
+    service.decide("RUN-000000000001", "reject", note="unsafe; password: Hunter9-SYNTH and plain-looking-gemini-value.", **common)
+    service.decide("RUN-000000000002", "approve", note="Go ahead after the LOTO check at 06:00.", **common)
+    assert seen[0]["note"] == f"unsafe; password: {MASK} and {MASK}." and seen[0]["approver"] == "Asha Rao"
+    assert seen[1]["note"] == "Go ahead after the LOTO check at 06:00."  # ordinary notes are stored as typed
+    assert seen[0]["record_id"] == "PLANTGUARD-98001" and seen[0]["recommendation_hash_value"] == "a" * 64

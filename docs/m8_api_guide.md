@@ -54,11 +54,14 @@ the development laptop); later requests reuse it.
 Run IDs look like `RUN-` and 12 upper-case hexadecimal characters. Anything else is refused (422); an unknown one is
 404. Request bodies are limited to 16 KB (413) and the request text to 4,000 characters. `POST /runs` accepts only
 `Content-Type: application/json` (any letter case, parameters such as `charset` allowed); a missing or other type is
-refused with 415 before the body is read and uses no sequence number.
+refused with 415 before the body is read and uses no sequence number. Since the Phase 1 fix E-01 (2026-12-10) the
+same holds for every request the front door does not accept (refused, clarification, invalid): a sequence number
+is allocated only for a started run, so junk requests cannot exhaust the 98001-99999 range.
 
 ## 3. What happens to a request
 
-1. The request gets the next sequence number (98001 and up; never reused, also after a restart).
+1. The **front door** checks the request first; only an accepted request gets the next sequence number (98001 and
+   up; never reused, also after a restart). A refused, clarified or invalid request answers with `"sequence": null`.
 2. The **front door** (M2 input guardrail, then exactly one registered asset tag) answers one of:
    - `clarify` — no tag, several tags, unknown tag: HTTP 200, `started: false`, with a question;
    - `refuse` — the message is only an attempt to change instructions, reveal secrets, operate equipment, order
@@ -88,7 +91,7 @@ Clarification:
 
 ```
 POST /runs  {"request": "The oven near the paint shop smells of burning."}
-200 {"ok": true, "started": false, "sequence": 98001, "run": null,
+200 {"ok": true, "started": false, "sequence": null, "run": null,
      "front_door": {"outcome": "clarify", "reason": "asset_missing",
                     "message": "Which machine is this about? Please give its asset tag (for example VPW-CONV-BELT-01).", ...}}
 ```
@@ -97,10 +100,10 @@ A started run:
 
 ```
 POST /runs  {"request": "Belt tracking on VPW-CONV-BELT-01 is slightly off, running normally."}
-201 {"started": true, "sequence": 98002, "waiting": true,
-     "run": {"run_id": "RUN-DB59EE6DFC3A", "record_id": "PLANTGUARD-98002", "team_status": "awaiting_approval",
+201 {"started": true, "sequence": 98001, "waiting": true,
+     "run": {"run_id": "RUN-DB59EE6DFC3A", "record_id": "PLANTGUARD-98001", "team_status": "awaiting_approval",
              "route": "human_approval", "risk_reasons": ["data_quality", "uncertain_no_recommendation"], ...},
-     "request": {"record_id": "PLANTGUARD-98002", "recommendation_hash": "8735544c…407529",
+     "request": {"record_id": "PLANTGUARD-98001", "recommendation_hash": "8735544c…407529",
                  "allowed_decisions": ["reject"], "draft_hash_required": false, ...},
      "reliability": {"trace_id": "880ed2f2…", "fallbacks": [], "breakers": {"sensor_feed": "closed"}}}
 ```
@@ -111,7 +114,7 @@ Refusals of a decision:
 POST /runs/RUN-DB59EE6DFC3A/approve  (no X-API-Key)
 401 {"ok": false, "error": "api_key_missing", "message": "This endpoint needs the X-API-Key header."}
 
-POST /runs/RUN-DB59EE6DFC3A/approve  X-API-Key: <key>  {"record_id": "PLANTGUARD-98002", "recommendation_hash": "eeee…", "approver": "Asha Rao"}
+POST /runs/RUN-DB59EE6DFC3A/approve  X-API-Key: <key>  {"record_id": "PLANTGUARD-98001", "recommendation_hash": "eeee…", "approver": "Asha Rao"}
 422 {"ok": false, "error": "decision_rejected", "message": "the decision is not for the recommendation on file"}
 ```
 
