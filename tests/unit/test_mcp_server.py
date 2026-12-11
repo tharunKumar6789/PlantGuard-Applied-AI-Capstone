@@ -17,6 +17,7 @@ from capstone.mcp import server as srv
 from capstone.schemas import erp
 from capstone.tools import erp_lookups as el
 from capstone.tools import registry as m2_registry
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 WRITE_WORDS = ("create", "raise", "approve", "update", "delete", "cancel", "order_", "pay", "send", "book", "request")
 
@@ -49,6 +50,7 @@ def envelope(result: types.CallToolResult) -> dict:
 # ---------------------------------------------------------------- 1. tool discovery and allow-list
 
 
+@pg.requires("seed_tables")
 def test_tool_definitions_are_the_existing_schemas_marked_read_only(registry):
     tools = srv.tool_definitions(registry)
     assert [tool.name for tool in tools] == list(erp.ERP_MCP_TOOL_NAMES)
@@ -58,6 +60,7 @@ def test_tool_definitions_are_the_existing_schemas_marked_read_only(registry):
         assert tool.annotations.openWorldHint is False
 
 
+@pg.requires("seed_tables")
 def test_discovery_over_the_protocol_lists_exactly_the_two_read_only_lookups(registry):
     async def work(session):
         return await session.list_tools()
@@ -69,6 +72,7 @@ def test_discovery_over_the_protocol_lists_exactly_the_two_read_only_lookups(reg
     assert set(listed.tools[1].inputSchema["properties"]) == {"part_number", "raised_within_days"}
 
 
+@pg.requires("seed_tables")
 def test_the_server_offers_no_resources_prompts_or_other_capability(registry):
     async def work(session):
         return (await session.initialize()).capabilities
@@ -85,6 +89,7 @@ def test_the_server_offers_no_resources_prompts_or_other_capability(registry):
         [*el.ERP_TOOL_TABLE.values(), m2_registry.TOOLS["request_human_review"]])),
     lambda deps: m2_registry.ToolRegistry(deps, m2_registry.build_tool_table(reversed(list(el.ERP_TOOL_TABLE.values())))),
 ])
+@pg.requires("seed_tables")
 def test_the_server_refuses_any_registry_that_is_not_the_allow_list(runtime, build):
     with pytest.raises(ValueError, match="only serves the approved"):
         srv.build_server(build(el.erp_dependencies(runtime, h.REFERENCE_DATE)))
@@ -106,6 +111,7 @@ def test_the_server_refuses_any_registry_that_is_not_the_allow_list(runtime, bui
     ("get_open_purchase_orders", {"part_number": h.PART, "raised_within_days": 0}),
     ("get_open_purchase_orders", {}),
 ])
+@pg.requires("seed_tables")
 def test_a_call_over_the_protocol_returns_the_registry_envelope(registry, name, arguments):
     async def work(session):
         return await session.call_tool(name, arguments)
@@ -120,6 +126,7 @@ def test_a_call_over_the_protocol_returns_the_registry_envelope(registry, name, 
 @pytest.mark.parametrize("name", ["request_human_review", "get_sensor_history", "calculate_downtime_cost",
                                   "find_available_technicians", "create_purchase_order", "approve_purchase_order",
                                   "update_inventory", "run_sql", "read_file", "x"])
+@pg.requires("seed_tables")
 def test_unknown_and_write_tools_are_refused_with_the_registry_failure_and_nothing_is_written(runtime, registry, name):
     before = h.folder_digest(runtime)
 
@@ -133,10 +140,12 @@ def test_unknown_and_write_tools_are_refused_with_the_registry_failure_and_nothi
     assert h.folder_digest(runtime) == before and not registry.dependencies.review_store_path.exists()
 
 
+@pg.requires("seed_tables")
 def test_missing_arguments_object_is_treated_as_empty_arguments(registry):
     assert envelope(srv.call_registry(registry, "get_open_purchase_orders", None))["error"]["field"] == "part_number"
 
 
+@pg.requires("seed_tables")
 def test_provider_failure_is_a_structured_error_without_paths(tmp_path):
     folder = h.make_runtime(tmp_path / "mock_api", purchase_orders=[h.order(status="lost")])
     broken = el.erp_registry(el.erp_dependencies(folder, h.REFERENCE_DATE))
@@ -150,6 +159,7 @@ def test_provider_failure_is_a_structured_error_without_paths(tmp_path):
     assert str(tmp_path) not in json.dumps(reply) and "Traceback" not in json.dumps(reply) and "lost" not in json.dumps(reply)
 
 
+@pg.requires("seed_tables")
 def test_replies_carry_no_environment_values_or_credentials(registry, monkeypatch):
     monkeypatch.setenv("PLANTGUARD_FAKE_SECRET", "s3cr3t-value-123")
 

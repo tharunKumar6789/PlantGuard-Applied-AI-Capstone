@@ -13,10 +13,11 @@ import pytest
 from capstone.rag import pdf_ingestion as pi
 from capstone.rag.index import load_corpus_chunks, load_index_config
 from evaluation import pdf_ingestion_eval as ev
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 REAL = load_index_config()
-pytestmark = pytest.mark.skipif(not (ROOT / "data/plantguard/corpus/pdf").is_dir(), reason="corpus PDFs missing")
+pytestmark = [pytest.mark.skipif(not (ROOT / "data/plantguard/corpus/pdf").is_dir(), reason="corpus PDFs missing"), pg.requires("corpus", "asset_classes", "ingestion_report")]
 PROTECTED = [ROOT / "runtime/qdrant", ROOT / "data/processed/plantguard", ROOT / "data/plantguard/corpus"]
 
 

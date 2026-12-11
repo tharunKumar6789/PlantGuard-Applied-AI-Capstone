@@ -16,6 +16,7 @@ from pydantic import ValidationError
 from capstone.schemas import erp
 from capstone.schemas import tools as m2
 from capstone.schemas.response import ToolErrorCode, ToolFailure, ToolSuccess
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "plantguard" / "mock_api"
 PO_FIELDS = ("po_id", "part_number", "supplier_id", "quantity", "unit_cost_inr", "total_inr", "raised_on",
@@ -79,12 +80,14 @@ def codes(finding) -> list[str]:
 # ---------------------------------------------------------------- 1. the contract equals the seeded tables
 
 
+@pg.requires("seed_tables")
 def test_purchase_order_contract_has_exactly_the_13_table_fields_and_no_asset_field():
     assert tuple(erp.PurchaseOrderRow.model_fields) == PO_FIELDS
     assert all(tuple(row) == PO_FIELDS for row in seeded("purchase_orders"))
     assert not [name for name in erp.PurchaseOrderRow.model_fields if "asset" in name]
 
 
+@pg.requires("seed_tables")
 def test_every_seeded_purchase_order_validates_and_round_trips_unchanged():
     rows = seeded("purchase_orders")
     models = [erp.PurchaseOrderRow.model_validate(row) for row in rows]
@@ -93,6 +96,7 @@ def test_every_seeded_purchase_order_validates_and_round_trips_unchanged():
     assert [erp.PurchaseOrderRow.model_validate_json(m.model_dump_json()) for m in models] == models
 
 
+@pg.requires("seed_tables")
 def test_seeded_value_sets_nulls_and_open_orders_are_as_the_design_records():
     models = [erp.PurchaseOrderRow.model_validate(row) for row in seeded("purchase_orders")]
     assert {m.status for m in models} == {"pending_approval", "approved", "in_transit", "received", "cancelled"}
@@ -105,12 +109,14 @@ def test_seeded_value_sets_nulls_and_open_orders_are_as_the_design_records():
     assert all(isinstance(m.raised_on, date) for m in models)
 
 
+@pg.requires("seed_tables")
 def test_every_seeded_order_is_for_an_inventory_part_and_a_known_supplier():
     orders = seeded("purchase_orders")
     assert {o["part_number"] for o in orders} <= {p["part_number"] for p in seeded("inventory")}
     assert {o["supplier_id"] for o in orders} <= {s["supplier_id"] for s in seeded("suppliers")}
 
 
+@pg.requires("seed_tables")
 def test_supplier_contract_equals_the_seeded_table():
     rows = seeded("suppliers")
     assert tuple(erp.SupplierRow.model_fields) == SUPPLIER_FIELDS
@@ -123,6 +129,7 @@ def test_supplier_contract_equals_the_seeded_table():
                                        {"on_time_delivery_pct": 101}, {"on_time_delivery_pct": -1},
                                        {"payment_terms_days": -1}, {"payment_terms_days": "30"}, {"city": ""},
                                        {"supplier_name": None}, {"rating": 5}])
+@pg.requires("seed_tables")
 def test_supplier_row_rejects_values_outside_the_table(overrides):
     row = dict(seeded("suppliers")[0], **overrides)
     with pytest.raises(ValidationError):

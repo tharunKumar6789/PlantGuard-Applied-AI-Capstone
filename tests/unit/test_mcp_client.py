@@ -16,6 +16,7 @@ import erp_helpers as h
 from capstone.mcp import client as cl
 from capstone.schemas import erp
 from capstone.schemas.response import ToolErrorCode, ToolFailure, ToolSuccess
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 RUN_ID = "RUN-0123456789AB"
 
@@ -109,6 +110,7 @@ def test_close_without_start_is_safe(client):
                                   "find_available_technicians", "create_purchase_order", "approve_purchase_order",
                                   "update_inventory", "run_sql", "FIND_SPARE_PARTS", "find_spare_parts ", "", None, 7,
                                   ["find_spare_parts"]])
+@pg.requires("seed_tables")
 def test_a_tool_that_is_not_on_the_allow_list_is_refused_like_the_registry_refuses_it(client, tmp_path, name):
     response = client.call_tool(name, {"part_number": h.PART})
     assert isinstance(response, ToolFailure) and response.error.code is ToolErrorCode.INVALID_ARGUMENT

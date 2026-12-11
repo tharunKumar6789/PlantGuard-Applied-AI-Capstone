@@ -9,7 +9,11 @@ import sys
 import textwrap
 from pathlib import Path
 
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
 ROOT = Path(__file__).resolve().parents[2]
+
+pytestmark = pg.requires("runtime_seed")
 
 PRELUDE = """
 import dataclasses, json, sys

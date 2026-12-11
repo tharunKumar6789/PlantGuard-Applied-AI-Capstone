@@ -11,6 +11,9 @@ import pytest
 
 from capstone.rag.ingestion import load_ingestion_config
 from evaluation import rag_eval as r
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("corpus", "golden", "chunks")
 
 ROOT = Path(__file__).resolve().parents[2]
 CHUNKS = ROOT / "data/processed/plantguard/chunks.jsonl"

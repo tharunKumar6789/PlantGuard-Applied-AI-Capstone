@@ -31,11 +31,13 @@ from capstone.rag.index import load_corpus_chunks  # noqa: E402
 from capstone.schemas import state as st  # noqa: E402
 from capstone.schemas import team as tm  # noqa: E402
 from capstone.tools.erp_lookups import LocalErpLookups, erp_dependencies, erp_registry  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 pytestmark = tn.pytestmark
 ROOT = Path(__file__).resolve().parents[2]
 MOCK = ROOT / "runtime" / "mock_api"
 REFERENCE_DATE = tn.SETTINGS.intake.reference_date
+pg.skip_module_unless("chunks", "runtime_seed")  # the lines below read the data while the module is imported
 CHUNKS, _ = load_corpus_chunks(tn.REAL_INDEX)
 BY_ID = {chunk.chunk_id: chunk for chunk in CHUNKS}
 INVENTORY = {row["part_number"]: row for row in json.loads((MOCK / "inventory.json").read_text(encoding="utf-8"))}

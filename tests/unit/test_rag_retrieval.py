@@ -10,6 +10,7 @@ import pytest
 from capstone.rag import retrieval as rt
 from capstone.rag.index import SearchHit, VectorIndexError
 from capstone.schemas.corpus import CorpusChunk
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -217,6 +218,7 @@ def test_registry_is_validated():
         rt.registry_from_rows([])
 
 
+@pg.requires("asset_registry")
 def test_real_registry_loads_all_classes():
     registry = rt.load_asset_registry(ROOT / "data/plantguard/mock_api/assets.json")
     assert len(registry.tags) == 28 and len(registry.class_names) == 8 and registry.prefix == "VPW-"

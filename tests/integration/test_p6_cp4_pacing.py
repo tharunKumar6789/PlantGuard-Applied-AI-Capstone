@@ -14,6 +14,7 @@ from capstone.rag.live_answer_model import LiteLLMAnswerModel, LiveModelSettings
 from evaluation.p6 import budget as b
 from evaluation.p6 import harness as h
 from evaluation.p6.fakes import FakeCompletion
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = load_index_config().path
@@ -100,6 +101,7 @@ def test_cap_refusal_happens_before_any_wait(tmp_path, no_network):
     assert clock.sleeps == [] and len(fake.calls) == 1
 
 
+@pg.requires("golden")
 def test_plan_counts_dense_only_questions_without_asset_clarification(no_network):
     rows = {row["run"]: row for row in h.plan(ROOT, ["A1-main", "A1-cmp"], budget=b.CP0_PLAN)["runs"]}
     # dev set: 8 safety refusals + 1 refused input never reach the model in either configuration; the

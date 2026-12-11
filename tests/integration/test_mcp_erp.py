@@ -21,6 +21,9 @@ import erp_helpers as h  # noqa: E402
 from capstone.mcp.client import McpErpClient, McpIssueKind, server_command  # noqa: E402
 from capstone.schemas import erp  # noqa: E402
 from capstone.schemas.response import ToolErrorCode, ToolFailure, ToolSuccess  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pg.skip_module_unless("seed_tables")  # a parametrize list below reads the seeded table while the module is imported
 
 STANDIN = Path(__file__).resolve().parents[1] / "fixtures" / "mcp" / "standin_server.py"
 RUN_ID = "RUN-0123456789AB"

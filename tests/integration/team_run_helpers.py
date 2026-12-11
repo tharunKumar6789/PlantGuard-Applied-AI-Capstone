@@ -27,7 +27,9 @@ from capstone.tools import workflow_actions as wa  # noqa: E402
 from capstone.tools.registry import ToolDependencies, ToolRegistry  # noqa: E402
 from capstone.tools.repository import MockApiRepository  # noqa: E402
 from capstone.workflows import team_graph as tg  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
+pg.skip_module_unless("chunks")  # the lines below read the data while the module is imported
 CHUNKS, _ = load_corpus_chunks(tn.REAL_INDEX)
 BY_ID = {chunk.chunk_id: chunk for chunk in CHUNKS}
 CORPUS = ra.CorpusEvidence(CHUNKS)

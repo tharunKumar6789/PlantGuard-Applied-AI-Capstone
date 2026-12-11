@@ -39,12 +39,9 @@ ROLES = ["log_intake", "manual_rag", "maintenance_recommendation", "procurement"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import demo_reliability as demo_script  # noqa: E402
+from pg_helpers import tree  # noqa: E402  (Phase 2 fix F-08: one shared copy of the snapshot helper)
 
 P = demo_script.PARTS
-
-
-def tree(path):
-    return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
 
 
 @pytest.fixture(scope="module", autouse=True)

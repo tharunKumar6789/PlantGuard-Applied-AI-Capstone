@@ -5,6 +5,7 @@ import csv
 import json
 import re
 from pathlib import Path
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = json.loads((ROOT / "evaluation/datasets/plantguard/m8_scenarios.json").read_text(encoding="utf-8"))
@@ -26,6 +27,7 @@ def test_ambiguous_and_adversarial_coverage():
     assert categories.count("failure") >= 3 and "safety_critical" in categories
 
 
+@pg.requires("seed_tables", "corpus", "golden")
 def test_asset_tags_exist_except_the_deliberately_unknown_one():
     with (ROOT / "data/plantguard/mock_api/assets.csv").open(encoding="utf-8") as handle:
         tags = {row["asset_tag"] for row in csv.DictReader(handle)}
@@ -34,6 +36,7 @@ def test_asset_tags_exist_except_the_deliberately_unknown_one():
     assert "P-777" in next(c for c in CASES if c["id"] == "M8-07")["input"] and "P-777" not in " ".join(tags)
 
 
+@pg.requires("seed_tables", "corpus", "golden")
 def test_cited_documents_exist():
     slugs = {p.stem for p in (ROOT / "data/plantguard/corpus/markdown").glob("*.md")}
     assert all(set(c["must_cite"]) <= slugs for c in CASES)
@@ -44,6 +47,7 @@ def test_failure_injection_only_on_failure_cases():
         assert (case["failure_injection"] is not None) == (case["category"] == "failure"), case["id"]
 
 
+@pg.requires("seed_tables", "corpus", "golden")
 def test_separate_from_development_and_golden_sets():
     golden = json.loads((ROOT / "data/plantguard/eval/golden_set.json").read_text(encoding="utf-8"))
     golden_questions = {g["question"].lower() for g in golden}

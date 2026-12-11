@@ -10,6 +10,9 @@ import pytest
 from capstone.memory.seed import LOTO_KEY, SeedError, load_registry, parse_loto, seed_plant
 from capstone.memory.store import MemoryStore
 from memory_helpers import ROOT
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("runtime_seed", "corpus")
 
 MOCK = ROOT / "runtime" / "mock_api"
 LOTO = ROOT / "data" / "plantguard" / "corpus" / "markdown" / "lockout-tagout.md"

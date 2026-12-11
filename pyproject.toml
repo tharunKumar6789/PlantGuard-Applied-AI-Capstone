@@ -37,8 +37,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Lets tests import the repository-level evaluation/ package, which is not installed.
-pythonpath = ["."]
-markers = ["live: calls a real LLM provider; run explicitly with -m live"]
+# Phase 2 fix F-07: the test helper modules (tests/pg_helpers.py and the unit/integration helpers) import without sys.path edits.
+pythonpath = [".", "tests", "tests/unit", "tests/integration"]
+markers = [
+    "live: calls a real LLM provider; run explicitly with -m live",
+    "perf: asserts a wall-clock budget; exclude on a loaded runner with -m 'not perf' (Phase 2 fix F-06)",
+]
 addopts = "-m 'not live'"
 
 # Add and pin the dependencies you actually use as milestones progress.

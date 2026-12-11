@@ -7,6 +7,9 @@ from pathlib import Path
 import pytest
 
 from evaluation import rag_eval as r
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("corpus", "golden")
 
 ROOT = Path(__file__).resolve().parents[2]
 

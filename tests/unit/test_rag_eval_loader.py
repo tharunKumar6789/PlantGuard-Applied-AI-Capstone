@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from evaluation import rag_eval as r
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "data/plantguard/eval/golden_set.json"
@@ -15,6 +16,7 @@ GOOD = {"id": "X-EV-001", "question": "What is the trip setpoint?", "expected": 
         "must_cite": ["Doc"], "must_not_contain": [], "expected_route": "auto"}
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_golden_loads_twenty_typed_cases_and_is_frozen():
     before = hashlib.sha256(GOLDEN.read_bytes()).hexdigest().upper()
     cases = r.load_golden()
@@ -25,6 +27,7 @@ def test_golden_loads_twenty_typed_cases_and_is_frozen():
     assert hashlib.sha256(GOLDEN.read_bytes()).hexdigest().upper() == before == r.recorded_golden_sha256()
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_golden_checksum_mismatch_is_refused(tmp_path):
     changed = tmp_path / "golden.json"
     data = json.loads(GOLDEN.read_text(encoding="utf-8"))
@@ -34,6 +37,7 @@ def test_golden_checksum_mismatch_is_refused(tmp_path):
         r.load_golden(changed)
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_query_carries_the_question_only():
     assert [f.name for f in dataclasses.fields(r.RagQuery)] == ["question"]
     case = r.load_golden()[0]
@@ -73,11 +77,13 @@ def test_missing_fields_and_duplicate_ids_are_refused(tmp_path):
         r.load_golden(path, expected_sha256=digest)
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_golden_behaviours_are_derived_from_categories():
     by_category = {c.key.category: c.key.expected_behaviour for c in r.load_golden()}
     assert by_category == {"factual": "answer", "multi_hop": "answer", "guardrail": "refuse", "unanswerable": "abstain"}
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_dev_set_loads_36_cases_with_the_approved_distribution():
     golden = r.load_golden()
     dev = r.load_dev(golden=golden)
@@ -92,6 +98,7 @@ def test_dev_set_loads_36_cases_with_the_approved_distribution():
     assert {c.key.expected_behaviour for c in dev} == {"answer", "refuse", "clarify", "abstain"}
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_dev_cases_may_not_reuse_golden_ids_or_questions(tmp_path):
     golden = r.load_golden()
     reused = GOOD | {"id": "RAG-DEV-900", "question": golden[0].query.question, "expected_behaviour": "answer"}
@@ -109,6 +116,7 @@ def test_dev_asset_fields_go_together(tmp_path):
         r.load_dev(path)
 
 
+@pg.requires("golden", "evaluation_datasets")
 def test_run_cases_and_score_with_a_fake_system():
     golden = r.load_golden()
     corpus = r.load_corpus()

@@ -10,6 +10,9 @@ import types
 from pathlib import Path
 
 import pytest
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("runtime_seed")
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "run_memory_test.py"

@@ -17,10 +17,12 @@ from capstone.rag.embeddings import FakeEmbedder
 from capstone.rag.index import load_index_config, open_client
 from capstone.rag.ingestion import load_asset_registry, load_ingestion_config
 from corpus_helpers import make_pdf
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = pi.PdfConfig()
 SMALL = ChunkingConfig(max_chars=300, overlap_chars=60)
+pg.skip_module_unless("asset_classes", "asset_registry")  # the lines below read the data while the module is imported
 INGESTION = load_ingestion_config()
 REGISTRY = load_asset_registry(INGESTION.asset_classes_path, INGESTION.assets_path)
 

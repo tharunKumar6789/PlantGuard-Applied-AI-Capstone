@@ -69,13 +69,18 @@ def world(tmp_path_factory, stand_in_answer):
     from capstone.workflows import offline
 
     service = app.state.service
-    record = h.record(42)
-    scenario = offline.OfflineScenario("structured-42", "a structured record", record, dict(offline.EMPTY_EXTRACTION), "extractive")
-    with service._deps(scenario, with_pipeline=True, run_id=None, guarded=False) as deps:
-        structured = trn.start_team_run(record, deps, service.checkpoints)
-    third = client.get(f"/runs/{structured.state['run_id']}").json()
-    assert third["request"]["draft_hash_required"], third
-    return {"state": state, "app": app, "client": client, "report": report, "a": first.json(), "b": second.json(), "c": third}
+    structured = []
+    for number in (42, 43, 44):  # Phase 2 fix F-04: "c" always stays waiting; "d" and "e" are each decided by one test
+        record = h.record(number)
+        scenario = offline.OfflineScenario(f"structured-{number}", "a structured record", record,
+                                           dict(offline.EMPTY_EXTRACTION), "extractive")
+        with service._deps(scenario, with_pipeline=True, run_id=None, guarded=False) as deps:
+            started = trn.start_team_run(record, deps, service.checkpoints)
+        view = client.get(f"/runs/{started.state['run_id']}").json()
+        assert view["request"]["draft_hash_required"], view
+        structured.append(view)
+    return {"state": state, "app": app, "client": client, "report": report, "a": first.json(), "b": second.json(),
+            "c": structured[0], "d": structured[1], "e": structured[2]}
 
 
 def rows(state, sql):
@@ -116,7 +121,8 @@ def test_a_valid_request_starts_one_run_that_waits_for_a_human_and_does_nothing_
     assert "cannot be confirmed" in request["procurement"]["text"]
     # no automatic action before approval: one review request, no log entry, no decision, no purchase
     assert [a["action_type"] for a in run["actions"]] == ["request_human_review"] and run["purchase_record"] is None
-    assert rows(state, "SELECT COUNT(*) FROM decisions") == [(0,)] and rows(state, "SELECT COUNT(*) FROM m6_purchase_records") == [(0,)]
+    for table in ("decisions", "m6_purchase_records"):  # for this run; other runs may have been decided by other tests
+        assert rows(state, f"SELECT COUNT(*) FROM {table} WHERE run_id = '{run['run_id']}'") == [(0,)]
     assert set(created["reliability"]) == {"trace_id", "fallbacks", "breakers"} and created["reliability"]["fallbacks"] == []
     assert "record" not in created["front_door"] and "original_request" not in created["front_door"]
     assert created["submitted_at"].endswith("+00:00")
@@ -171,8 +177,11 @@ def test_run_history_and_details_come_from_the_stored_runs(world):
     client, created = world["client"], world["a"]
     listing = client.get("/runs").json()
     assert listing["ok"] and listing["total"] >= 2
-    assert [r["record_id"] for r in listing["runs"][:2]] == ["PLANTGUARD-98002", "PLANTGUARD-98001"]  # API records, newest first
-    assert listing["total"] == 3 and listing["runs"][2]["record_id"] == "PLANTGUARD-00042"  # the run started like the M6 CLI
+    # Phase 2 fix F-04: the listing order follows the latest activity and other tests may have started runs of
+    # their own, so the fixture's five runs are asserted as members, not as the exact list
+    assert {r["record_id"] for r in listing["runs"]} >= {"PLANTGUARD-98001", "PLANTGUARD-98002",  # the API records
+                                                         "PLANTGUARD-00042", "PLANTGUARD-00043", "PLANTGUARD-00044"}
+    assert listing["total"] >= 5 and all(r["record_id"].startswith("PLANTGUARD-") for r in listing["runs"])
     assert client.get("/runs?limit=1").json()["runs"] == listing["runs"][:1]
     assert client.get("/runs?limit=0").status_code == 422
     detail = client.get(f"/runs/{created['run']['run_id']}").json()
@@ -183,18 +192,19 @@ def test_run_history_and_details_come_from_the_stored_runs(world):
                                             ("RUN-89440726F21E;DROP", 422), ("..%2F..%2Fetc", 404)])
 def test_a_forged_run_id_is_refused(world, run_id, status):
     client = world["client"]
+    decisions_before = rows(world["state"], "SELECT COUNT(*) FROM decisions")
     assert client.get(f"/runs/{run_id}").status_code in (status, 404)
     response = client.post(f"/runs/{run_id}/approve", headers=HEADERS, json=binding(world["a"]))
     assert response.status_code in (status, 404)
-    assert rows(world["state"], "SELECT COUNT(*) FROM decisions") == [(0,)]
+    assert rows(world["state"], "SELECT COUNT(*) FROM decisions") == decisions_before  # nothing written
 
 
 # ---------------------------------------------------------------- 3. the API key
 
 
 def test_decisions_need_the_key_checked_before_the_body(world):
-    client, run_id = world["client"], world["a"]["run"]["run_id"]
-    run_id = world["c"]["run"]["run_id"]
+    client, run_id = world["client"], world["c"]["run"]["run_id"]
+    decisions_before = rows(world["state"], "SELECT COUNT(*) FROM decisions")
     for headers, status, code in (({}, 401, "api_key_missing"), ({"X-API-Key": ""}, 401, "api_key_missing"),
                                   ({"X-API-Key": "wrong-key-0123456789"}, 403, "api_key_invalid"),
                                   ({"X-API-Key": KEY[:-1]}, 403, "api_key_invalid"), ({"x-api-key": KEY.upper()}, 403, "api_key_invalid")):
@@ -202,7 +212,7 @@ def test_decisions_need_the_key_checked_before_the_body(world):
             response = client.post(f"/runs/{run_id}/{action}", headers=headers, content=b"not even json")
             assert (response.status_code, response.json()["error"]) == (status, code)
             assert KEY not in response.text
-    assert rows(world["state"], "SELECT COUNT(*) FROM decisions") == [(0,)]
+    assert rows(world["state"], "SELECT COUNT(*) FROM decisions") == decisions_before  # nothing written
 
 
 def test_without_a_configured_key_decisions_are_disabled_and_a_short_key_does_not_count(tmp_path):
@@ -230,11 +240,11 @@ def test_without_a_configured_key_decisions_are_disabled_and_a_short_key_does_no
 def test_an_approval_that_does_not_name_exactly_this_run_is_refused_and_writes_nothing(world, change, status, code):
     body = {**binding(world["c"]), **change}
     body = {k: v for k, v in body.items() if v is not None}
+    before = [rows(world["state"], f"SELECT COUNT(*) FROM {t}") for t in ("decisions", "m6_confirmations")]
     response = world["client"].post(f"/runs/{world['c']['run']['run_id']}/approve", headers=HEADERS, json=body)
     assert (response.status_code, response.json()["error"]) == (status, code), response.text
-    assert rows(world["state"], "SELECT COUNT(*) FROM decisions") == [(0,)]
-    assert rows(world["state"], "SELECT COUNT(*) FROM m6_confirmations") == [(0,)]
-    assert world["client"].get(f"/runs/{world['c']['run']['run_id']}").json()["waiting"]
+    assert [rows(world["state"], f"SELECT COUNT(*) FROM {t}") for t in ("decisions", "m6_confirmations")] == before
+    assert world["client"].get(f"/runs/{world['c']['run']['run_id']}").json()["waiting"]  # "c" is never decided
 
 
 def test_a_rejection_records_the_decision_with_its_reason_and_releases_nothing(world):
@@ -257,7 +267,7 @@ def test_a_rejection_records_the_decision_with_its_reason_and_releases_nothing(w
 
 
 def test_an_exact_approval_goes_through_the_existing_runner_and_a_repeat_changes_nothing(world):
-    client, created, state = world["client"], world["c"], world["state"]
+    client, created, state = world["client"], world["d"], world["state"]
     run_id = created["run"]["run_id"]
     response = client.post(f"/runs/{run_id}/approve", headers=HEADERS, json=binding(created, note="Go ahead."))
     body = response.json()
@@ -278,12 +288,16 @@ def test_an_exact_approval_goes_through_the_existing_runner_and_a_repeat_changes
 def test_status_counts_the_stored_runs_and_reports_breakers_without_inventing_values(world):
     status = world["client"].get("/status").json()
     counts = status["counts"]
-    assert counts["total_runs"] == world["client"].get("/runs").json()["total"]
-    assert counts["approved"] == 1 and counts["rejected"] == 1 and counts["unreadable"] == 0
-    assert counts["pending_approvals"] == counts["total_runs"] - 2
+    listing = world["client"].get("/runs").json()
+    assert counts["total_runs"] == listing["total"] and counts["unreadable"] == 0
+    # Phase 2 fix F-04: counted against the stored runs, whatever other tests have decided so far
+    assert counts["approved"] == sum(1 for r in listing["runs"] if r.get("outcome") == "approved_recorded")
+    assert counts["rejected"] == sum(1 for r in listing["runs"] if r.get("outcome") == "rejected")
+    assert counts["pending_approvals"] == sum(1 for r in listing["runs"] if r.get("waiting"))
+    assert counts["approved"] + counts["rejected"] + counts["pending_approvals"] == counts["total_runs"]
     assert status["breakers"] == {"sensor_feed": "closed", "erp": "closed"} and "per process" in status["breakers_note"]
     assert status["evaluation"] is None and status["decisions_enabled"] is True and status["ready"] is True
-    assert {r["run_id"] for r in status["recent_runs"]} >= {world[k]["run"]["run_id"] for k in "abc"}
+    assert {r["run_id"] for r in status["recent_runs"]} >= {world[k]["run"]["run_id"] for k in "abcd"}
     fresh = TestClient(make_app(world["state"] / "fresh")).get("/status").json()
     assert fresh["counts"]["total_runs"] == 0 and fresh["breakers"] == {} and "no workflow operation" in fresh["breakers_note"]
 
@@ -369,11 +383,16 @@ def test_a_damaged_counter_stops_new_requests_and_nothing_is_created(world, tmp_
 
 
 def test_the_key_never_appears_in_a_response_a_trace_or_any_file_the_api_wrote(world):
+    # Phase 2 fix F-04: this test makes its own decision (a rejection of run "e": a purchase for the same part would
+    # make the later exact approval of "d" buy nothing) so the trace it checks exists in any order
+    body = {k: v for k, v in binding(world["e"], reason="Not this week.").items() if k != "draft_hash"}
+    rejected = world["client"].post(f"/runs/{world['e']['run']['run_id']}/reject", headers=HEADERS, json=body)
+    assert rejected.status_code == 200 and KEY not in rejected.text
     for path in world["state"].rglob("*"):
         if path.is_file() and "index" not in path.parts:
             assert KEY.encode() not in path.read_bytes(), path
     traces = (world["state"] / "logs" / "traces.jsonl").read_text(encoding="utf-8")
-    assert '"via":"api"' in traces and "team.approve" in traces and "Asha" not in traces
+    assert '"via":"api"' in traces and "team.reject" in traces and "Asha" not in traces
 
 
 def test_the_offline_guard_refuses_outgoing_connections_except_loopback_and_is_undone():

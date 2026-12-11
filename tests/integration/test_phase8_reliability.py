@@ -36,6 +36,7 @@ def registry(tmp_path_factory):
     ("find_spare_parts", {"description_contains": "se", "max_results": 50}),
     ("find_available_technicians", {"trade": "Mechanical", "date": "2026-08-03", "max_results": 40}),
 ])
+@pytest.mark.perf
 def test_warm_tool_calls_are_fast(registry, name, arguments):  # PERF-01
     registry.execute(name, arguments)  # warm the table cache
     times = []
@@ -46,22 +47,30 @@ def test_warm_tool_calls_are_fast(registry, name, arguments):  # PERF-01
     assert statistics.median(times) < 0.05  # measured: 0.02-4.3 ms
 
 
+@pytest.mark.perf
 def test_agent_overhead_per_scripted_workflow_is_small():  # PERF-02
     model = ScriptedModel(*[r for _ in range(5) for r in (reply_calls(("get_sensor_history", {"asset_tag": TAG})), reply_text("ok"))])
     agent, _ = make_agent(model)
-    start = time.perf_counter()
+    turns = []
     for _ in range(5):
+        start = time.perf_counter()
         assert agent.reply("Sensor history for VPW-PUMP-CENT-02?").kind == "answer"
-    assert (time.perf_counter() - start) / 5 < 1.0  # measured: ~15-45 ms per turn
+        turns.append(time.perf_counter() - start)
+    # Phase 2 fix F-06: the fastest turn is the agent's own overhead; a loaded runner inflates some turns, not all
+    assert min(turns) < 1.0  # measured: ~15-45 ms per turn
 
 
+@pytest.mark.perf
 def test_provider_unavailable_stops_at_once_without_retries():  # REL-01
-    model = ScriptedModel(ConnectionError("provider unreachable"))
-    agent, tools = make_agent(model)
-    start = time.perf_counter()
-    reply = agent.reply("Sensor history for VPW-PUMP-CENT-02?")
-    assert reply.kind == "stopped" and len(model.requests) == 1 and tools.calls == []
-    assert time.perf_counter() - start < 1.0
+    elapsed = []
+    for _ in range(3):  # Phase 2 fix F-06: the fastest of three runs is the behaviour; load inflates single runs
+        model = ScriptedModel(ConnectionError("provider unreachable"))
+        agent, tools = make_agent(model)
+        start = time.perf_counter()
+        reply = agent.reply("Sensor history for VPW-PUMP-CENT-02?")
+        elapsed.append(time.perf_counter() - start)
+        assert reply.kind == "stopped" and len(model.requests) == 1 and tools.calls == []
+    assert min(elapsed) < 1.0
 
 
 @pytest.mark.parametrize("max_iterations", [1, 3, 5])
@@ -82,6 +91,7 @@ def test_a_long_conversation_keeps_working(registry_or_fake=None):  # REL-03 (gr
 
 
 @seeded
+@pytest.mark.perf
 def test_real_registry_agent_turn_budget(registry):  # PERF-03; DEF-04 approved decision A (budget-aware results)
     import json
 

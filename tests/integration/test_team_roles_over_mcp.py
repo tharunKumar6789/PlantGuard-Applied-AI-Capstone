@@ -19,7 +19,9 @@ from capstone.mcp.client import McpErpClient  # noqa: E402
 from capstone.schemas import erp  # noqa: E402
 from capstone.schemas import team as tm  # noqa: E402
 from capstone.workflows.config import WorkflowConfig  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
+pg.skip_module_unless("seed_tables")  # the lines below read the data while the module is imported
 CONFIG = WorkflowConfig()
 ORDERED = {row["part_number"] for row in h.seeded("purchase_orders")}  # any order at all: stay clear of the window
 

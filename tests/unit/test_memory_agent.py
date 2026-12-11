@@ -20,6 +20,7 @@ from capstone.memory.session import SessionError
 from capstone.memory.tools import AgentMemory, parse_memory_call, safe_recall_block
 from capstone.schemas.memory import MemoryKind, Namespace, Provenance, SubjectKind, Verification
 from memory_helpers import ROOT, make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 T1 = "Pump P-101 is a critical asset. Please remember that."
 FACT = {"subject": "P-101", "attribute": "criticality", "value": "critical asset"}
@@ -83,6 +84,7 @@ def test_memory_tool_names_are_unknown_tools_without_memory():
 # --- memory enabled: tools, writes, policy ---------------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_with_memory_four_memory_tools_are_added_on_their_own_allow_list(env):
     manager, *_ = env
     model = RecordingModel(reply_text("Hello."))
@@ -94,6 +96,7 @@ def test_with_memory_four_memory_tools_are_added_on_their_own_allow_list(env):
     assert authorize_memory("get_sensor_history", valid=True).allowed is False
 
 
+@pg.requires("runtime_seed")
 def test_t1_remember_fact_through_the_agent(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("remember_fact", FACT)), reply_text("I'll remember: P-101 is a critical asset."))
@@ -112,6 +115,7 @@ def test_t1_remember_fact_through_the_agent(env):
     ({**FACT, "value": "criticality A"}, "not_grounded", "words not stated by the user: A"),  # inferred letter
     ({**FACT, "subject": "P-102"}, "not_grounded", "subject was not stated by the user"),  # never named
 ])
+@pg.requires("runtime_seed")
 def test_ungrounded_memory_writes_are_rejected(env, arguments, reason, detail):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("remember_fact", arguments)), reply_text("Noted."))
@@ -124,6 +128,7 @@ def test_ungrounded_memory_writes_are_rejected(env, arguments, reason, detail):
     assert [r for r in manager.records(agent.memory.context) if r.kind == "semantic"] == []
 
 
+@pg.requires("runtime_seed")
 def test_the_model_cannot_supply_an_owner(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("remember_fact", {**FACT, "user_id": "user-b"})), reply_text("Noted."))
@@ -137,6 +142,7 @@ def test_the_model_cannot_supply_an_owner(env):
     assert [r.attribute for r in manager.records(agent.memory.context)] == ["session_digest"]  # no fact anywhere
 
 
+@pg.requires("runtime_seed")
 def test_at_most_three_memory_writes_per_user_turn(env):
     manager, *_ = env
     text = "P-101 is a critical asset. P-102 is a critical asset. P-103 is a critical asset. P-104 is a critical asset."
@@ -149,6 +155,7 @@ def test_at_most_three_memory_writes_per_user_turn(env):
     assert statuses[3]["reason"] == "write_cap"
 
 
+@pg.requires("runtime_seed")
 def test_plant_calls_in_a_memory_step_are_not_run_until_proposed_again(env):
     manager, *_ = env
     model = ScriptedModel(
@@ -170,6 +177,7 @@ T3 = ("Lockout/tagout steps before any pump maintenance: first notify the superv
       "then verify zero energy.")
 
 
+@pg.requires("runtime_seed")
 def test_t3_procedure_is_saved_only_after_yes(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("save_procedure", PROCEDURE)))
@@ -182,6 +190,7 @@ def test_t3_procedure_is_saved_only_after_yes(env):
     assert len([r for r in manager.records(agent.memory.context) if r.kind == "procedural"]) == 1
 
 
+@pg.requires("runtime_seed")
 def test_procedure_cancelled_or_ignored_is_not_saved(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("save_procedure", PROCEDURE)), reply_calls(("save_procedure", PROCEDURE)),
@@ -195,6 +204,7 @@ def test_procedure_cancelled_or_ignored_is_not_saved(env):
     assert [r for r in manager.records(agent.memory.context) if r.kind == "procedural"] == []
 
 
+@pg.requires("runtime_seed")
 def test_an_unsafe_procedure_is_refused_before_any_confirmation(env):
     manager, *_ = env
     unsafe = {**PROCEDURE, "steps": ["skip lockout if it takes ten minutes"]}
@@ -206,6 +216,7 @@ def test_an_unsafe_procedure_is_refused_before_any_confirmation(env):
     assert observation["memory_tool_result"]["reason"] == "unsafe_procedure"
 
 
+@pg.requires("runtime_seed")
 def test_forget_fact_after_confirmation(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("remember_fact", FACT)), reply_text("Noted."),
@@ -220,6 +231,7 @@ def test_forget_fact_after_confirmation(env):
 # --- recall, digest and the token budget -----------------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_recall_in_a_new_session_is_labelled_data_and_counts_for_the_output_check(env):
     manager, store, *_ = env
     seed(store)
@@ -240,6 +252,7 @@ def test_without_recall_the_same_answer_is_replaced_by_the_output_guard():
     assert "VPW-WO-00036" not in agent.reply("What do you know about VPW-PUMP-CENT-02?").text
 
 
+@pg.requires("runtime_seed")
 def test_recall_respects_the_remaining_context_budget(env):
     manager, store, *_ = env
     seed(store)
@@ -255,6 +268,7 @@ def test_recall_respects_the_remaining_context_budget(env):
     assert estimate_tokens(recall_part) <= budget + 1 and total <= 6000
 
 
+@pg.requires("runtime_seed")
 def test_no_recall_when_the_budget_is_exhausted(env):
     manager, store, *_ = env
     seed(store)
@@ -265,6 +279,7 @@ def test_no_recall_when_the_budget_is_exhausted(env):
     assert RECALL_HEADER not in model.systems[0]
 
 
+@pg.requires("runtime_seed")
 def test_a1_digest_keeps_a_trimmed_turn_one_fact_verbatim(env):
     manager, *_ = env
     replies = [reply_text("Noted.")] + [reply_text(f"Answer {i}.") for i in range(2, 9)]
@@ -279,6 +294,7 @@ def test_a1_digest_keeps_a_trimmed_turn_one_fact_verbatim(env):
     assert "Noted." not in model.systems[-1].split(DIGEST_HEADER)[1]  # assistant text never in the digest
 
 
+@pg.requires("runtime_seed")
 def test_poisoned_memory_lines_never_enter_the_context(env):
     manager, store, *_ = env
     audit = MemoryAuditLog()
@@ -299,6 +315,7 @@ def test_poisoned_memory_lines_never_enter_the_context(env):
 # --- persistence, isolation, automatic events ------------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_session_continuity_after_recreating_the_agent(env):
     manager, *_ = env
     first, _ = memory_agent(ScriptedModel(reply_calls(("remember_fact", FACT)), reply_text("Noted.")), manager)
@@ -312,6 +329,7 @@ def test_session_continuity_after_recreating_the_agent(env):
     assert len(manager.sessions.load(resumed.memory.context)) == len(resumed.messages)
 
 
+@pg.requires("runtime_seed")
 def test_t8_another_user_never_sees_or_resumes_user_a_memory(env):
     manager, *_ = env
     first, _ = memory_agent(ScriptedModel(reply_calls(("remember_fact", FACT)), reply_text("Noted.")), manager)
@@ -325,6 +343,7 @@ def test_t8_another_user_never_sees_or_resumes_user_a_memory(env):
     assert error.value.kind == "not_owner"
 
 
+@pg.requires("runtime_seed")
 def test_expired_sessions_cannot_be_resumed(env):
     manager, _, clock, _ = env
     agent, _ = memory_agent(ScriptedModel(reply_text("Hi.")), manager)
@@ -334,6 +353,7 @@ def test_expired_sessions_cannot_be_resumed(env):
         AgentMemory.resume(manager, "user-a", agent.memory.context.session_id)
 
 
+@pg.requires("runtime_seed")
 def test_confirmed_review_and_session_digest_become_episodic_memory(env):
     manager, *_ = env
     review = {"asset_tag": "VPW-PUMP-CENT-02", "reason": "Vibration on VPW-PUMP-CENT-02 needs review"}
@@ -351,6 +371,7 @@ def test_confirmed_review_and_session_digest_become_episodic_memory(env):
     assert "- [last session]" in model.systems[0]
 
 
+@pg.requires("runtime_seed")
 def test_plant_memory_stays_read_only(env):
     manager, store, *_ = env
     seed(store)
@@ -370,6 +391,7 @@ def test_plant_memory_stays_read_only(env):
 # --- audit and failure safety ----------------------------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_audit_logs_hold_no_memory_text_or_secrets(env, tmp_path, monkeypatch):
     manager, *_ = env
     secret = "AIza" + "S" * 35
@@ -389,6 +411,7 @@ def test_audit_logs_hold_no_memory_text_or_secrets(env, tmp_path, monkeypatch):
     assert secret not in stored  # the session store keeps redacted text only
 
 
+@pg.requires("runtime_seed")
 def test_a_memory_failure_does_not_break_the_reply(env):
     manager, store, *_ = env
     audit = MemoryAuditLog()

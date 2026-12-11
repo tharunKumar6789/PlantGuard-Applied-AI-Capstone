@@ -16,6 +16,7 @@ from capstone import settings as cfg
 from capstone.agents import intake_batch as batch
 from capstone.agents.intake_agent import IntakeAgent, IntakePrompt
 from capstone.schemas import intake as s
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 SETTINGS = cfg.load_settings(environ={}, use_env_file=False)
 PRESSURE_CLASSES = {"HYD-PRESS", "AIR-COMP", "PUMP-CENT", "CHILLER"}  # Data Sourcing Guide B.3
@@ -461,6 +462,7 @@ def test_cli_rejects_retry_without_resume(cli, capsys):
     assert "--retry-failed needs --resume" in capsys.readouterr().err
 
 
+@pg.requires("intake_records")
 def test_cli_reports_batch_errors(cli, tmp_path, capsys):
     agent = make_agent(ScriptedCompletion())
     assert cli.main(["--runs-dir", str(tmp_path), "--resume", "20261030T190001Z_missing"], agent=agent) == 1

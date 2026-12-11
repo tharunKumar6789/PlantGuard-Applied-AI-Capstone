@@ -14,6 +14,7 @@ from capstone.memory.policy import fact_subject, normalise_subject
 from capstone.memory.tools import (EXPLAINED_REASONS, MEMORY_TOOL_SCHEMAS, execute_memory_call, parse_memory_call,
                                    memory_observation)
 from memory_helpers import make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 T1 = "Pump P-101 is a critical asset."
 T7A = "Update: P-101 is now a standby asset."
@@ -49,6 +50,7 @@ def test_fact_subject_key(named, key):
     assert fact_subject(normalise_subject(named)) == key
 
 
+@pg.requires("runtime_seed")
 def test_update_with_the_bare_code_supersedes_the_class_named_fact(env):
     manager, store, clock = env
     p1 = session(manager, T1)
@@ -68,6 +70,7 @@ def test_update_with_the_bare_code_supersedes_the_class_named_fact(env):
     assert "standby asset" in recalled and "critical asset" not in recalled
 
 
+@pg.requires("runtime_seed")
 def test_the_reverse_order_also_supersedes_and_forget_uses_the_same_key(env):
     manager, store, clock = env
     p1 = session(manager, "P-101 is a critical asset.")
@@ -82,6 +85,7 @@ def test_the_reverse_order_also_supersedes_and_forget_uses_the_same_key(env):
     assert [r for r in manager.records(p2) if r.kind == "semantic" and r.status == "active"] == []
 
 
+@pg.requires("runtime_seed")
 def test_the_subject_must_still_be_written_by_the_user(env):
     manager, store, clock = env
     p1 = session(manager, "The pump is a critical asset.")  # no P-101 in the user's words
@@ -90,6 +94,7 @@ def test_the_subject_must_still_be_written_by_the_user(env):
     assert result.status == "rejected" and result.reason == "not_grounded"
 
 
+@pg.requires("runtime_seed")
 def test_different_machines_stay_separate(env):
     manager, store, clock = env
     ctx = session(manager, "Pump P-101 is a critical asset. Pump P-102 is a standby asset.")
@@ -103,6 +108,7 @@ def test_different_machines_stay_separate(env):
 # --- T5 ------------------------------------------------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_whole_sentence_as_subject_is_explained_without_its_value(env):
     manager, store, clock = env
     ctx = session(manager, T5)
@@ -120,6 +126,7 @@ def test_whole_sentence_as_subject_is_explained_without_its_value(env):
     assert manager.records(ctx) == []
 
 
+@pg.requires("runtime_seed")
 def test_the_corrected_call_is_stored(env):
     manager, store, clock = env
     ctx = session(manager, T5)
@@ -142,6 +149,7 @@ def test_other_argument_mistakes_are_explained(arguments, hint):
 
 @pytest.mark.parametrize("text", ['{"subject": "P-101", "attribute": "note", "value": "x", "user_id": "user-b"}',
                                   "not json", "[1, 2]"])
+@pg.requires("runtime_seed")
 def test_unknown_fields_and_unparseable_arguments_stay_unexplained(env, text):
     manager, store, clock = env
     ctx = session(manager, "P-101 note x")

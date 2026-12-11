@@ -5,6 +5,9 @@ import pytest
 from capstone.memory.session import SessionError
 from capstone.schemas.memory import MemoryContext
 from memory_helpers import make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("runtime_seed")
 
 
 @pytest.fixture

@@ -11,6 +11,9 @@ from capstone.memory.seed import seed_plant
 from capstone.memory.session import SessionError
 from capstone.schemas.memory import MemoryContext
 from memory_helpers import ROOT, FakeClock, make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("runtime_seed")
 
 T1 = "Pump P-101 is a critical asset."
 T2 = "Bearing replaced on P-101 under a work order today."

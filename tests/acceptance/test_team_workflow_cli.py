@@ -38,10 +38,7 @@ ASHA = "Asha Rao"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import demo_team_workflow as demo_script  # noqa: E402
-
-
-def tree(path):
-    return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
+from pg_helpers import tree  # noqa: E402  (Phase 2 fix F-08: one shared copy of the snapshot helper)
 
 
 @pytest.fixture(scope="module", autouse=True)

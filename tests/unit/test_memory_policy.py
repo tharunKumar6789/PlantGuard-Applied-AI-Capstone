@@ -17,6 +17,7 @@ from capstone.memory.policy import (
 )
 from capstone.schemas.memory import SubjectKind
 from memory_helpers import registry
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 TODAY = date(2026, 11, 17)
 
@@ -30,6 +31,7 @@ def test_subjects_are_normalised_but_kept_as_named():
         assert error.value.reason == "invalid_subject"
 
 
+@pg.requires("runtime_seed")
 def test_subject_kind_uses_the_registry_only():
     reg = registry()
     assert subject_kind("VPW-PUMP-CENT-02", reg) is SubjectKind.ASSET_TAG

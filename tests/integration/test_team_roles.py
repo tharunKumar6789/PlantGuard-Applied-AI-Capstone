@@ -28,10 +28,12 @@ from capstone.schemas import state as st  # noqa: E402
 from capstone.schemas import team as tm  # noqa: E402
 from capstone.workflows import nodes as wn  # noqa: E402
 from capstone.workflows import offline as off  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 pytestmark = tn.pytestmark
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "workflow"
 SCENARIOS = sorted(path.stem for path in FIXTURES.glob("*.json"))
+pg.skip_module_unless("chunks")  # the lines below read the data while the module is imported
 CHUNKS, _ = load_corpus_chunks(tn.REAL_INDEX)
 BY_ID = {chunk.chunk_id: chunk for chunk in CHUNKS}
 

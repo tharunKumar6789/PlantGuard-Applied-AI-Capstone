@@ -26,6 +26,7 @@ from capstone.memory.tools import MEMORY_TOOL_SCHEMAS, memory_observation
 from capstone.schemas.memory import SubjectKind, TaskType, WriteResult
 from memory_helpers import ROOT, make_manager
 from test_memory_agent import memory_agent
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 TODAY = date(2026, 8, 1)
 T5A = "Please always mention the machine's criticality class when you give a downtime cost. Remember that preference."
@@ -112,6 +113,7 @@ def test_observation_details_only_for_explained_reasons():
     assert "detail" not in hidden["memory_tool_result"]
 
 
+@pg.requires("runtime_seed")
 def test_t5_preference_with_giving_is_stored_through_the_agent(env):
     manager, *_ = env
     call = {"subject": "downtime cost", "attribute": "preference",
@@ -139,6 +141,7 @@ def test_task_implication_is_narrow():
     ("We need to repair the pump today.", True),
     ("I'm going to inspect the pump.", False),
 ])
+@pg.requires("runtime_seed")
 def test_isolation_note_recalled_for_maintenance_and_repair_after_the_official_procedure(env, question, recalled):
     manager, store, *_ = env
     seed_plant(store, ROOT / "runtime" / "mock_api", ROOT / "data/plantguard/corpus/markdown/lockout-tagout.md")
@@ -160,6 +163,7 @@ def test_isolation_note_recalled_for_maintenance_and_repair_after_the_official_p
 # --- T7: no forget of a fact written in the same turn -------------------------------------------------
 
 
+@pg.requires("runtime_seed")
 def test_forget_in_the_same_turn_as_an_update_is_refused(env):
     manager, *_ = env
     ctx = manager.sessions.create("user-a")
@@ -178,6 +182,7 @@ def test_forget_in_the_same_turn_as_an_update_is_refused(env):
     assert later.status == "deleted"  # an explicit forget in a later turn still works
 
 
+@pg.requires("runtime_seed")
 def test_agent_never_asks_to_forget_a_fact_it_just_updated(env):
     manager, *_ = env
     update = {"subject": "P-101", "attribute": "criticality", "value": "standby asset"}
@@ -222,6 +227,7 @@ def write_marker_user(manager, user="user-a"):
     return ctx
 
 
+@pg.requires("runtime_seed")
 def test_delete_user_and_compact_leave_no_deleted_text_in_the_files(tmp_path):
     manager, store, *_ = make_manager(tmp_path)
     seed_plant(store, ROOT / "runtime" / "mock_api", ROOT / "data/plantguard/corpus/markdown/lockout-tagout.md")
@@ -240,6 +246,7 @@ def test_delete_user_and_compact_leave_no_deleted_text_in_the_files(tmp_path):
     store.close()
 
 
+@pg.requires("runtime_seed")
 def test_purge_then_compact_removes_superseded_text(tmp_path):
     manager, store, clock, _ = make_manager(tmp_path)
     ctx = manager.sessions.create("user-a")
@@ -253,6 +260,7 @@ def test_purge_then_compact_removes_superseded_text(tmp_path):
     store.close()
 
 
+@pg.requires("runtime_seed")
 def test_admin_delete_user_compacts_and_audits_without_text(tmp_path):
     manager, store, *_ = make_manager(tmp_path)
     write_marker_user(manager)

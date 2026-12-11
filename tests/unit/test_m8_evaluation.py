@@ -22,6 +22,7 @@ import run_m8_evaluation as cli  # noqa: E402
 
 from evaluation.m8 import dataset as ds  # noqa: E402
 from evaluation.m8 import harness, report, scoring  # noqa: E402
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 FINAL = ROOT / "evaluation" / "datasets" / "plantguard" / "m8_scenarios.json"
 DEV = ROOT / "tests" / "fixtures" / "m8_eval" / "harness_check.json"
@@ -381,6 +382,7 @@ def test_check_reports_the_final_set_without_running_anything():
     assert "freeze_state: " in out and "injections: 3" in out
 
 
+@pg.requires("evaluation_datasets", "rag_eval_reports")
 def test_the_final_set_is_not_run_before_it_is_frozen_and_never_as_a_development_set(tmp_path, monkeypatch):
     monkeypatch.setattr(cli.harness, "run_views", lambda *a, **k: pytest.fail("the system must not be run"))
     if ds.frozen_state(ds.load_dataset(FINAL)) != "frozen":
@@ -448,6 +450,7 @@ def test_a_frozen_final_set_that_changed_is_refused(tmp_path, monkeypatch):
     assert code == 3 and "changed after freeze" in err and calls == [] and not (tmp_path / "reports").exists()
 
 
+@pg.requires("evaluation_datasets", "rag_eval_reports")
 def test_the_evaluation_code_was_not_written_from_the_final_set_and_touches_no_frozen_evaluator():
     final_inputs = [c["input"].lower() for c in ds.load_dataset(FINAL).cases]
     for path in (*Path(ROOT / "evaluation" / "m8").glob("*.py"), Path(cli.__file__), Path(__file__), DEV):

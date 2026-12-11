@@ -17,6 +17,7 @@ from capstone.memory.tools import (
 )
 from capstone.schemas.memory import RecallItem, RecallResult, WriteResult
 from memory_helpers import make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 
 def test_schemas_match_the_allow_list_and_never_offer_an_owner_field():
@@ -63,6 +64,7 @@ def test_parse_memory_call(text, problem):
         assert parsed.problem.startswith(problem)
 
 
+@pg.requires("runtime_seed")
 def test_gated_tools_never_write_without_confirmation(tmp_path):
     manager, store, *_ = make_manager(tmp_path)
     ctx = manager.sessions.create("user-a")

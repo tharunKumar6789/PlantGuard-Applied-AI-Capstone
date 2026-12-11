@@ -24,6 +24,7 @@ import run_m8_evaluation as cli  # noqa: E402
 
 from evaluation.m8 import dataset as ds  # noqa: E402
 from evaluation.m8 import harness, report, scoring  # noqa: E402
+from pg_helpers import tree  # noqa: E402  (Phase 2 fix F-08: one shared copy of the snapshot helper)
 
 DEV = ROOT / "tests" / "fixtures" / "m8_eval" / "harness_check.json"
 MEMORY_DB = ROOT / "runtime/memory/plantguard_memory.sqlite3"
@@ -34,10 +35,6 @@ pytestmark = pytest.mark.skipif(
     reason="runtime data not present (seed_runtime, ingest_corpus, memory seed)")
 MARKERS = {"id": "ZZMARKER", "category": "category-marker-7f3a", "notes": "notes-marker-91bc do not show",
            "must_not_contain": "forbidden-marker-55e0", "must_cite": "citation-marker-doc"}
-
-
-def tree(path):
-    return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
 
 
 @pytest.fixture(scope="module", autouse=True)

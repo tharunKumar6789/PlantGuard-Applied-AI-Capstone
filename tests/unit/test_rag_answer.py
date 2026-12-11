@@ -361,8 +361,10 @@ def test_repository_config_and_prompt():
     assert config.prompt_path == ROOT / "prompts/rag.md" and dict(config.refusal_sources) == \
         an.DEFAULT_REFUSAL_SOURCES
     assert rt.load_retrieval_config().top_k == 8 and rr.load_rerank_config() == rr.RerankConfig()  # P2/P3 still load
+    # Phase 2 fix F-01: hash the text the way the loader does (universal newlines), so a CRLF checkout of the
+    # prompt on Windows (core.autocrlf=true) gives the same fingerprint as the LF blob in git.
     assert an.load_rag_prompt(config.prompt_path).sha256 == hashlib.sha256(
-        (ROOT / "prompts/rag.md").read_bytes().decode("utf-8").encode("utf-8")).hexdigest()
+        (ROOT / "prompts/rag.md").read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
 
 @pytest.mark.parametrize("data, message", [

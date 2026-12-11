@@ -18,6 +18,7 @@ from capstone.tools import lookups as m2_lookups
 from capstone.tools import registry as m2_registry
 from capstone.tools.repository import MockDataError
 from capstone.tools.runner import run_tool
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 REF = h.REFERENCE_DATE
 
@@ -62,6 +63,7 @@ def ids(response) -> list[str]:
 # ---------------------------------------------------------------- 1. matching rule
 
 
+@pg.requires("seed_tables")
 def test_without_a_window_only_open_orders_are_returned_in_order(runtime):
     response = lookup(runtime, {"part_number": h.PART})
     assert ids(response) == OPEN_IDS
@@ -69,6 +71,7 @@ def test_without_a_window_only_open_orders_are_returned_in_order(runtime):
     assert (response.result.total_matches, response.result.returned, response.result.truncated) == (4, 4, False)
 
 
+@pg.requires("seed_tables")
 def test_a_window_adds_recent_orders_of_any_status_up_to_and_including_the_reference_date(runtime):
     got = ids(lookup(runtime, {"part_number": h.PART, "raised_within_days": 30}))
     assert got == ["VPW-PO-00011", "VPW-PO-00010", "VPW-PO-00015", "VPW-PO-00009", "VPW-PO-00012", "VPW-PO-00013",
@@ -82,34 +85,40 @@ def test_a_window_adds_recent_orders_of_any_status_up_to_and_including_the_refer
     (29, {"VPW-PO-00014", "VPW-PO-00017", "VPW-PO-00013"}),
     (31, {"VPW-PO-00014", "VPW-PO-00017", "VPW-PO-00013", "VPW-PO-00015", "VPW-PO-00016"}),
     (365, {"VPW-PO-00014", "VPW-PO-00017", "VPW-PO-00013", "VPW-PO-00015", "VPW-PO-00016", "VPW-PO-00018"})])
+@pg.requires("seed_tables")
 def test_window_boundaries(runtime, days, recent):
     got = set(ids(lookup(runtime, {"part_number": h.PART, "raised_within_days": days})))
     assert got == set(OPEN_IDS) | recent
 
 
+@pg.requires("seed_tables")
 def test_the_window_is_anchored_on_the_reference_date_not_on_the_clock(runtime):
     assert "VPW-PO-00016" in ids(lookup(runtime, {"part_number": h.PART, "raised_within_days": 30}, date(2026, 7, 31)))
     assert "VPW-PO-00019" in ids(lookup(runtime, {"part_number": h.PART, "raised_within_days": 1}, date(2026, 8, 2)))
     assert ids(lookup(runtime, {"part_number": h.PART}, date(2031, 1, 1))) == OPEN_IDS  # open orders do not expire
 
 
+@pg.requires("seed_tables")
 def test_orders_of_other_parts_are_never_returned(runtime):
     assert ids(lookup(runtime, {"part_number": h.OTHER_PART, "raised_within_days": 365})) == ["VPW-PO-00020"]
     assert "VPW-PO-00020" not in ids(lookup(runtime, {"part_number": h.PART, "raised_within_days": 365}))
 
 
+@pg.requires("seed_tables")
 def test_a_part_without_orders_is_an_empty_success_not_a_failure(runtime):
     response = lookup(runtime, {"part_number": h.UNKNOWN_PART, "raised_within_days": 30})
     assert ids(response) == [] and response.result.total_matches == 0 and not response.result.truncated
     assert erp.purchase_order_finding(h.UNKNOWN_PART, response).complete
 
 
+@pg.requires("seed_tables")
 def test_rows_are_returned_unchanged(runtime):
     response = lookup(runtime, {"part_number": h.PART, "raised_within_days": 365})
     by_id = {row["po_id"]: row for row in ORDERS}
     assert [o.model_dump(mode="json") for o in response.result.orders] == [by_id[i] for i in ids(response)]
 
 
+@pg.requires("seed_tables")
 def test_more_matches_than_the_cap_are_reported_as_truncated(tmp_path):
     many = [h.order(po_id=f"VPW-PO-{n:05d}") for n in range(erp.MAX_PURCHASE_ORDER_RESULTS + 1)]
     folder = h.make_runtime(tmp_path / "mock_api", purchase_orders=many)
@@ -123,6 +132,7 @@ def test_more_matches_than_the_cap_are_reported_as_truncated(tmp_path):
 # ---------------------------------------------------------------- 2. the seeded table
 
 
+@pg.requires("seed_tables")
 def test_seeded_open_orders_are_found_for_every_part(seeded_runtime):
     rows = h.seeded("purchase_orders")
     lookups = h.local_lookups(seeded_runtime)
@@ -137,6 +147,7 @@ def test_seeded_open_orders_are_found_for_every_part(seeded_runtime):
     assert total_open == 47 and total_recent == 47  # design §7: the open orders are the orders of the last 30 days
 
 
+@pg.requires("seed_tables")
 def test_loader_reads_the_seeded_table(seeded_runtime):
     rows = el.load_purchase_orders(seeded_runtime)
     assert len(rows) == 117 and [row.model_dump(mode="json") for row in rows] == h.seeded("purchase_orders")
@@ -159,6 +170,7 @@ def test_loader_reads_the_seeded_table(seeded_runtime):
     ([h.order(received_on="2026-07-21")], "received_on is set exactly"),
     ([h.order(), h.order()], "duplicate key"),
 ])
+@pg.requires("seed_tables")
 def test_an_unusable_table_is_a_data_error_through_every_path(tmp_path, rows, problem):
     folder = h.make_runtime(tmp_path / "mock_api", purchase_orders=rows)
     with pytest.raises(MockDataError, match=problem):
@@ -170,12 +182,14 @@ def test_an_unusable_table_is_a_data_error_through_every_path(tmp_path, rows, pr
     assert not finding.complete and finding.orders == () and finding.issues[0].code is erp.ErpIssueCode.LOOKUP_FAILED
 
 
+@pg.requires("seed_tables")
 def test_a_bad_row_for_another_part_still_fails_the_lookup(tmp_path):
     folder = h.make_runtime(tmp_path / "mock_api", purchase_orders=[h.order(), h.order(
         po_id="VPW-PO-00001", part_number=h.OTHER_PART, status="lost")])
     assert lookup(folder, {"part_number": h.PART}).error.code is ToolErrorCode.DATA_UNAVAILABLE
 
 
+@pg.requires("seed_tables")
 def test_not_valid_json_and_not_utf8_are_data_errors(tmp_path):
     folder = h.make_runtime(tmp_path / "mock_api")
     (folder / "purchase_orders.json").write_text("[{", encoding="utf-8")
@@ -184,6 +198,7 @@ def test_not_valid_json_and_not_utf8_are_data_errors(tmp_path):
     assert lookup(folder, {"part_number": h.PART}).error.code is ToolErrorCode.DATA_UNAVAILABLE
 
 
+@pg.requires("seed_tables")
 def test_the_table_is_read_again_on_every_call(runtime):
     lookups = h.local_lookups(runtime)
     assert lookups.get_open_purchase_orders({"part_number": h.PART}).ok
@@ -203,6 +218,7 @@ def test_the_table_is_read_again_on_every_call(runtime):
     ({"part_number": h.PART, "asset_tag": "VPW-CONV-BELT-01"}, "asset_tag"),
     ({"part_number": h.PART, "status": "received"}, "status"),
 ])
+@pg.requires("seed_tables")
 def test_invalid_arguments_are_refused_before_the_table_is_read(tmp_path, arguments, field):
     folder = h.make_runtime(tmp_path / "mock_api", purchase_orders=None)  # no table: a read would be DATA_UNAVAILABLE
     response = lookup(folder, arguments)
@@ -210,6 +226,7 @@ def test_invalid_arguments_are_refused_before_the_table_is_read(tmp_path, argume
     assert response.error.field == field and response.tool == "get_open_purchase_orders"
 
 
+@pg.requires("seed_tables")
 def test_arguments_may_be_json_text_as_for_every_m2_tool(runtime):
     assert ids(lookup(runtime, '{"part_number": "VPW-P-00008"}')) == OPEN_IDS
     assert lookup(runtime, "not json").error.code is ToolErrorCode.INVALID_ARGUMENT
@@ -235,6 +252,7 @@ def test_the_m2_registry_is_not_changed_by_m6():
     assert "get_open_purchase_orders" not in m2_registry.TOOLS
 
 
+@pg.requires("seed_tables")
 def test_erp_registry_is_the_m2_registry_class_over_two_tools(seeded_runtime):
     registry = el.erp_registry(el.erp_dependencies(seeded_runtime, REF))
     assert type(registry) is m2_registry.ToolRegistry and registry.names() == erp.ERP_MCP_TOOL_NAMES
@@ -244,6 +262,7 @@ def test_erp_registry_is_the_m2_registry_class_over_two_tools(seeded_runtime):
         assert response.error.message == "Unknown tool. Use one of: find_spare_parts, get_open_purchase_orders."
 
 
+@pg.requires("seed_tables")
 def test_find_spare_parts_through_the_erp_registry_equals_the_m2_call(seeded_runtime):
     deps = el.erp_dependencies(seeded_runtime, REF)
     for arguments in ({"part_number": h.PART}, {"asset_code": "CONV-BELT", "at_or_below_reorder_point_only": True},
@@ -253,6 +272,7 @@ def test_find_spare_parts_through_the_erp_registry_equals_the_m2_call(seeded_run
         assert h.local_lookups(seeded_runtime).find_spare_parts(arguments) == direct
 
 
+@pg.requires("seed_tables")
 def test_supplier_terms_come_through_the_spare_parts_lookup(seeded_runtime):
     part = h.local_lookups(seeded_runtime).find_spare_parts({"part_number": h.PART}).result.parts[0]
     quote = next(row for row in h.seeded("part_suppliers") if row["part_number"] == h.PART)
@@ -260,6 +280,7 @@ def test_supplier_terms_come_through_the_spare_parts_lookup(seeded_runtime):
     assert erp.inventory_finding(h.PART, h.local_lookups(seeded_runtime).find_spare_parts({"part_number": h.PART})).verified
 
 
+@pg.requires("seed_tables")
 def test_missing_and_duplicated_inventory_records_are_never_silently_resolved(tmp_path):
     missing = h.local_lookups(h.make_runtime(tmp_path / "a")).find_spare_parts({"part_number": h.UNKNOWN_PART})
     assert missing.error.code is ToolErrorCode.NOT_FOUND
@@ -273,6 +294,7 @@ def test_missing_and_duplicated_inventory_records_are_never_silently_resolved(tm
     assert no_table.error.code is ToolErrorCode.DATA_UNAVAILABLE
 
 
+@pg.requires("seed_tables")
 def test_local_lookups_need_the_erp_registry(seeded_runtime):
     deps = el.erp_dependencies(seeded_runtime, REF)
     with pytest.raises(ValueError, match="ERP registry"):
@@ -284,6 +306,7 @@ def test_local_lookups_need_the_erp_registry(seeded_runtime):
 # ---------------------------------------------------------------- 6. read-only
 
 
+@pg.requires("seed_tables")
 def test_lookups_write_nothing_and_create_no_file(runtime):
     before = h.folder_digest(runtime)
     lookups = h.local_lookups(runtime)

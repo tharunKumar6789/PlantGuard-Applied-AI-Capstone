@@ -9,6 +9,9 @@ import pytest
 from capstone.rag.embeddings import FakeEmbedder
 from capstone.rag.index import CorpusIndex, load_corpus_chunks, load_index_config, open_client
 from evaluation.p6 import index_copy as ic
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
+
+pytestmark = pg.requires("chunks", "ingestion_report")
 
 REAL = load_index_config()
 EMBEDDER = FakeEmbedder(dimension=32)

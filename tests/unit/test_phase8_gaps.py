@@ -28,6 +28,7 @@ from capstone.schemas.response import ToolErrorCode, ToolFailure
 from capstone.tools import repository as repo
 from capstone.tools.registry import TOOLS, ToolDependencies, ToolRegistry
 from capstone.tools.runner import ToolCallError
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = cfg.load_settings(ROOT, environ={}, use_env_file=False)
@@ -127,6 +128,7 @@ def test_fallback_shows_tool_failures_exactly():
 
 
 @needs_seed
+@pg.requires("seed_tables", "runtime_seed")
 def test_agent_from_settings_builds_the_real_registry_offline(tmp_path):
     runtime = tmp_path / "rt"
     repo.seed_runtime(SEED_DIR, runtime)
@@ -153,6 +155,7 @@ def test_an_identical_review_from_an_earlier_session_is_reported(tmp_path):
 
 
 @needs_seed
+@pg.requires("seed_tables")
 def test_unreadable_table_is_data_unavailable(tmp_path):
     runtime = tmp_path / "rt"
     repo.seed_runtime(SEED_DIR, runtime)
@@ -164,6 +167,7 @@ def test_unreadable_table_is_data_unavailable(tmp_path):
 
 
 @needs_seed
+@pg.requires("seed_tables")
 def test_duplicate_keys_in_a_runtime_table_are_refused(tmp_path):
     runtime = tmp_path / "rt"
     repo.seed_runtime(SEED_DIR, runtime)
@@ -174,6 +178,7 @@ def test_duplicate_keys_in_a_runtime_table_are_refused(tmp_path):
 
 
 @needs_seed
+@pg.requires("seed_tables")
 def test_unknown_table_is_refused(tmp_path):
     runtime = tmp_path / "rt"
     repo.seed_runtime(SEED_DIR, runtime)

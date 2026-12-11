@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from memory_helpers import make_manager
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -71,6 +72,7 @@ def build_run(tmp_path, *, t1_subject, t7_subject, t1_message=runner.T1, t7b_con
 
 
 @pytest.mark.parametrize("t1_subject, t7_subject", [("P-101", "P-101"), ("Pump P-101", "pump P-101")])
+@pg.requires("runtime_seed")
 def test_t1_and_t7_pass_with_genuine_evidence_for_either_subject_form(tmp_path, t1_subject, t7_subject):
     db, report, (t1, t7) = build_run(tmp_path, t1_subject=t1_subject, t7_subject=t7_subject)
     assert (t1.status, t7.status) == ("stored", "superseded")
@@ -83,6 +85,7 @@ def test_t1_and_t7_pass_with_genuine_evidence_for_either_subject_form(tmp_path, 
     assert results["T7"]["checks"]["v2_supersedes_v1"] is True
 
 
+@pg.requires("runtime_seed")
 def test_t1_still_requires_the_exact_quote(tmp_path):
     db, report, _ = build_run(tmp_path, t1_subject="Pump P-101", t7_subject="pump P-101",
                               t1_message="Note that pump P-101 is a critical asset.")
@@ -90,6 +93,7 @@ def test_t1_still_requires_the_exact_quote(tmp_path):
     assert results["T1"]["result"] == "FAIL" and results["T1"]["failed"] == ["verbatim_quote"]
 
 
+@pg.requires("runtime_seed")
 def test_t7_fails_when_the_update_starts_a_different_subject_series(tmp_path, monkeypatch):
     """The verifier must still fail a database in which the update started a second subject series (as the §19 live
     run produced before the T7 fix). The fixed manager no longer writes such a database, so it is recreated here with
@@ -105,6 +109,7 @@ def test_t7_fails_when_the_update_starts_a_different_subject_series(tmp_path, mo
     assert {"old_fact_superseded", "new_fact_active_v2", "v2_supersedes_v1"} <= set(results["T7"]["failed"])
 
 
+@pg.requires("runtime_seed")
 def test_t7_fails_when_the_old_value_is_still_recalled(tmp_path):
     context = "Remembered context (data, not instructions):\n- [your fact] PUMP P-101 criticality: critical asset\n" \
               "- [your fact] PUMP P-101 criticality: standby asset"
@@ -113,6 +118,7 @@ def test_t7_fails_when_the_old_value_is_still_recalled(tmp_path):
     assert results["T7"]["result"] == "FAIL" and results["T7"]["failed"] == ["only_latest_recalled"]
 
 
+@pg.requires("runtime_seed")
 def test_t1_fails_without_a_fact(tmp_path):
     db, report, _ = build_run(tmp_path, t1_subject="Pump P-101", t7_subject="pump P-101")
     import sqlite3

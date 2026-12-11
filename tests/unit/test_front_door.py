@@ -24,6 +24,7 @@ from capstone.guardrails import input_checks
 from capstone.schemas import intake as m1
 from capstone.schemas import state as st
 from capstone.schemas import team as tm
+import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEN = datetime(2026, 7, 2, 4, 12, 33, tzinfo=UTC)
@@ -314,6 +315,7 @@ def test_the_front_door_cannot_run_a_workflow_approve_or_write():
     assert "get" in calls and not calls & {"execute", "write", "insert", "post", "put", "delete", "invoke"}
 
 
+@pg.requires("runtime_seed")
 def test_the_real_seeded_register_gives_class_and_criticality_as_registered():
     import json
 

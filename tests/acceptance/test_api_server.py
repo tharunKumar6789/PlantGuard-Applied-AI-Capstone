@@ -19,6 +19,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from pg_helpers import tree  # noqa: E402  (Phase 2 fix F-08: one shared copy of the snapshot helper)
 
 ROOT = Path(__file__).resolve().parents[2]
 KEY = "server-test-key-0123456789abcdef"
@@ -65,10 +66,6 @@ CLIENT = textwrap.dedent("""
         results[name] = call(method, path, body, headers)
     print(json.dumps(results))
 """)
-
-
-def tree(path):
-    return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
 
 
 def free_port() -> int:
