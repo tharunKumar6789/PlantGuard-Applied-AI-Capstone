@@ -3,3 +3,14 @@
 data/plantguard/mock_api/*.json -text
 configs/rag.yaml -text
 src/capstone/workflows/__init__.py -text
+# Phase 1 data packaging (2026-12-11): the synthetic toolkit snapshot keeps its original bytes (CRLF) so the SHA-256
+# values in DATA_PACKAGE_SHA256SUMS.txt, docs/data_sources.md §9 and the golden-set check stay valid on every platform.
+data/plantguard/corpus/markdown/*.md -text
+data/plantguard/corpus/index.json -text
+data/plantguard/mock_api/*.csv -text
+data/plantguard/intake/*.jsonl -text
+data/plantguard/eval/*.json -text
+data/plantguard/manifest.json -text
+data/processed/plantguard/*.jsonl -text
+data/processed/plantguard/*.json -text
+DATA_PACKAGE_SHA256SUMS.txt -text

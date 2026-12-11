@@ -48,7 +48,8 @@ the current working tree and to be repeated on the staged set before the commit:
 | No credentials | secret-pattern scan of the committable files: only synthetic test markers |
 | No virtual environment | `.venv/` ignored |
 | No runtime state or databases | `runtime/**` ignored; no `*.sqlite3` in the committable files |
-| No private generated data | `data/**` ignored; generated data go to the Drive data package instead |
+| No private data | none exists: every generated file is synthetic Data Toolkit output (`manifest.json`: `synthetic: true`, `contains_real_personal_data: false`; names from Faker), scanned for credentials, e-mail addresses and local paths on 2026-12-11 |
+| Generated data in Git: only the approved synthetic snapshot | `data/**` stays ignored; force-added exceptions are the 14 mock JSON tables (2026-12-10) and the 47-file toolkit snapshot plus ingested corpus (Phase 1 data packaging, 2026-12-11), kept byte for byte by `.gitattributes`; the Qdrant index, the memory database and the AI4I file stay in the Drive data package (`DATA_PACKAGE.md` §7) |
 | Reproducibility information | README §4–§6, `requirements.txt`, `requirements-lock.txt`, data checksums (`docs/project_closure.md` §5) |
 | Evaluation evidence | reviewed summary tracked in `docs/evaluation_report.md` §18; full outputs in the Drive folder |
 

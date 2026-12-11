@@ -153,7 +153,7 @@ file: `C:\Users\Lenovo\PlantGuard-restore\m6_install\m8_phase_g\data_inventory.j
 
 Key checksums (SHA-256): `data/plantguard/manifest.json` `453ad25b…2103b`; `data/plantguard/corpus/index.json`
 `c411ac67…5b48`; `data/plantguard/intake/records.jsonl` `b3ce5b1d…6789`; `data/plantguard/eval/golden_set.json`
-`d64622a5…2bbf`; `data/external/ai4i2020/ai4i2020.csv` `dc6630cd…8a8e` (all equal to `docs/data_sources.md` §9,
+`d64622a5…88bf`; `data/external/ai4i2020/ai4i2020.csv` `dc6630cd…8a8e` (all equal to `docs/data_sources.md` §9,
 re-verified 2026-11-27); `runtime/mock_api/seed_manifest.json` `687c9d5a…de75`;
 `data/processed/plantguard/ingestion_report.json` `427b2341…bfc58`. Runtime state (`runtime/outputs`,
 `checkpoints`, `logs`) is not needed.

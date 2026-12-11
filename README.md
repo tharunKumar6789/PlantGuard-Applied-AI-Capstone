@@ -108,10 +108,15 @@ Windows/CPython 3.13); either file can be used and they must stay identical. Do 
 
 ## 6. Data
 
-The generated data are **not in Git** (`.gitignore` excludes `/data/**` and `/runtime/**`; only README and `.gitkeep`
-files are tracked), with one exception since 2026-12-10: the 14 mock JSON tables (next paragraph). A clean clone therefore needs the **data package** (`plantguard_data_package.zip` with
-`DATA_PACKAGE_SHA256SUMS.txt`, provided in the submission Drive folder; [docs/submission_guide.md](docs/submission_guide.md)
-§3): unzip it at the project root and verify the checksums. It contains:
+`.gitignore` excludes `/data/**` and `/runtime/**`, with two force-added exceptions: the 14 mock JSON tables (since
+2026-12-10) and, since the Phase 1 data-packaging commit (2026-12-11), the rest of the synthetic Data Toolkit snapshot and
+the ingested corpus (47 files, 1.97 MB; next paragraphs). With those files a clean clone regenerates the runtime copies
+offline (below) and runs every offline demonstration, the API and the M8 evaluation check. The **data package**
+(`plantguard_data_package.zip` with `DATA_PACKAGE_SHA256SUMS.txt`, provided in the submission Drive folder; see
+[DATA_PACKAGE.md](DATA_PACKAGE.md) for the contents, the required location, the verification commands and the
+download-link field, and [docs/submission_guide.md](docs/submission_guide.md) §3) is still the delivery for the two
+items that are not in Git and cannot be rebuilt offline: the Qdrant index with real embeddings and the AI4I file. The
+package contains:
 
 | Folder | Content | Needed for |
 |---|---|---|
@@ -127,13 +132,30 @@ files are tracked), with one exception since 2026-12-10: the 14 mock JSON tables
 every platform). A clean clone can therefore seed the runtime copy and run the M2 agent without the package:
 `python scripts/seed_runtime.py` then `python scripts/demo_agent.py` (§12). `telemetry.json` keeps the simulator's
 `seeded_fault` label column; the loader strips it before anything reaches a model ([docs/data_sources.md](docs/data_sources.md)).
-The CSV twins, corpus, intake records, golden set, processed chunks, memory database and index still come from the package.
 
-Recreating parts on a machine that has `data/plantguard/`: `python scripts/seed_runtime.py` (seeded copy),
-`python scripts/ingest_corpus.py` (chunks), `python scripts/memory_admin.py init` and `seed` (memory). The real index needs
-paid embeddings (`scripts/build_index.py --confirm-paid-calls`, approval required) or a copy of `runtime/qdrant/`. The
-toolkit data themselves are not byte-reproducible by seed (except the mock tables): keep the snapshot. Provenance,
-licences and checksums: [docs/data_sources.md](docs/data_sources.md) and [docs/project_closure.md](docs/project_closure.md) §5.
+**Tracked since the Phase 1 data-packaging commit (2026-12-11):** the other 47 synthetic files of the snapshot, byte for
+byte as in the package (`.gitattributes` marks them `-text`; their SHA-256 values are the ones in
+`DATA_PACKAGE_SHA256SUMS.txt` and [docs/data_sources.md](docs/data_sources.md) §9): the corpus (13 Markdown, 13 PDF,
+`index.json`), the 14 CSV twins of the mock tables, `intake/records.jsonl` (200 records), `eval/golden_set.json`
+(frozen, 20 cases), `manifest.json`, and the ingested corpus `data/processed/plantguard/` (`chunks.jsonl`,
+`documents.jsonl`, `ingestion_report.json`). Everything in it is synthetic toolkit output or derived from it; no
+real personal data, credentials or local paths (verified 2026-12-11). The memory database is regenerated offline
+(below); the Qdrant index and the AI4I file still come from the package.
+
+**Offline regeneration of the runtime state** (no API key, a few seconds, from the project root):
+
+```powershell
+python scripts/seed_runtime.py             # runtime/mock_api/: the 14 tables + seed_manifest.json (--check verifies)
+python scripts/memory_admin.py init        # runtime/memory/plantguard_memory.sqlite3: schema
+python scripts/memory_admin.py seed        # 429 shared plant records from the seeded tables and the LOTO standard
+python scripts/ingest_corpus.py --check    # rebuilds the chunks in memory and compares them with data/processed/
+```
+
+The real index needs paid embeddings (`scripts/build_index.py --confirm-paid-calls`, approval required) or the copy
+of `runtime/qdrant/` in the package ([DATA_PACKAGE.md](DATA_PACKAGE.md) §7); the offline demonstrations, the API and the
+M8 evaluation never open it (they build a temporary fake-embedder index). The toolkit data themselves are not
+byte-reproducible by seed (except the mock tables): keep the snapshot. Provenance, licences and checksums:
+[docs/data_sources.md](docs/data_sources.md) and [docs/project_closure.md](docs/project_closure.md) §5.
 Many integration and acceptance tests need these files; several skip themselves when the runtime data are absent,
 so a full pass is only meaningful with the data in place.
 

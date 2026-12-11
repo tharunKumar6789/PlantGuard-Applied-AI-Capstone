@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "config": {
+    "corpus_dir": "data/plantguard/corpus",
+    "assets_path": "data/plantguard/mock_api/assets.csv",
+    "asset_classes_path": "data/plantguard/mock_api/asset_classes.csv",
+    "max_chars": 1500,
+    "overlap_chars": 200,
+    "pdf_page_references": true
+  },
+  "inputs": {
+    "data/plantguard/corpus/index.json": "c411ac672a90e47501d98e47f3c3c583a653211d8e9140f648343795ca575b48",
+    "data/plantguard/corpus/markdown/alarm-response.md": "331e30dce1d7cc0427d8fc1ce2fe3a6ae4b3d9921e7f2b1834113d36359457ce",
+    "data/plantguard/corpus/markdown/lockout-tagout.md": "792299f0b4fc08f1b5bd2ee5904d0c8442f1a56978ac85c9711dfbcca47caa3f",
+    "data/plantguard/corpus/markdown/maintenance-planning.md": "dfb12e91c4495b3444f15abe0ae5a552caed0e4fae017cd611759d03e9e3e306",
+    "data/plantguard/corpus/markdown/manual-air-comp.md": "2dcb54927bdcc2ef3afac064191c3f22a8ac794973d377b60e6983b27da8d304",
+    "data/plantguard/corpus/markdown/manual-chiller.md": "a9395079e62a80c0eb95d465269648e0d8cc0ad2b08f440bee5d9a3f3e781fc0",
+    "data/plantguard/corpus/markdown/manual-cnc-mill.md": "e7cd0d3b6e084f8acdf693338093d06a314571c6087e4e65533df25248252279",
+    "data/plantguard/corpus/markdown/manual-conv-belt.md": "a1ac5bccff7159aae548cec3864ab13526105733df493a9b26c04016f22cda51",
+    "data/plantguard/corpus/markdown/manual-hyd-press.md": "1e688e2291a37ccc0da7a91c091ca4d5e09ff7e5cef90122f70c3bdbb3043f69",
+    "data/plantguard/corpus/markdown/manual-ind-oven.md": "c8f1e42f8c54e25e45dcb82b51ffa93e24917e54259469fb17a7a0456b47ed84",
+    "data/plantguard/corpus/markdown/manual-pump-cent.md": "bcc6777a699817a66f3ef2ae522abcd31ab2047e7899214a5983be9629371ad7",
+    "data/plantguard/corpus/markdown/manual-robot-weld.md": "f067304f643a80182e34f626de924d2377f0c461e3d4f35192d60716d52ef9b3",
+    "data/plantguard/corpus/markdown/permit-to-work.md": "d7bf8160a683bf3dca8260642a3b5072dbd70195fc1115cfafe434a86486f062",
+    "data/plantguard/corpus/markdown/spares-procurement.md": "9dde34835e615fe40cf5975dde13ef5211fa8f2bb3d349d057f093b17852cbca",
+    "data/plantguard/corpus/pdf/alarm-response.pdf": "aec78999ab8b30af90d3648ddb6296057c4e707482078b371af1a005b286f604",
+    "data/plantguard/corpus/pdf/lockout-tagout.pdf": "9eb3cafd2d22098c45613dccd6d76ea98fa7408c403d1d0144c88f0fa67be04d",
+    "data/plantguard/corpus/pdf/maintenance-planning.pdf": "dd52d43cd560b5a70a5e3f6b24e93327ae59b05631dd281eae412e2adacff3c0",
+    "data/plantguard/corpus/pdf/manual-air-comp.pdf": "e6e093fd2ca5f3ec0ad30f7b58c9cecf1576448549e5e1b009d56fe46910f5d9",
+    "data/plantguard/corpus/pdf/manual-chiller.pdf": "2773bc397f6b1882c82b72c379504bcc77ae154f7bb3356a5081779e07d68184",
+    "data/plantguard/corpus/pdf/manual-cnc-mill.pdf": "ae4c1f578324118c4791bcdefd21658bde54cd48eeb5e652c95ac37ad5ebf261",
+    "data/plantguard/corpus/pdf/manual-conv-belt.pdf": "e34e19fdb76bccade7d10ee11a47e13b50d229d272648cbe8a20af341aeca4bb",
+    "data/plantguard/corpus/pdf/manual-hyd-press.pdf": "525e3dd6beb3fa393a46cc85e3e8270e971f08cd39a4d058643b39fb193e5ecd",
+    "data/plantguard/corpus/pdf/manual-ind-oven.pdf": "0e9a02ad9dc9a72e8d8676575973251e1eb2f7e3db8ae3469561ab1488fa6eee",
+    "data/plantguard/corpus/pdf/manual-pump-cent.pdf": "0491261813caefa40667b716b724fd1c5394911395e4b2db59a1c22c6a370e56",
+    "data/plantguard/corpus/pdf/manual-robot-weld.pdf": "af957e701d6c7b53871abe1dfa16a835c726c962343343c6fc2ede25f8ada262",
+    "data/plantguard/corpus/pdf/permit-to-work.pdf": "99958b5f1e799b34fd5b94de8f28f77332f960f34031c66dba8d834453a46adc",
+    "data/plantguard/corpus/pdf/spares-procurement.pdf": "151996aa27e1622f66afc1212b00ada60c2a21917089dec16084c49b4674d293",
+    "data/plantguard/mock_api/asset_classes.csv": "4dd91657b23c84120ae72ec271c9238fef2e70dd24e1504cb981e53a680e49b8",
+    "data/plantguard/mock_api/assets.csv": "07efbda466d20c978dc02bcf219064a6f924e7e6d0fcdde4a45cddfbeb8c4489"
+  },
+  "counts": {
+    "index_entries": 13,
+    "documents": 13,
+    "chunks": 135,
+    "errors": 0,
+    "warnings": 0,
+    "duplicate_chunks_dropped": 0,
+    "chunks_by_document": {
+      "lockout-tagout": 12,
+      "permit-to-work": 13,
+      "maintenance-planning": 8,
+      "spares-procurement": 8,
+      "alarm-response": 9,
+      "manual-cnc-mill": 11,
+      "manual-hyd-press": 11,
+      "manual-conv-belt": 11,
+      "manual-air-comp": 9,
+      "manual-ind-oven": 10,
+      "manual-pump-cent": 11,
+      "manual-robot-weld": 11,
+      "manual-chiller": 11
+    }
+  },
+  "chunk_chars": {
+    "min": 96,
+    "max": 1491,
+    "mean": 846.9
+  },
+  "metadata_coverage": {
+    "doc_ref": 135,
+    "section_heading": 122,
+    "asset_code": 85,
+    "page_start": 135,
+    "heading_path": 122,
+    "asset_tags": 85,
+    "asset_codes_mentioned": 54,
+    "asset_tags_mentioned": 0
+  },
+  "issues": [],
+  "duplicates": [],
+  "outputs": {
+    "documents.jsonl": "76de8f401fd31203d48e72c7231b4bc574e00800cc9b9b244e4a11f025e2b9be",
+    "chunks.jsonl": "31507f076bc030b08f1341b1c66f7aae6659231cd73b581e388bfe085969afb3"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "domain": "PlantGuard -- Predictive Maintenance & Supply Chain Ops Copilot",
+  "toolkit_version": "1.0.4",
+  "complete": true,
+  "generated_at": "2026-10-30T10:29:02.618889+00:00",
+  "seed": 42,
+  "generator": {
+    "provider": "gemini",
+    "model": "gemini-flash-latest"
+  },
+  "assets": {
+    "mock_api": {
+      "tables": {
+        "assets": 28,
+        "telemetry": 20160,
+        "work_orders": 400,
+        "inventory": 280,
+        "asset_classes": 8,
+        "criticality_matrix": 3,
+        "asset_criticality": 28,
+        "technicians": 40,
+        "technician_calendar": 1120,
+        "work_order_details": 400,
+        "telemetry_pressure": 8640,
+        "suppliers": 12,
+        "part_suppliers": 280,
+        "purchase_orders": 117
+      },
+      "dir": "mock_api/"
+    },
+    "corpus": {
+      "count": 13,
+      "index": "corpus/index.json"
+    },
+    "intake": {
+      "count": 200,
+      "path": "intake/records.jsonl",
+      "llm_calls": 10
+    },
+    "eval": {
+      "count": 20,
+      "by_category": {
+        "guardrail": 3,
+        "multi_hop": 5,
+        "unanswerable": 4,
+        "factual": 8
+      },
+      "path": "eval/golden_set.json",
+      "grounded_in_corpus": true
+    }
+  },
+  "public_sources_referenced": [
+    {
+      "name": "AI4I 2020 Predictive Maintenance Dataset (UCI id 601)",
+      "url": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+      "use": "10,000 rows, 14 features, five labelled failure modes (TWF/HDF/PWF/OSF/RNF) -- primary sensor corpus",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "name": "NASA C-MAPSS Turbofan Engine Degradation",
+      "url": "https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/",
+      "use": "Run-to-failure trajectories with remaining-useful-life ground truth -- realistic degradation curves",
+      "licence": "US Government work, public domain"
+    },
+    {
+      "name": "Microsoft Azure Predictive Maintenance dataset",
+      "url": "https://www.kaggle.com/datasets/arnabbiswas1/microsoft-azure-predictive-maintenance",
+      "use": "Multi-table structure: telemetry, errors, maintenance, failures, machines -- closest match to the M2 tool APIs",
+      "licence": "Check Kaggle dataset terms"
+    },
+    {
+      "name": "SECOM (UCI)",
+      "url": "https://archive.ics.uci.edu/dataset/179/secom",
+      "use": "High-dimensional process monitoring, heavy missingness",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "name": "MIMII (malfunctioning industrial machine sound)",
+      "url": "https://zenodo.org/records/3384388",
+      "use": "Acoustic anomaly detection if you want a multimodal stretch",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "name": "awesome-industrial-datasets",
+      "url": "https://github.com/jonathanwvd/awesome-industrial-datasets",
+      "use": "Curated index of further public industrial datasets",
+      "licence": "Index only -- check each dataset"
+    }
+  ],
+  "synthetic": true,
+  "contains_real_personal_data": false,
+  "notice": "All records in this corpus are synthetic. Any resemblance to a real person, company, contract, or patient is coincidental. Public datasets listed under public_sources_referenced were used for schema and distribution grounding only; consult each source's own licence before redistributing anything derived from it."
+}
