@@ -1,2 +1,5 @@
+# Unused scaffold placeholder (verified 2026-12-10, Phase 2 fix G-10): no code reads this file. The evaluation
+# settings live in code and data: configs/retrieval.yaml and data/plantguard/eval/ (RAG golden and dev sets),
+# evaluation/m8/ and evaluation/datasets/plantguard/ (final scenarios). Kept for the scaffold layout only.
 # TODO: Set data paths, development/final splits, metrics and acceptance thresholds.
 # Golden answers are visible to evaluators only; do not feed them to the agent.
