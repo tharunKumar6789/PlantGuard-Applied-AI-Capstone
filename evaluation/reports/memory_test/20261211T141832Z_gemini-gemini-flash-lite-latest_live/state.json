@@ -1,0 +1,20 @@
+{
+  "run_id": "20261211T141832Z_gemini-gemini-flash-lite-latest",
+  "max_requests": 60,
+  "budget_usd": 0.2,
+  "delay": 5.0,
+  "requests": 33,
+  "cost_usd": 0.045738,
+  "prompt_tokens": 142910,
+  "output_tokens": 1146,
+  "stopped": null,
+  "sessions": {
+    "P1": "489f5a22-655f-469a-a687-75c25608b8e7",
+    "P2": "7339cff9-32c6-4e08-8229-108f19cd4dd9",
+    "P3": "3732c3cd-dc1e-4ea3-8ecf-fd4b7881eb45",
+    "P4": "aad65b8f-3674-43c8-ad85-f1b8c6ea9370",
+    "P5": "0c9d4349-0aa4-4664-bf4a-a93a7fbeb7cd"
+  },
+  "last_call_at": 1796998938.0116112,
+  "isolation_probe": "not_owner"
+}

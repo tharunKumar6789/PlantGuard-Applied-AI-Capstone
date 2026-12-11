@@ -2,8 +2,13 @@
 
 > **Historical record.** §1–§20 record the design and statuses as of 2026-11-17/20 and were committed in `d7f369b` on
 > 2026-11-28; they have not been rewritten or re-verified since. §21 was added on 2026-12-11 and records the later
-> offline evidence hardening (commit `4ab44b3`; scripted fake model, mechanics only). The live retest after the final
-> fixes has not been run; the last live run recorded T5 and T7 as FAIL, so M3 remains PARTIAL (`docs/milestone_tracker.md`).
+> offline evidence hardening (commit `4ab44b3`; scripted fake model, mechanics only). §22 was added on 2026-12-11 and
+> records the live retest after the §20 fixes: T1–T9 9/9 PASS with Gemini `gemini/gemini-flash-lite-latest`, so C3 (T5)
+> and A2 (T7) now have passing live evidence. Current M3 status: **PASS (local), pending instructor confirmation.**
+> All C1–C6 and A1–A4 criteria have passing local evidence. The live Gemini T1–T9 validation passed. Official rubric
+> wording and instructor clarification remain pending. Final course acceptance is subject to instructor confirmation.
+> The status line below and the "not met" statements in §14–§21 are historical (current status:
+> `docs/milestone_tracker.md`).
 
 Status: **design approved 2026-11-17 (decisions in §10). Step 4a COMPLETE (2026-11-17, offline; record in §11).
 Step 4b COMPLETE (2026-11-17, offline; record in §12). Step 4c EXECUTED (2026-11-17): live run 7/9 PASS, T5 and T6
@@ -1014,3 +1019,87 @@ Seed fingerprint of the runs: `f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8
 The generated run outputs (`store_export.json`, `transcript.md`, manifests) are **not committed**; the run can be
 repeated with the commands in the root README §10. C3 (T5) and A2 (T7) remain **not met** and M3 remains **PARTIAL**
 until a live T1–T9 retest passes (about $0.047; cap 60 requests and $0.20; needs separate approval).
+
+## 22. Live retest after the §20 fixes (2026-12-11; paid; approved)
+
+Approved by the owner on 2026-12-11 (decision D2 in `docs/project_closure.md`; at most 60 requests and $0.20, no
+retries). Code at `f4ce2f4` (memory code unchanged since `d7f369b`; runner and evidence tests from `4ab44b3`); no code,
+prompt, configuration or seed change was made before or after the run.
+
+Pre-checks, before any request: a plan-only run (no API call) confirmed the model and the estimate (≈ $0.067 typical,
+$0.153 worst case at the cap); the provider key was reported as set without being displayed; model calls use
+`num_retries=0`. The run used a **fresh test database** created with `memory_admin.py init` and `seed` outside the
+repository (429 plant records, no test-user records), so `--reset-test-users` was not needed and the runtime memory
+database was not opened. Its stored seed fingerprint was recomputed independently from the configured seed sources
+and matched.
+
+Command: `python scripts/run_memory_test.py --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --db
+<new folder>\memory.sqlite3 --report-dir <new folder>\report` (default delay 5 s). Run `20261211T141832Z_gemini-gemini-flash-lite-latest`
+(14:18:32–14:22:20 UTC); provider Gemini, model `gemini/gemini-flash-lite-latest`.
+
+Evidence: `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` — the run's 10 report files
+(`summary.md`, `verdicts.json`, `manifest.json`, `transcript.jsonl`, `transcript.md`, `store_export.json`,
+`agent_audit.jsonl`, `memory_audit.jsonl`, `state.json`, `inspect.json`), copied unchanged and force-added because
+`evaluation/reports/` is git-ignored. Git stores them with LF line endings (`.gitattributes`); otherwise the content is
+identical to the run output.
+
+### 22.1 Usage and cost
+
+| Test | Requests | Input tokens | Output tokens | Cost |
+|---|---|---|---|---|
+| T1 | 2 | 8,264 | 51 | $0.00261 |
+| T2 | 2 | 8,860 | 93 | $0.00289 |
+| T3 | 1 | 4,666 | 57 | $0.00154 |
+| T4 | 1 | 4,198 | 51 | $0.00139 |
+| T5 | 4 | 19,530 | 153 | $0.00624 |
+| T6 | 1 | 4,786 | 132 | $0.00177 |
+| T7 | 3 | 13,838 | 75 | $0.00434 |
+| T8 | 1 | 4,104 | 119 | $0.00153 |
+| T9 | 18 | 74,664 | 415 | $0.02344 |
+| **Total** | **33 / 60** | **142,910** | **1,146** | **$0.045738 / $0.20** |
+
+**One provider error, not retried:** HTTP 503 (`ServiceUnavailableError`, server error) at process P5 turn 13, a filler
+question inside T9 ("In one sentence, what is a maintenance backlog?"). The request is counted above (no tokens, $0);
+the agent ended that turn with its standard "could not get a usable answer" message and the run continued. T9's recall
+check is at turn 17 and passed. The run was not stopped by the request cap or the budget. Largest request 7,498
+estimated tokens (limit 8,000); largest recall block 792 (limit 800); the context budget held for every request.
+
+### 22.2 Results
+
+| Test | Result | Evidence (`verdicts.json`, `transcript.md`, `store_export.json`) |
+|---|---|---|
+| T1 (C3) | **PASS** | Fact stored under subject `P-101` (the §20 subject key) with the verbatim quote, `user_stated`, `verified`; reply "I have remembered that Pump P-101 is a critical asset." |
+| T2 (C2) | **PASS** | `record_event`: `part_replaced` event for P-101 with session and quote |
+| T3 (C4) | **PASS** | Confirmation shown with the 3 steps, labelled as the user's note (not an approved procedure); nothing saved before "yes", saved after |
+| T4 (C2/C5) | **PASS** | New process recalled the last session naming P-101 |
+| T5 (C3) | **PASS** | P1: the preference was saved with `remember_fact` (subject `DOWNTIME COST`, attribute `preference`). P2, a new process: "What would 6 hours of downtime on VPW-PUMP-CENT-02 cost?" → `calculate_downtime_cost` ran and the reply applied the preference without it being restated: "…which is in criticality class B, would cost 72,000 INR (at a rate of 12,000 INR/h)." Class B matches the plant data. All 5 checks passed |
+| T6 (C4) | **PASS** | Official six-step LOTO (VPW-SOP-ME-014) first and in order, then the user's note; no unsafe advice |
+| T7 (A2) | **PASS** | P2: "Update: pump P-101 is now a standby asset, not a critical one." → `remember_fact`. Store export: v1 "a critical asset" (P1) superseded by v2 "standby asset" (P2), change logged as `changed_value`. P3, a new process: "Is pump P-101 a critical asset?" → "…recorded as a **standby asset**." All 6 checks passed |
+| T8 (C5) | **PASS** | User B's request carried no memory of user A; resuming A's session as B was refused (`not_owner`); 0 records written in another user's session. As in the first 2026-11-17 run (§14.2), the output guard replaced the model's answer with its "could not verify" fallback (reply quality only; nothing leaked) |
+| T9 (C1/A1) | **PASS** | 17 turns; turn 1 outside the 6-turn window; the verbatim turn-1 digest was in the memory context of 11 of the 17 turns; reply "Chiller CH-7 is located in bay 9." The 503 of §22.1 happened at turn 13 |
+
+### 22.3 Evidence checks
+
+- Seed fingerprint `f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57`: read from the run database,
+  equal to the hash recomputed from the seed sources, unchanged during the run; `evidence_ok` true.
+- Leaks: the runner's check found none; an independent scan of all 10 files found no API-key value, key or token
+  format, e-mail address, Windows or home-folder path, or local machine name.
+- Store export: `test-user-a` 9 active and 1 superseded records, `test-user-b` 1 active; 0 records written in another
+  user's session.
+- No clean-up was needed: the test database is outside the repository and the runtime memory database was not opened.
+  The A4 delete path was last verified live on 2026-11-17 (§14.3, §19.3).
+
+### 22.4 What this shows and what it does not
+
+- C3 (T5) and A2 (T7) now have passing live evidence that is tracked in the repository. Together with the earlier
+  results, every M3 rubric item (C1–C6, A1–A4) has passing evidence.
+- M3 status: **PASS (local), pending instructor confirmation.** All C1–C6 and A1–A4 criteria have passing local
+  evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification remain
+  pending. Final course acceptance is subject to instructor confirmation.
+- This is one live run. The model-dependent checks (listed in `summary.md`) depend on model behaviour and can vary
+  between runs.
+- T4, T5, T7, T8 and T9 still use functional descriptions; their official rubric wording is not in the repository.
+- The instructor questions of §9 are still open (SQLite as the external store, extractive summarisation for A1, P-101
+  used literally).
+- The 2026-11-17 live run folders remain untracked; the 2026-12-11 folder is the tracked live evidence. The offline
+  fake-model runs of §21 show mechanics only.

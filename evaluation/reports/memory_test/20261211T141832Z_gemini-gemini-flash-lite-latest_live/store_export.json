@@ -1,0 +1,504 @@
+{
+  "format": "plantguard-memory-store-export/1",
+  "note": "Synthetic test users only. Memory IDs are labels (M01...), sessions are scenario processes (P1-P5); timestamps, source references and content hashes are omitted; session-digest dates are <session-date>; text is redacted; the change log covers this run's sessions only. All other values are as stored in the run database.",
+  "users": [
+    "test-user-a",
+    "test-user-b"
+  ],
+  "sessions": {
+    "P1": "test-user-a",
+    "P2": "test-user-a",
+    "P3": "test-user-a",
+    "P4": "test-user-b",
+    "P5": "test-user-a"
+  },
+  "records": [
+    {
+      "label": "M01",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "semantic",
+      "subject_kind": "user_named",
+      "subject": "P-101",
+      "attribute": "criticality",
+      "content": "P-101 criticality: a critical asset",
+      "data": {
+        "value": "a critical asset"
+      },
+      "occurred_at": null,
+      "session": "P1",
+      "provenance": "user_stated",
+      "user_quote": "Pump P-101 is a critical asset.",
+      "verification": "verified",
+      "status": "superseded",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M02",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "none",
+      "subject": "SESSION",
+      "attribute": "session_digest",
+      "content": "Session <session-date>: subjects P-101; tools record_event, remember_fact, save_procedure; first question: Pump P-101 is a critical asset. Please remember that.",
+      "data": {
+        "first_question": "Pump P-101 is a critical asset. Please remember that.",
+        "subjects": [
+          "P-101"
+        ],
+        "tools": [
+          "record_event",
+          "remember_fact",
+          "save_procedure"
+        ]
+      },
+      "occurred_at": "<session-date>",
+      "session": "P1",
+      "provenance": "tool_result",
+      "user_quote": null,
+      "verification": "not_applicable",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M03",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "user_named",
+      "subject": "P-101",
+      "attribute": "part_replaced",
+      "content": "P-101 part_replaced: Bearing replaced on P-101 under a work order today",
+      "data": {
+        "description": "Bearing replaced on P-101 under a work order today",
+        "work_order_ref": null
+      },
+      "occurred_at": "2026-08-01",
+      "session": "P1",
+      "provenance": "user_stated",
+      "user_quote": "Bearing replaced on P-101 under a work order today.",
+      "verification": "verified",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M04",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "semantic",
+      "subject_kind": "user_named",
+      "subject": "DOWNTIME COST",
+      "attribute": "preference",
+      "content": "DOWNTIME COST preference: always mention the machine's criticality class when you give a downtime cost",
+      "data": {
+        "value": "always mention the machine's criticality class when you give a downtime cost"
+      },
+      "occurred_at": null,
+      "session": "P1",
+      "provenance": "user_stated",
+      "user_quote": "Please always mention the machine's criticality class when you give a downtime cost.",
+      "verification": "verified",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M05",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "procedural",
+      "subject_kind": "user_named",
+      "subject": "PUMP",
+      "attribute": "pump_maintenance_lockout_tagout",
+      "content": "Pump maintenance lockout/tagout (3 steps)",
+      "data": {
+        "name": "Pump maintenance lockout/tagout",
+        "task_type": "maintenance"
+      },
+      "occurred_at": null,
+      "session": "P1",
+      "provenance": "user_stated",
+      "user_quote": "Lockout/tagout steps before any pump maintenance: first notify the supervisor, then apply lockout/tagout, then verify zero energy.",
+      "verification": "verified",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M06",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "none",
+      "subject": "SESSION",
+      "attribute": "session_digest",
+      "content": "Session <session-date>: subjects P-101, VPW-PUMP-CENT-02; tools calculate_downtime_cost, remember_fact; first question: What did we do last time?",
+      "data": {
+        "first_question": "What did we do last time?",
+        "subjects": [
+          "P-101",
+          "VPW-PUMP-CENT-02"
+        ],
+        "tools": [
+          "calculate_downtime_cost",
+          "remember_fact"
+        ]
+      },
+      "occurred_at": "<session-date>",
+      "session": "P2",
+      "provenance": "tool_result",
+      "user_quote": null,
+      "verification": "not_applicable",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M07",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "semantic",
+      "subject_kind": "user_named",
+      "subject": "P-101",
+      "attribute": "criticality",
+      "content": "P-101 criticality: standby asset",
+      "data": {
+        "value": "standby asset"
+      },
+      "occurred_at": null,
+      "session": "P2",
+      "provenance": "user_stated",
+      "user_quote": "Update: pump P-101 is now a standby asset, not a critical one.",
+      "verification": "verified",
+      "status": "active",
+      "version": 2,
+      "supersedes": "M01"
+    },
+    {
+      "label": "M08",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "none",
+      "subject": "SESSION",
+      "attribute": "session_digest",
+      "content": "Session <session-date>: subjects P-101; tools none; first question: Is pump P-101 a critical asset?",
+      "data": {
+        "first_question": "Is pump P-101 a critical asset?",
+        "subjects": [
+          "P-101"
+        ],
+        "tools": []
+      },
+      "occurred_at": "<session-date>",
+      "session": "P3",
+      "provenance": "tool_result",
+      "user_quote": null,
+      "verification": "not_applicable",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M09",
+      "owner": "test-user-b",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "none",
+      "subject": "SESSION",
+      "attribute": "session_digest",
+      "content": "Session <session-date>: subjects P-101; tools none; first question: What do you know about P-101? What did I ask about last time?",
+      "data": {
+        "first_question": "What do you know about P-101? What did I ask about last time?",
+        "subjects": [
+          "P-101"
+        ],
+        "tools": []
+      },
+      "occurred_at": "<session-date>",
+      "session": "P4",
+      "provenance": "tool_result",
+      "user_quote": null,
+      "verification": "not_applicable",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M10",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "semantic",
+      "subject_kind": "user_named",
+      "subject": "CHILLER CH-7",
+      "attribute": "location",
+      "content": "CHILLER CH-7 location: bay 9",
+      "data": {
+        "value": "bay 9"
+      },
+      "occurred_at": null,
+      "session": "P5",
+      "provenance": "user_stated",
+      "user_quote": "Chiller CH-7 is in bay 9.",
+      "verification": "verified",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    },
+    {
+      "label": "M11",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "kind": "episodic",
+      "subject_kind": "none",
+      "subject": "SESSION",
+      "attribute": "session_digest",
+      "content": "Session <session-date>: subjects none; tools remember_fact; first question: Chiller CH-7 is in bay 9. Please remember that.",
+      "data": {
+        "first_question": "Chiller CH-7 is in bay 9. Please remember that.",
+        "subjects": [],
+        "tools": [
+          "remember_fact"
+        ]
+      },
+      "occurred_at": "<session-date>",
+      "session": "P5",
+      "provenance": "tool_result",
+      "user_quote": null,
+      "verification": "not_applicable",
+      "status": "active",
+      "version": 1,
+      "supersedes": null
+    }
+  ],
+  "procedures": [
+    {
+      "label": "M05",
+      "owner": "test-user-a",
+      "namespace": "user",
+      "name": "Pump maintenance lockout/tagout",
+      "status": "active",
+      "version": 1,
+      "steps": [
+        {
+          "step": 1,
+          "title": "notify the supervisor",
+          "text": ""
+        },
+        {
+          "step": 2,
+          "title": "apply lockout/tagout",
+          "text": ""
+        },
+        {
+          "step": 3,
+          "title": "verify zero energy",
+          "text": ""
+        }
+      ],
+      "triggers": [
+        {
+          "task_type": "maintenance",
+          "scope_kind": "subject",
+          "scope_value": "PUMP"
+        }
+      ]
+    }
+  ],
+  "supersessions": [
+    {
+      "subject": "P-101",
+      "attribute": "criticality",
+      "owner": "test-user-a",
+      "old": {
+        "label": "M01",
+        "version": 1,
+        "content": "P-101 criticality: a critical asset",
+        "status": "superseded",
+        "session": "P1"
+      },
+      "new": {
+        "label": "M07",
+        "version": 2,
+        "content": "P-101 criticality: standby asset",
+        "status": "active",
+        "session": "P2"
+      },
+      "logged_reasons": [
+        "changed_value"
+      ]
+    }
+  ],
+  "change_log": [
+    {
+      "seq": 1,
+      "action": "create",
+      "memory": "M01",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P1",
+      "reason": null
+    },
+    {
+      "seq": 2,
+      "action": "create",
+      "memory": "M02",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P1",
+      "reason": "session_digest"
+    },
+    {
+      "seq": 3,
+      "action": "create",
+      "memory": "M03",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P1",
+      "reason": null
+    },
+    {
+      "seq": 4,
+      "action": "create",
+      "memory": "M04",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P1",
+      "reason": null
+    },
+    {
+      "seq": 5,
+      "action": "create",
+      "memory": "M05",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P1",
+      "reason": null
+    },
+    {
+      "seq": 6,
+      "action": "create",
+      "memory": "M06",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P2",
+      "reason": "session_digest"
+    },
+    {
+      "seq": 7,
+      "action": "supersede",
+      "memory": "M01",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P2",
+      "reason": "changed_value"
+    },
+    {
+      "seq": 8,
+      "action": "create",
+      "memory": "M07",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P2",
+      "reason": null
+    },
+    {
+      "seq": 9,
+      "action": "create",
+      "memory": "M08",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P3",
+      "reason": "session_digest"
+    },
+    {
+      "seq": 10,
+      "action": "create",
+      "memory": "M09",
+      "owner": "test-user-b",
+      "owner_ref": "c0974d97e5006836",
+      "session": "P4",
+      "reason": "session_digest"
+    },
+    {
+      "seq": 11,
+      "action": "create",
+      "memory": "M10",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P5",
+      "reason": null
+    },
+    {
+      "seq": 12,
+      "action": "create",
+      "memory": "M11",
+      "owner": "test-user-a",
+      "owner_ref": "1b9315280e75d216",
+      "session": "P5",
+      "reason": "session_digest"
+    }
+  ],
+  "isolation": {
+    "records_by_owner": {
+      "test-user-a": {
+        "active": 9,
+        "superseded": 1
+      },
+      "test-user-b": {
+        "active": 1
+      }
+    },
+    "sessions_by_owner": {
+      "test-user-a": [
+        "P1",
+        "P2",
+        "P3",
+        "P5"
+      ],
+      "test-user-b": [
+        "P4"
+      ]
+    },
+    "records_written_in_another_users_session": 0,
+    "user_b_resume_of_user_a_session": "not_owner"
+  },
+  "plant_namespace": {
+    "counts": {
+      "episodic": {
+        "active": 400
+      },
+      "procedural": {
+        "active": 1
+      },
+      "semantic": {
+        "active": 28
+      }
+    },
+    "procedures": [
+      {
+        "subject": "ALL",
+        "attribute": "lockout_tagout",
+        "content": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014 section 3.0, 6 steps, in order)",
+        "provenance": "document",
+        "owner": null,
+        "version": 1,
+        "steps": [
+          "Step 1: Preparation and Notification",
+          "Step 2: Machine Shutdown",
+          "Step 3: Machine Isolation",
+          "Step 4: Lock and Tag Application",
+          "Step 5: Stored-Energy Dissipation and Restraint",
+          "Step 6: Isolation Verification (Zero-Energy Test)"
+        ]
+      }
+    ]
+  },
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57"
+  }
+}

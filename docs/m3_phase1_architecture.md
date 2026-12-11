@@ -2,7 +2,10 @@
 
 > **Historical record.** This is the original Phase 1 design proposal; the status line below describes it at the time it
 > was written. M3 has since been implemented (memory and index code committed in `d7f369b`; evidence hardening in
-> `4ab44b3`). Current status: M3 is PARTIAL (C3 and A2 await a live retest), see `docs/milestone_tracker.md`.
+> `4ab44b3`). Current status: **PASS (local), pending instructor confirmation.** All C1–C6 and A1–A4 criteria have
+> passing local evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor
+> clarification remain pending. Final course acceptance is subject to instructor confirmation. Live retest of
+> 2026-12-11: `docs/m3_phase4_memory_proposal.md` §22; tracker: `docs/milestone_tracker.md`.
 
 Status: **design proposal for approval**. Nothing described here is implemented; no database, index or
 dependency was created or installed, and no API call was made.

@@ -16,7 +16,7 @@ staged or committed since; all work is uncommitted. Finding status and open deci
 |---|---|---|
 | M1 Provider-agnostic intake | **PASS (local)** since 2026-12-10 — core C1–C5 PASS; A1 PASS; **A3 PASS** and **A4 PASS** since 2026-11-27 (evidence in the checklist); **A2 MET 2026-12-10** (was PARTIAL: Groq 135/200, rate-limited) | Commit the comparison folder `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/` (`git add -f`); human review of reference labels 0/200 and 8 answer-key disagreements (AUD-28) |
 | M2 Tool-enabled single agent | **PASS (local)** | Commit; DEF-03/DEF-05 decisions; instructor question on telemetry |
-| M3 Memory + semantic index | **PARTIAL** (C3, A2 not met) | §19.4 fixes implemented offline 2026-11-20; live T1–T9 retest needed (≈ $0.047, **PENDING APPROVAL**, decision D2; procedure in `project_closure.md` §3.1). Offline evidence hardened 2026-12-11 (`4ab44b3`; scripted-model T1–T9 9/9, mechanics only) |
+| M3 Memory + semantic index | **PASS (local), pending instructor confirmation** (since 2026-12-11). All C1–C6 and A1–A4 criteria have passing local evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification remain pending. Final course acceptance is subject to instructor confirmation. | Live T1–T9 retest 2026-12-11: 9/9 PASS (Gemini `gemini/gemini-flash-lite-latest`, 33 requests, $0.045738; one HTTP 503 on a filler turn, not retried); evidence tracked in `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/`. Offline harness hardened (`4ab44b3`; scripted model, mechanics only). Open: official wording of T4, T5 and T7–T9 not in the repository; instructor questions (checklist M3) |
 | M4 Production RAG + baseline | **PASS (local)** — all README M4 items met with verified evidence (2026-11-22) | Human confirmation of the golden reviewer scores (**PENDING**, review sheet `docs/m4_golden_review_sheet.md`); commit; official rubric not available |
 | M5 Workflow + checkpointing | **COMPLETED (local)** 2026-11-22: P0–P7 and P9 done, P8 (live demonstration) intentionally not implemented; README criteria R1–R12 all PASS with executed evidence (docs/m5_phase0_design.md §27); 607 workflow tests; offline demonstration PASSED | Commit with M1–M8; approver authentication and API in M8 |
 | M6 Multi-agent + MCP | **COMPLETED (local) 2026-11-25 — P0–P8** (dependencies, typed contracts, ERP lookup and MCP, five roles, procurement store, team graph, command line and acceptance, closure); not committed. Guide: `docs/m6_architecture.md`; closure: `docs/m6_p8_completion_report.md`. Records: `docs/m6_p1_closure_report.md`, `docs/m6_p2_completion_report.md`, `docs/m6_p3_completion_report.md`, `docs/m6_p4_completion_report.md`, `docs/m6_p5_completion_report.md`, `docs/m6_p6_completion_report.md`, `docs/m6_p7_completion_report.md`. Design 2026-11-23: `docs/m6_phase0_design.md` revision 2 (revision 3: decisions M6-D1–D27 recorded) | All phases done. Remaining: commit; one unconfirmed test failure recorded (ACCEPTED LIMITATION); approver authentication is the M8 demonstration key, not authentication |
@@ -64,13 +64,18 @@ the worst case is about $0.21–$0.34. A budget proposal follows after M7.
 
 ## M3 – Persistent memory + semantic index
 
+Status: **PASS (local), pending instructor confirmation** (since 2026-12-11). All C1–C6 and A1–A4 criteria have
+passing local evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification
+remain pending. Final course acceptance is subject to instructor confirmation.
+
 | Item | Status | Evidence / gap |
 |---|---|---|
-| C1 working memory, C2 episodic, C4 procedural, C5 namespaced store, A1 summarisation, A3 relevance, A4 privacy | PASS (local) | Live T1–T4, T6, T8, T9 |
+| C1 working memory, C2 episodic, C4 procedural, C5 namespaced store, A1 summarisation, A3 relevance, A4 privacy | PASS (local) | Live T1–T4, T6, T8, T9 (2026-11-17; all PASS again on 2026-12-11); A4 delete path verified live on 2026-11-17 |
 | C6 Qdrant index with metadata (135 points) | PASS (local) | Runtime index fingerprint unchanged since CP2 |
-| C3 semantic facts (T5) | PARTIAL | Fix implemented offline (explained `invalid_arguments`, subject description); live retest needed |
-| A2 changed fact replaces old (T7) | PARTIAL | Fix implemented offline (fact subject key); live retest needed |
+| C3 semantic facts (T5) | PASS (local) since 2026-12-11 (was PARTIAL) | Live T1 and T5 PASS on 2026-12-11: preference stored, then applied in a new process without being restated (proposal §22) |
+| A2 changed fact replaces old (T7) | PASS (local) since 2026-12-11 (was PARTIAL) | Live T7 PASS on 2026-12-11: v1 superseded by v2 "standby asset", only v2 recalled in a new process (proposal §22) |
 | Evidence hardening (offline) | Done 2026-12-11 (`4ab44b3`) | Store export, Markdown transcript, seed-fingerprint check, three-process P-101 test; 250 memory tests passed; two fresh fake-model T1–T9 runs 9/9 (mechanics only, not live); run outputs not committed (proposal §21) |
+| Live retest T1–T9 (Gemini) | Done 2026-12-11: 9/9 PASS | 33 requests, $0.045738, 142,910/1,146 tokens, no retries; one HTTP 503 on a filler turn in T9 (not retried; the recall check passed); seed fingerprint matched; leak scan clean; tracked in `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` (proposal §22) |
 
 ## M4 – Production RAG + baseline
 
@@ -175,7 +180,7 @@ final evaluation is paid and has no approved budget yet.
 | CP5 A1-inj (optional) | ≤ 12 | $0.025 (allocation) | Not run (not required; not authorised) |
 | CP7 E1-golden + A2 | 20 + 16 | $0.001 + $0.037 | **Done**: 20 requests $0.0001092; 15 requests $0.0171775 |
 | CP8 E2 PDF embeddings (optional) | ≤ 8 | $0.010 (allocation) | Not run (not required; not authorised) |
-| M3 live retest T1–T9 | 60 | $0.20 cap (≈ $0.047 expected) | Proposed: `python scripts/run_memory_test.py --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --delay 5` |
+| M3 live retest T1–T9 | 60 | $0.20 cap (≈ $0.047 expected) | **Done 2026-12-11**: 33 requests, $0.045738, 9/9 PASS (fresh test database via `--db` and `--report-dir`) |
 | M1.A2 Groq completion (optional) | ≈ 65 | free tier | Not proposed yet |
 | M8 final 20-scenario evaluation | 0 | $0 | **Done offline** 2026-11-26 with stand-in models (owner decision at M8 phase A: offline stand-ins only); no paid live evaluation planned |
 

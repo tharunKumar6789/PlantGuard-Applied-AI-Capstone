@@ -17,7 +17,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | ID | Phase | Finding | Status | Where it is recorded |
 |---|---|---|---|---|
 | AUD-01 | M8 F | Docker build and runtime never executed (README §9 asks "implemented and verified") | **UNVERIFIED** | `docs/m8_deployment_guide.md` (11 verification steps); decision D1 |
-| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline; live retest not run. Offline harness re-verified 2026-12-11 (`4ab44b3`; scripted-model T1–T9 9/9, mechanics only) | **PENDING APPROVAL** | §3.1; decision D2 |
+| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline (2026-11-20); offline harness re-verified 2026-12-11 (`4ab44b3`; scripted model, mechanics only); **live T1–T9 retest 2026-12-11: 9/9 PASS** (Gemini, 33 requests, $0.045738; one HTTP 503 on a filler turn, not retried) | **COMPLETED** (2026-12-11); M3 is PASS (local), pending instructor confirmation | §3.1; decision D2; `docs/m3_phase4_memory_proposal.md` §22 |
 | AUD-03 | M1/M2 data | AI4I public sensor dataset present (checksum verified); not used by the application. Since 2026-11-28 a separate, read-only level-B realism analysis exists (`evaluation/ai4i/`, `scripts/run_ai4i_analysis.py`, `docs/ai4i_realism_analysis.md`) — descriptive, not an integration | **PENDING APPROVAL** (instructor: whether more than level B is required) | §3.2; decision D4 |
 | AUD-04 | M1 | A2 Groq comparison: the 2026-10-31 200-record run reached 135/200 processed (66 valid, 69 rate-limit errors, 65 never processed). Superseded on 2026-12-10 by a live same-20-record Gemini vs Groq comparison through the one gateway: both 20/20 OK, latency, tokens and cost recorded side by side, raw runs preserved | **COMPLETED** (2026-12-10; counts for assessment once the comparison folder is committed) | §3.3; `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/`; per-record list of the old run `m6_install\final_completion\m1_a2_groq_status.json`; decision D6 |
 | AUD-04 | M1 | A4 per-type success counts: table now recorded in the tracked checklist from the run summary | **COMPLETED** (counts for assessment once committed) | `docs/milestone_checklist.md` M1 |
@@ -53,7 +53,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
 | D1 | Docker: accept **UNVERIFIED** for closure, or verify on another machine | Verify on any machine with Docker if one is available before the deadline (≈ 30 min with the guide §11); otherwise close with UNVERIFIED stated in README and guide | Installing Docker here needs WSL 2 and a download, outside current approvals |
-| D2 | M3 paid live retest (≈ $0.047, cap $0.20, 60 requests) | Approve if M3 C3/A2 count in the rubric; otherwise record M3 as PARTIAL | Only a live run can show T5/T7 passing; the fixes are offline-verified |
+| D2 | M3 paid live retest (≈ $0.047, cap $0.20, 60 requests) | **Approved and run on 2026-12-11**: 9/9 PASS, $0.045738 | C3 (T5) and A2 (T7) now have passing live evidence (§3.1) |
 | D3 | M4 golden scores | A team member fills in `docs/m4_golden_review_sheet.md` (≈ 30–45 min) | The scores are currently the AI assistant's |
 | D4 | AI4I usage (instructor) | Send the question in §3.2; record the answer in `docs/data_sources.md` §10 | README §6.5 warns against substituting toolkit telemetry; the Data Sourcing Guide allows the toolkit tables |
 | D5 | Generated data: commit to Git or provide separately | Keep Git as is (`.gitignore` excludes data); use the data package prepared outside Git (`docs/submission_guide.md` §3, staged in `submission_staging\`) in the Drive folder, with its checksums | Follows the starter's ignore rules and README §8 ("share datasets through the approved channel"); open instructor question in `docs/data_sources.md` §10 |
@@ -66,7 +66,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 
 ## 3. Prepared material for pending items
 
-### 3.1 M3 live retest (AUD-02) — procedure for later approval
+### 3.1 M3 live retest (AUD-02) — procedure and result
 
 - **What it proves:** the live T1–T9 memory test with the offline fixes of `docs/m3_phase4_memory_proposal.md` §20; C3
   needs T5 (preference stored with its quote and applied without restating) and A2 needs T7 (changed fact supersedes the
@@ -82,6 +82,15 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
   readable rendering of `transcript.jsonl`). The manifest records the plant seed fingerprint and checks it against the
   seed sources: a mismatch, missing sources or a change during the run is an evidence failure (`summary.md`, final
   output, exit code 1) and the run must not be counted.
+- **Result (2026-12-11, approved):** run `20261211T141832Z_gemini-gemini-flash-lite-latest`, T1–T9 **9/9 PASS**, 33 of 60
+  requests, $0.045738 of $0.20, 142,910 input / 1,146 output tokens, no retries. One HTTP 503 on a filler turn in T9 was
+  handled without retry (T9's recall check passed). Seed fingerprint matched and unchanged; leak scan clean. The run
+  used a fresh test database (`--db`, `--report-dir`) instead of the runtime memory database, so no clean-up was
+  needed. Evidence: `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` (10 files, force-added); details in
+  `docs/m3_phase4_memory_proposal.md` §22.
+- **M3 status:** PASS (local), pending instructor confirmation. All C1–C6 and A1–A4 criteria have passing local
+  evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification remain
+  pending. Final course acceptance is subject to instructor confirmation.
 
 ### 3.2 Question for the instructor (AUD-03, D4, D5)
 
