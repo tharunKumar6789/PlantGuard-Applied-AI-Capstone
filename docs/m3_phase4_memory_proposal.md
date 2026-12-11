@@ -1,5 +1,10 @@
 # PlantGuard M3 Phase 4: Persistent Long-Term Memory (Proposal)
 
+> **Historical record.** §1–§20 record the design and statuses as of 2026-11-17/20 and were committed in `d7f369b` on
+> 2026-11-28; they have not been rewritten or re-verified since. §21 was added on 2026-12-11 and records the later
+> offline evidence hardening (commit `4ab44b3`; scripted fake model, mechanics only). The live retest after the final
+> fixes has not been run; the last live run recorded T5 and T7 as FAIL, so M3 remains PARTIAL (`docs/milestone_tracker.md`).
+
 Status: **design approved 2026-11-17 (decisions in §10). Step 4a COMPLETE (2026-11-17, offline; record in §11).
 Step 4b COMPLETE (2026-11-17, offline; record in §12). Step 4c EXECUTED (2026-11-17): live run 7/9 PASS, T5 and T6
 FAIL (§14). Diagnosis and fixes 1–7 implemented and verified offline (§15). Runtime database cleanup (Plan A)
@@ -975,3 +980,37 @@ test for "update started a different subject series" recreates that database wit
 Remaining: C3 and A2 stay **not met** until a live T1–T9 retest passes (about $0.047; cap 60 requests and $0.20;
 needs separate approval). Known limit: a fact about a component written with the machine code and plain words
 ("P-101 SEAL") is keyed by the machine code.
+
+## 21. Evidence hardening (2026-12-11; offline, no API call)
+
+Approved by the owner on 2026-12-11. Implementation and tests are committed in `4ab44b3`
+(`test(m3): strengthen memory evidence and cross-process verification`); `src/capstone/memory/` is unchanged. Only the
+runner `scripts/run_memory_test.py` and three new test files changed. Every run below used the scripted fake model
+(`--fake-model`): it proposes exactly the expected tool calls, so these results show the **memory mechanics and the
+harness only, not live-model behaviour**. No live run was made.
+
+| Addition | What it does |
+|---|---|
+| `store_export.json` | Deterministic export of the run database for the two test users only (no other user is read): records with memory type, namespace, owner, version and status; user procedure steps; supersession pairs; the change log; isolation counts (records per owner, records written in another user's session, the refused resume of user A's session); plant counts and the official six-step LOTO. Memory IDs become labels (M01, …) and sessions P1–P5; timestamps, source references and content hashes are left out; session-digest dates become `<session-date>`. Records, procedures and supersessions pass through the shared redaction. The change log lists only changes made in this run's sessions, so the append-only log's history from earlier runs (after `--reset-test-users`) is excluded |
+| `transcript.md` | Readable rendering of `transcript.jsonl` (kept as the source of record), one section per test T1–T9 with verdict, checks and every turn. It states which processes ran (and, for a stopped run, the reason, skipped turns and processes without entries) and names the JSONL-only fields (`user_texts_sent_last`, `prompt_tokens`, `output_tokens`, `cost_usd`) |
+| Seed fingerprint | `manifest.json` records `schema_meta.plant_seed_sha256` read from the run database before and after the run, and the same hash recomputed from the configured seed sources. A mismatch, missing or unreadable seed sources, or a change during the run is an **evidence failure**: shown in `summary.md` and the final output, and the runner exits 1. No value is hard-coded |
+| Cross-process P-101 test | `tests/integration/test_memory_p101_cross_process.py`: three separate Python processes on one temporary database. Process 1 stores P-101 criticality "Critical" and ends; process 2 recalls "Critical" and updates it to "Standby" (the write supersedes); process 3 recalls "Standby" only and finds v1 superseded, v2 pointing to v1 and one `changed_value` change logged |
+
+Tests: 16 new (`tests/unit/test_memory_evidence_export.py` 12, `tests/integration/test_memory_evidence_outputs.py` 3,
+the cross-process test 1). `python -m pytest -q tests/unit/test_memory*.py tests/integration/test_memory*.py`:
+**250 passed, 1 deselected** (the `live` memory test). The full suite was not run at `4ab44b3`.
+
+Offline runs (fresh temporary databases seeded with `memory_admin.py init` and `seed`; report folders outside the
+repository):
+
+| Run | Result |
+|---|---|
+| Two fresh runs | **9/9 PASS each**, 33 fake-model requests, $0.00, no leaks; byte-identical `store_export.json` |
+| `--reset-test-users` on a used database | 9/9 PASS; export identical to the fresh runs (earlier runs' change-log rows excluded) |
+| Stored fingerprint deliberately changed | 9/9 PASS but evidence failure reported, exit 1 |
+
+Seed fingerprint of the runs: `f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57` (read from the run database and matching the configured seed sources).
+
+The generated run outputs (`store_export.json`, `transcript.md`, manifests) are **not committed**; the run can be
+repeated with the commands in the root README §10. C3 (T5) and A2 (T7) remain **not met** and M3 remains **PARTIAL**
+until a live T1–T9 retest passes (about $0.047; cap 60 requests and $0.20; needs separate approval).

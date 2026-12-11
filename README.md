@@ -51,7 +51,7 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 |---|---|---|
 | M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
 | M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6); **C1 clean clone met (2026-12-10)**: the 14 mock JSON tables are tracked and `scripts/demo_agent.py` records a transcript of the agent choosing tools for a pump alarm (§12) | DEF-03, DEF-05 (low); live Gemini transcript of 2026-12-10 tracked in `evaluation/reports/agent_demo/20261210T132751Z_live/` |
-| M3 Memory + index | **PARTIAL**: C3 and A2 fixed offline, live retest not run | Paid live retest (≈ $0.047) awaits approval |
+| M3 Memory + index | **PARTIAL**: C3 and A2 fixed offline; memory mechanics re-verified offline 2026-12-11 with a scripted fake model (T1–T9 9/9, `4ab44b3`); live retest not run | Paid live retest (≈ $0.047) awaits approval |
 | M4 Production RAG | PASS (real-model baseline recorded) | Golden reviewer scores await **human confirmation** |
 | M5 Workflow + checkpointing | COMPLETED | — (rule-based routing is a documented limitation) |
 | M6 Multi-agent + MCP | COMPLETED | One unconfirmed one-off test failure recorded |
@@ -311,6 +311,7 @@ localhost only. Guide: [docs/m8_api_guide.md](docs/m8_api_guide.md).
 | M8 development set | `python scripts/run_m8_evaluation.py run --dataset tests/fixtures/m8_eval/harness_check.json --development --out C:\Temp\m8_dev` | harness check |
 | M4 RAG baseline | `python -m evaluation.p6.harness plan` (estimates); offline: `python -m evaluation.rag_answer_eval --out evaluation/reports/<dir>` | real-model baseline recorded in the report |
 | M1 intake | `python scripts/run_evaluation.py --run-id <run>` | Gemini 200/200 valid |
+| M3 memory T1–T9 (offline, scripted fake model) | `python scripts/memory_admin.py --db <tmp>\memory.sqlite3 --audit <tmp>\audit.jsonl init`, then the same with `seed`, then `python scripts/run_memory_test.py --fake-model --db <tmp>\memory.sqlite3 --report-dir <tmp>\report` (needs the seeded `runtime/` folders of §6; `<tmp>` is a new folder and `report` must not exist yet) | 9/9 with 33 fake-model requests, $0 (2026-12-11): **mechanics verification only, not live-model validation**; C3/A2 still need the live retest |
 
 Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). `evaluation/reports/`
 is git-ignored, but six run folders are tracked (force-added) as evidence: the final M8 run

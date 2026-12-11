@@ -1,5 +1,9 @@
 # PlantGuard M3 — Phase 1 Architecture (Persistent Memory + Semantic Index)
 
+> **Historical record.** This is the original Phase 1 design proposal; the status line below describes it at the time it
+> was written. M3 has since been implemented (memory and index code committed in `d7f369b`; evidence hardening in
+> `4ab44b3`). Current status: M3 is PARTIAL (C3 and A2 await a live retest), see `docs/milestone_tracker.md`.
+
 Status: **design proposal for approval**. Nothing described here is implemented; no database, index or
 dependency was created or installed, and no API call was made.
 

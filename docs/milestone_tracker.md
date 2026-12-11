@@ -16,7 +16,7 @@ staged or committed since; all work is uncommitted. Finding status and open deci
 |---|---|---|
 | M1 Provider-agnostic intake | **PASS (local)** since 2026-12-10 — core C1–C5 PASS; A1 PASS; **A3 PASS** and **A4 PASS** since 2026-11-27 (evidence in the checklist); **A2 MET 2026-12-10** (was PARTIAL: Groq 135/200, rate-limited) | Commit the comparison folder `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/` (`git add -f`); human review of reference labels 0/200 and 8 answer-key disagreements (AUD-28) |
 | M2 Tool-enabled single agent | **PASS (local)** | Commit; DEF-03/DEF-05 decisions; instructor question on telemetry |
-| M3 Memory + semantic index | **PARTIAL** (C3, A2 not met) | §19.4 fixes implemented offline 2026-11-20; live T1–T9 retest needed (≈ $0.047, **PENDING APPROVAL**, decision D2; procedure in `project_closure.md` §3.1) |
+| M3 Memory + semantic index | **PARTIAL** (C3, A2 not met) | §19.4 fixes implemented offline 2026-11-20; live T1–T9 retest needed (≈ $0.047, **PENDING APPROVAL**, decision D2; procedure in `project_closure.md` §3.1). Offline evidence hardened 2026-12-11 (`4ab44b3`; scripted-model T1–T9 9/9, mechanics only) |
 | M4 Production RAG + baseline | **PASS (local)** — all README M4 items met with verified evidence (2026-11-22) | Human confirmation of the golden reviewer scores (**PENDING**, review sheet `docs/m4_golden_review_sheet.md`); commit; official rubric not available |
 | M5 Workflow + checkpointing | **COMPLETED (local)** 2026-11-22: P0–P7 and P9 done, P8 (live demonstration) intentionally not implemented; README criteria R1–R12 all PASS with executed evidence (docs/m5_phase0_design.md §27); 607 workflow tests; offline demonstration PASSED | Commit with M1–M8; approver authentication and API in M8 |
 | M6 Multi-agent + MCP | **COMPLETED (local) 2026-11-25 — P0–P8** (dependencies, typed contracts, ERP lookup and MCP, five roles, procurement store, team graph, command line and acceptance, closure); not committed. Guide: `docs/m6_architecture.md`; closure: `docs/m6_p8_completion_report.md`. Records: `docs/m6_p1_closure_report.md`, `docs/m6_p2_completion_report.md`, `docs/m6_p3_completion_report.md`, `docs/m6_p4_completion_report.md`, `docs/m6_p5_completion_report.md`, `docs/m6_p6_completion_report.md`, `docs/m6_p7_completion_report.md`. Design 2026-11-23: `docs/m6_phase0_design.md` revision 2 (revision 3: decisions M6-D1–D27 recorded) | All phases done. Remaining: commit; one unconfirmed test failure recorded (ACCEPTED LIMITATION); approver authentication is the M8 demonstration key, not authentication |
@@ -70,6 +70,7 @@ the worst case is about $0.21–$0.34. A budget proposal follows after M7.
 | C6 Qdrant index with metadata (135 points) | PASS (local) | Runtime index fingerprint unchanged since CP2 |
 | C3 semantic facts (T5) | PARTIAL | Fix implemented offline (explained `invalid_arguments`, subject description); live retest needed |
 | A2 changed fact replaces old (T7) | PARTIAL | Fix implemented offline (fact subject key); live retest needed |
+| Evidence hardening (offline) | Done 2026-12-11 (`4ab44b3`) | Store export, Markdown transcript, seed-fingerprint check, three-process P-101 test; 250 memory tests passed; two fresh fake-model T1–T9 runs 9/9 (mechanics only, not live); run outputs not committed (proposal §21) |
 
 ## M4 – Production RAG + baseline
 

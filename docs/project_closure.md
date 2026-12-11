@@ -17,7 +17,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | ID | Phase | Finding | Status | Where it is recorded |
 |---|---|---|---|---|
 | AUD-01 | M8 F | Docker build and runtime never executed (README §9 asks "implemented and verified") | **UNVERIFIED** | `docs/m8_deployment_guide.md` (11 verification steps); decision D1 |
-| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline; live retest not run | **PENDING APPROVAL** | §3.1; decision D2 |
+| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline; live retest not run. Offline harness re-verified 2026-12-11 (`4ab44b3`; scripted-model T1–T9 9/9, mechanics only) | **PENDING APPROVAL** | §3.1; decision D2 |
 | AUD-03 | M1/M2 data | AI4I public sensor dataset present (checksum verified); not used by the application. Since 2026-11-28 a separate, read-only level-B realism analysis exists (`evaluation/ai4i/`, `scripts/run_ai4i_analysis.py`, `docs/ai4i_realism_analysis.md`) — descriptive, not an integration | **PENDING APPROVAL** (instructor: whether more than level B is required) | §3.2; decision D4 |
 | AUD-04 | M1 | A2 Groq comparison: the 2026-10-31 200-record run reached 135/200 processed (66 valid, 69 rate-limit errors, 65 never processed). Superseded on 2026-12-10 by a live same-20-record Gemini vs Groq comparison through the one gateway: both 20/20 OK, latency, tokens and cost recorded side by side, raw runs preserved | **COMPLETED** (2026-12-10; counts for assessment once the comparison folder is committed) | §3.3; `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/`; per-record list of the old run `m6_install\final_completion\m1_a2_groq_status.json`; decision D6 |
 | AUD-04 | M1 | A4 per-type success counts: table now recorded in the tracked checklist from the run summary | **COMPLETED** (counts for assessment once committed) | `docs/milestone_checklist.md` M1 |
@@ -77,6 +77,11 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 - **Command:** `python scripts/run_memory_test.py --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --delay 5`
 - **Record:** the run folder under `evaluation/reports/memory_test/`, verdicts T1–T9, spend; update the tracker (M3) and
   the checklist. No retry outside the runner's policy.
+- **Report files (since `4ab44b3`):** besides the manifest, transcript, verdicts, summary, counts and audit logs, the
+  folder holds `store_export.json` (deterministic export of the test users' memory, redacted) and `transcript.md` (a
+  readable rendering of `transcript.jsonl`). The manifest records the plant seed fingerprint and checks it against the
+  seed sources: a mismatch, missing sources or a change during the run is an evidence failure (`summary.md`, final
+  output, exit code 1) and the run must not be counted.
 
 ### 3.2 Question for the instructor (AUD-03, D4, D5)
 
