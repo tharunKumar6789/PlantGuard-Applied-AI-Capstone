@@ -1,0 +1,1489 @@
+{
+ "cli_processes": 31,
+ "demo": "PlantGuard M5 workflow, offline",
+ "outcome": "PASSED",
+ "steps": [
+  {
+   "checks": [
+    "route auto_log, outcome logged",
+    "criticality C, no approval required",
+    "answered with a citation",
+    "one log entry in the database, no decision"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/minor_belt_auto_log.json",
+   "exit_code": 0,
+   "expect": "completed and logged, no human needed",
+   "number": 1,
+   "part": "1. A minor criticality-C event is auto-logged",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "log_minor_issue",
+       "review_id": null,
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "not_required",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900001",
+     "outcome": "logged",
+     "recommendation": {
+      "citations": [
+       "manual-conv-belt#s3-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Measure belt tracking deviation relative to idler centerlines [manual-conv-belt#s3-01]."
+     },
+     "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+     "record_id": "PLANTGUARD-90001",
+     "risk_reasons": [
+      "minor_c_asset"
+     ],
+     "route": "auto_log",
+     "run_id": "RUN-DE0877C70C1B",
+     "status": "completed"
+    },
+    "scenario": "minor_belt_auto_log",
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "RunAlreadyExists; still one log entry"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/minor_belt_auto_log.json",
+   "exit_code": 3,
+   "expect": "the same event again is refused; nothing is duplicated",
+   "number": 2,
+   "part": "1. A minor criticality-C event is auto-logged",
+   "result": {
+    "command": "start",
+    "error": "RunAlreadyExists",
+    "exit_code": 3,
+    "message": "RUN-DE0877C70C1B already exists (status completed); it was not overwritten. Use resume or a decision command for an existing run",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "0 graph invocations; outcome unchanged"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json resume RUN-DE0877C70C1B",
+   "exit_code": 0,
+   "expect": "resume of the finished run runs nothing",
+   "number": 3,
+   "part": "1. A minor criticality-C event is auto-logged",
+   "result": {
+    "command": "resume",
+    "exit_code": 0,
+    "invocations": 0,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "log_minor_issue",
+       "review_id": null,
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "not_required",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900001",
+     "outcome": "logged",
+     "recommendation": {
+      "citations": [
+       "manual-conv-belt#s3-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Measure belt tracking deviation relative to idler centerlines [manual-conv-belt#s3-01]."
+     },
+     "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+     "record_id": "PLANTGUARD-90001",
+     "risk_reasons": [
+      "minor_c_asset"
+     ],
+     "route": "auto_log",
+     "run_id": "RUN-DE0877C70C1B",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "status awaiting_approval, approval pending",
+    "criticality A is the reason",
+    "an answered recommendation: approve or reject",
+    "one review request, one queue line, nothing approved"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/critical_compressor_approve.json",
+   "exit_code": 0,
+   "expect": "stops and waits for a human",
+   "number": 4,
+   "part": "2. A critical event reaches human approval",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-AIR-COMP-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-air-comp#s4-01",
+       "doc_slug": "manual-air-comp",
+       "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+      }
+     ],
+     "criticality": "A",
+     "recommendation": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-90002",
+     "review_id": "HR-E49D13B027C6",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "run_id": "RUN-E97EDCB2B1C5"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "awaiting_approval"
+    },
+    "scenario": "critical_compressor_approve",
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "exactly this run is pending"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json pending",
+   "exit_code": 0,
+   "expect": "another process lists the waiting run",
+   "number": 5,
+   "part": "2. A critical event reaches human approval",
+   "result": {
+    "command": "pending",
+    "exit_code": 0,
+    "ok": true,
+    "pending": [
+     {
+      "approval_status": "pending",
+      "error": null,
+      "finished": false,
+      "outcome": null,
+      "record_id": "PLANTGUARD-90002",
+      "request": {
+       "allowed_decisions": [
+        "approve",
+        "reject"
+       ],
+       "asset_tag": "VPW-AIR-COMP-01",
+       "can_approve": true,
+       "citations": [
+        {
+         "chunk_id": "manual-air-comp#s4-01",
+         "doc_slug": "manual-air-comp",
+         "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+        }
+       ],
+       "criticality": "A",
+       "recommendation": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].",
+       "recommendation_generated": true,
+       "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+       "recommendation_status": "answered",
+       "record_id": "PLANTGUARD-90002",
+       "review_id": "HR-E49D13B027C6",
+       "risk_reasons": [
+        "criticality_a"
+       ],
+       "run_id": "RUN-E97EDCB2B1C5"
+      },
+      "route": "human_approval",
+      "run_id": "RUN-E97EDCB2B1C5",
+      "status": "awaiting_approval",
+      "waiting": true
+     }
+    ],
+    "total_runs": 2,
+    "unreadable": []
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "same request, same hash, after a restart"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json status RUN-E97EDCB2B1C5",
+   "exit_code": 0,
+   "expect": "another process shows the same recommendation",
+   "number": 6,
+   "part": "2. A critical event reaches human approval",
+   "result": {
+    "command": "status",
+    "exit_code": 0,
+    "finished": false,
+    "invocations": 0,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-AIR-COMP-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-air-comp#s4-01",
+       "doc_slug": "manual-air-comp",
+       "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+      }
+     ],
+     "criticality": "A",
+     "recommendation": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-90002",
+     "review_id": "HR-E49D13B027C6",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "run_id": "RUN-E97EDCB2B1C5"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "awaiting_approval"
+    },
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "still waiting; 0 invocations; no decision"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json resume RUN-E97EDCB2B1C5",
+   "exit_code": 0,
+   "expect": "resume without a decision keeps waiting",
+   "number": 7,
+   "part": "2. A critical event reaches human approval",
+   "result": {
+    "command": "resume",
+    "exit_code": 0,
+    "invocations": 0,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-AIR-COMP-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-air-comp#s4-01",
+       "doc_slug": "manual-air-comp",
+       "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+      }
+     ],
+     "criticality": "A",
+     "recommendation": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-90002",
+     "review_id": "HR-E49D13B027C6",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "run_id": "RUN-E97EDCB2B1C5"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "awaiting_approval"
+    },
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionRejected; no decision written"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-E97EDCB2B1C5 --record-id PLANTGUARD-90002 --hash 9999999999999999999999999999999999999999999999999999999999999999 --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "approval with a wrong hash is refused",
+   "number": 8,
+   "part": "7. Wrong hash and unknown run ID are refused",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "the decision is not for the recommendation on file",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionRejected; no decision written"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-E97EDCB2B1C5 --record-id PLANTGUARD-99999 --hash 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "approval naming another record is refused",
+   "number": 9,
+   "part": "7. Wrong hash and unknown run ID are refused",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "the decision does not belong to this run and record",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "RunNotFound"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-000000000000 --record-id PLANTGUARD-99999 --hash 9999999999999999999999999999999999999999999999999999999999999999 --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "a decision for an unknown run is refused",
+   "number": 10,
+   "part": "7. Wrong hash and unknown run ID are refused",
+   "result": {
+    "command": "approve",
+    "error": "RunNotFound",
+    "exit_code": 3,
+    "message": "no checkpoint exists for RUN-000000000000",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "RunNotFound"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json resume RUN-000000000000",
+   "exit_code": 3,
+   "expect": "resume of an unknown run is refused and starts nothing",
+   "number": 11,
+   "part": "7. Wrong hash and unknown run ID are refused",
+   "result": {
+    "command": "resume",
+    "error": "RunNotFound",
+    "exit_code": 3,
+    "message": "no checkpoint exists for RUN-000000000000",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "still two runs, one pending: nothing was started"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json pending",
+   "exit_code": 0,
+   "expect": "the list of runs is unchanged",
+   "number": 12,
+   "part": "7. Wrong hash and unknown run ID are refused",
+   "result": {
+    "command": "pending",
+    "exit_code": 0,
+    "ok": true,
+    "pending": [
+     {
+      "approval_status": "pending",
+      "error": null,
+      "finished": false,
+      "outcome": null,
+      "record_id": "PLANTGUARD-90002",
+      "request": {
+       "allowed_decisions": [
+        "approve",
+        "reject"
+       ],
+       "asset_tag": "VPW-AIR-COMP-01",
+       "can_approve": true,
+       "citations": [
+        {
+         "chunk_id": "manual-air-comp#s4-01",
+         "doc_slug": "manual-air-comp",
+         "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+        }
+       ],
+       "criticality": "A",
+       "recommendation": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01].",
+       "recommendation_generated": true,
+       "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+       "recommendation_status": "answered",
+       "record_id": "PLANTGUARD-90002",
+       "review_id": "HR-E49D13B027C6",
+       "risk_reasons": [
+        "criticality_a"
+       ],
+       "run_id": "RUN-E97EDCB2B1C5"
+      },
+      "route": "human_approval",
+      "run_id": "RUN-E97EDCB2B1C5",
+      "status": "awaiting_approval",
+      "waiting": true
+     }
+    ],
+    "total_runs": 2,
+    "unreadable": []
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "completed, approved_recorded",
+    "approver recorded; the approved recommendation is the one shown",
+    "one decision, one approved record, one review request"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-E97EDCB2B1C5 --record-id PLANTGUARD-90002 --hash 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a --approver Asha Rao --note Proceed at the next stop.",
+   "exit_code": 0,
+   "expect": "approved: the recommendation is recorded once",
+   "number": 13,
+   "part": "3. Approval and successful resume",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "Proceed at the next stop.",
+      "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+      "record_id": "PLANTGUARD-90002",
+      "run_id": "RUN-E97EDCB2B1C5"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": "approved_recorded",
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "0 invocations; the first approver stands"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-E97EDCB2B1C5 --record-id PLANTGUARD-90002 --hash 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a --approver Someone Else",
+   "exit_code": 0,
+   "expect": "the same approval again changes nothing",
+   "number": 14,
+   "part": "3. Approval and successful resume",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "invocations": 0,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "Proceed at the next stop.",
+      "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+      "record_id": "PLANTGUARD-90002",
+      "run_id": "RUN-E97EDCB2B1C5"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": "approved_recorded",
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "0 invocations; still one decision and one approved record"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json resume RUN-E97EDCB2B1C5",
+   "exit_code": 0,
+   "expect": "resume after completion runs nothing",
+   "number": 15,
+   "part": "3. Approval and successful resume",
+   "result": {
+    "command": "resume",
+    "exit_code": 0,
+    "invocations": 0,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-E49D13B027C6",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "Proceed at the next stop.",
+      "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+      "record_id": "PLANTGUARD-90002",
+      "run_id": "RUN-E97EDCB2B1C5"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900002",
+     "outcome": "approved_recorded",
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Top up compressor fluid to sight-glass midpoint and clean cooler fins with compressed air [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a",
+     "record_id": "PLANTGUARD-90002",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-E97EDCB2B1C5",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionConflict; nothing changed"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json reject RUN-E97EDCB2B1C5 --record-id PLANTGUARD-90002 --hash 477059608f01d1f7f306c8f36bbde653aaeca25ed8522896330b7f2ad2cc068a --approver Asha Rao --reason Changed my mind.",
+   "exit_code": 3,
+   "expect": "a later rejection is refused: the first decision stands",
+   "number": 16,
+   "part": "3. Approval and successful resume",
+   "result": {
+    "command": "reject",
+    "error": "DecisionConflict",
+    "exit_code": 3,
+    "message": "decision_conflict: this run was already decided (approve); the first valid decision stands and nothing was written",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "waiting"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/critical_compressor_reject.json",
+   "exit_code": 0,
+   "expect": "a second critical event waits for a human",
+   "number": 17,
+   "part": "4. A rejected recommendation",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-AIR-COMP-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-air-comp#s4-01",
+       "doc_slug": "manual-air-comp",
+       "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+      }
+     ],
+     "criticality": "A",
+     "recommendation": "Check foundation bolt torque and realign drive coupling to within 0.05 mm [manual-air-comp#s4-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-90003",
+     "review_id": "HR-7172294B0769",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "run_id": "RUN-F4C544C530E8"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-7172294B0769",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900003",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Check foundation bolt torque and realign drive coupling to within 0.05 mm [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924",
+     "record_id": "PLANTGUARD-90003",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-F4C544C530E8",
+     "status": "awaiting_approval"
+    },
+    "scenario": "critical_compressor_reject",
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionRejected; no new decision"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json reject RUN-F4C544C530E8 --record-id PLANTGUARD-90003 --hash 94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924 --approver Asha Rao --reason    ",
+   "exit_code": 3,
+   "expect": "a rejection with a blank reason is refused",
+   "number": 18,
+   "part": "4. A rejected recommendation",
+   "result": {
+    "command": "reject",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "invalid decision: 1 validation error for ApprovalDecision Value error, a rejection needs a note",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "completed, rejected, reason kept",
+    "no approved record for the rejected run"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json reject RUN-F4C544C530E8 --record-id PLANTGUARD-90003 --hash 94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924 --approver Asha Rao --reason Vibration is within limits; monitor for one more shift.",
+   "exit_code": 0,
+   "expect": "rejected: the reason is recorded, nothing is released",
+   "number": 19,
+   "part": "4. A rejected recommendation",
+   "result": {
+    "command": "reject",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-7172294B0769",
+       "status": "created"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "reject",
+      "note": "Vibration is within limits; monitor for one more shift.",
+      "recommendation_hash": "94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924",
+      "record_id": "PLANTGUARD-90003",
+      "run_id": "RUN-F4C544C530E8"
+     },
+     "approval_status": "rejected",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900003",
+     "outcome": "rejected",
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Check foundation bolt torque and realign drive coupling to within 0.05 mm [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924",
+     "record_id": "PLANTGUARD-90003",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-F4C544C530E8",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionConflict; still one approved record"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-F4C544C530E8 --record-id PLANTGUARD-90003 --hash 94abf7053d41eba5a8eee451b0439f20ff586c10a5a79101f6698300a1b66924 --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "an approval after the rejection is refused",
+   "number": 20,
+   "part": "4. A rejected recommendation",
+   "result": {
+    "command": "approve",
+    "error": "DecisionConflict",
+    "exit_code": 3,
+    "message": "decision_conflict: this run was already decided (reject); the first valid decision stands and nothing was written",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "waiting, recommendation abstained",
+    "reject is the only allowed decision"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/abstained_reject_only.json",
+   "exit_code": 0,
+   "expect": "the answer model finds no sufficient evidence: waits for a human",
+   "number": 21,
+   "part": "5. An abstained recommendation can only be rejected",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "reject"
+     ],
+     "asset_tag": "VPW-CONV-BELT-01",
+     "can_approve": false,
+     "citations": [],
+     "criticality": "C",
+     "recommendation": "The retrieved documents do not contain the answer, so I won't guess.",
+     "recommendation_generated": true,
+     "recommendation_hash": "40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a",
+     "recommendation_status": "abstained",
+     "record_id": "PLANTGUARD-90004",
+     "review_id": "HR-79677E4AC23F",
+     "risk_reasons": [
+      "uncertain_no_recommendation"
+     ],
+     "run_id": "RUN-902D12B45590"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-79677E4AC23F",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900004",
+     "outcome": null,
+     "recommendation": {
+      "citations": [],
+      "reason": "model_insufficient_evidence",
+      "status": "abstained",
+      "text": "The retrieved documents do not contain the answer, so I won't guess."
+     },
+     "recommendation_hash": "40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a",
+     "record_id": "PLANTGUARD-90004",
+     "risk_reasons": [
+      "uncertain_no_recommendation"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-902D12B45590",
+     "status": "awaiting_approval"
+    },
+    "scenario": "abstained_reject_only",
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionRejected; nothing written"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-902D12B45590 --record-id PLANTGUARD-90004 --hash 40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "approval of a non-actionable recommendation is refused",
+   "number": 22,
+   "part": "5. An abstained recommendation can only be rejected",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "only an answered recommendation can be approved; this run can only be rejected",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "rejected; still one approved record"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json reject RUN-902D12B45590 --record-id PLANTGUARD-90004 --hash 40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a --approver Asha Rao --reason No usable recommendation; inspect on site.",
+   "exit_code": 0,
+   "expect": "rejected with a reason and closed",
+   "number": 23,
+   "part": "5. An abstained recommendation can only be rejected",
+   "result": {
+    "command": "reject",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-79677E4AC23F",
+       "status": "created"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "reject",
+      "note": "No usable recommendation; inspect on site.",
+      "recommendation_hash": "40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a",
+      "record_id": "PLANTGUARD-90004",
+      "run_id": "RUN-902D12B45590"
+     },
+     "approval_status": "rejected",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900004",
+     "outcome": "rejected",
+     "recommendation": {
+      "citations": [],
+      "reason": "model_insufficient_evidence",
+      "status": "abstained",
+      "text": "The retrieved documents do not contain the answer, so I won't guess."
+     },
+     "recommendation_hash": "40ec310cef84e70f1c7d0a225628b760d98c5bcc704a79ebca45d44cbe844d7a",
+     "record_id": "PLANTGUARD-90004",
+     "risk_reasons": [
+      "uncertain_no_recommendation"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-902D12B45590",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "note": "The review queue file is replaced by a folder of the same name: the queue cannot be written.",
+   "number": 24,
+   "part": "6. Review-queue failure and explicit retry"
+  },
+  {
+   "checks": [
+    "status failed, not waiting",
+    "error request_review / review_queue_unavailable",
+    "the request is in the database; no decision"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/queue_failure_retry.json",
+   "exit_code": 1,
+   "expect": "the review request is stored but its queue line is not: the run FAILS and is not shown as waiting",
+   "number": 25,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "start",
+    "exit_code": 1,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-65C57F31237E",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [
+      {
+       "detail": "permissionerror",
+       "kind": "review_queue_unavailable",
+       "node": "request_review"
+      }
+     ],
+     "event_id": "VPW-E-900005",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Isolate plant leaks, then inspect and rebuild Give valve [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c",
+     "record_id": "PLANTGUARD-90005",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-F8A2B61E7F83",
+     "status": "failed"
+    },
+    "scenario": "queue_failure_retry",
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "DecisionRejected; nothing approved"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-F8A2B61E7F83 --record-id PLANTGUARD-90005 --hash 6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c --approver Asha Rao",
+   "exit_code": 3,
+   "expect": "a failed run cannot be approved",
+   "number": 26,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "the run is not waiting for a decision (status failed)",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "note": "The queue file is restored: the queue is writable again.",
+   "number": 27,
+   "part": "6. Review-queue failure and explicit retry"
+  },
+  {
+   "checks": [
+    "RunAlreadyExists: retry is opt-in"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/queue_failure_retry.json",
+   "exit_code": 3,
+   "expect": "a plain start does not restart the failed run",
+   "number": 28,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "start",
+    "error": "RunAlreadyExists",
+    "exit_code": 3,
+    "message": "RUN-F8A2B61E7F83 already exists (status failed); it was not overwritten. Use resume or a decision command for an existing run",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "same run ID, waiting",
+    "the stored request was adopted: no duplicate request, one queue line for it"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/queue_failure_retry.json --retry-failed",
+   "exit_code": 0,
+   "expect": "explicit retry: same run, now waiting for a human",
+   "number": 29,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-AIR-COMP-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-air-comp#s4-01",
+       "doc_slug": "manual-air-comp",
+       "source": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 4. FAULT-CODE TROUBLESHOOTING TABLE, p. 5"
+      }
+     ],
+     "criticality": "A",
+     "recommendation": "Isolate plant leaks, then inspect and rebuild Give valve [manual-air-comp#s4-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-90005",
+     "review_id": "HR-65C57F31237E",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "run_id": "RUN-F8A2B61E7F83"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-65C57F31237E",
+       "status": "existing"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900005",
+     "outcome": null,
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Isolate plant leaks, then inspect and rebuild Give valve [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c",
+     "record_id": "PLANTGUARD-90005",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-F8A2B61E7F83",
+     "status": "awaiting_approval"
+    },
+    "scenario": "queue_failure_retry",
+    "waiting": true
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "attempt 1 failed (kept), attempt 2 is the latest state",
+    "the retry record points at the failed attempt's final checkpoint"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json history RUN-F8A2B61E7F83",
+   "exit_code": 0,
+   "expect": "the history shows both attempts and the retry record",
+   "number": 30,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "attempts": [
+     {
+      "checkpoint_ids": [
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>"
+      ],
+      "errors": [
+       [
+        "request_review",
+        "review_queue_unavailable"
+       ]
+      ],
+      "finished": true,
+      "is_latest": false,
+      "number": 1,
+      "retries": [],
+      "started": true,
+      "started_at": "<time>",
+      "status": "failed"
+     },
+     {
+      "checkpoint_ids": [
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>",
+       "<checkpoint>"
+      ],
+      "errors": [],
+      "finished": false,
+      "is_latest": true,
+      "number": 2,
+      "retries": [
+       {
+        "accepted_at": "<time>",
+        "attempt": 2,
+        "failed_attempt": 1,
+        "failed_checkpoint_id": "<checkpoint>",
+        "failed_errors": [
+         [
+          "request_review",
+          "review_queue_unavailable"
+         ]
+        ],
+        "record_id": "PLANTGUARD-90005",
+        "retry_id": 1,
+        "run_id": "RUN-F8A2B61E7F83"
+       }
+      ],
+      "started": true,
+      "started_at": "<time>",
+      "status": "awaiting_approval"
+     }
+    ],
+    "command": "history",
+    "exit_code": 0,
+    "ok": true,
+    "run_id": "RUN-F8A2B61E7F83"
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "RunAlreadyExists"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json start --offline-scenario tests/fixtures/workflow/queue_failure_retry.json --retry-failed",
+   "exit_code": 3,
+   "expect": "a waiting run cannot be retried again",
+   "number": 31,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "start",
+    "error": "RunAlreadyExists",
+    "exit_code": 3,
+    "message": "RUN-F8A2B61E7F83 cannot be retried: the run is not finished (status awaiting_approval); use resume or a decision command. It was not overwritten",
+    "ok": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "approved_recorded; two approved records and four decisions in total"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json approve RUN-F8A2B61E7F83 --record-id PLANTGUARD-90005 --hash 6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c --approver Ravi Kumar",
+   "exit_code": 0,
+   "expect": "the retried run is approved once",
+   "number": 32,
+   "part": "6. Review-queue failure and explicit retry",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "invocations": 1,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-65C57F31237E",
+       "status": "existing"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Ravi Kumar",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "",
+      "recommendation_hash": "6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c",
+      "record_id": "PLANTGUARD-90005",
+      "run_id": "RUN-F8A2B61E7F83"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-AIR-COMP-01",
+      "criticality": "A",
+      "known": true
+     },
+     "errors": [],
+     "event_id": "VPW-E-900005",
+     "outcome": "approved_recorded",
+     "recommendation": {
+      "citations": [
+       "manual-air-comp#s4-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Isolate plant leaks, then inspect and rebuild Give valve [manual-air-comp#s4-01]."
+     },
+     "recommendation_hash": "6a012a8872728232bc4fc42a320e02b557dff6975a8df851008c1e3dec66bd6c",
+     "record_id": "PLANTGUARD-90005",
+     "risk_reasons": [
+      "criticality_a"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-F8A2B61E7F83",
+     "status": "completed"
+    },
+    "waiting": false
+   },
+   "stderr": []
+  },
+  {
+   "checks": [
+    "five runs, none pending, none unreadable",
+    "1 log entry, 4 review requests, 2 approved records, 4 decisions, 4 queue lines"
+   ],
+   "command": "python scripts/workflow.py --state-dir <state> --json pending",
+   "exit_code": 0,
+   "expect": "nothing is left pending",
+   "number": 33,
+   "part": "Summary",
+   "result": {
+    "command": "pending",
+    "exit_code": 0,
+    "ok": true,
+    "pending": [],
+    "total_runs": 5,
+    "unreadable": []
+   },
+   "stderr": []
+  }
+ ]
+}

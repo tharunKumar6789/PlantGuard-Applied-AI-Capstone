@@ -13,7 +13,7 @@ Expected outputs are those recorded on the development laptop (Windows 11, Pytho
 | Time | Show | Command / action | Expected result |
 |---|---|---|---|
 | 0:00–1:00 | Problem and architecture | README §1 and §3, `docs/architecture.md` §1 | — |
-| 1:00–2:30 | M5 workflow: auto-log vs human approval, approval and resume | `python scripts/demo_workflow.py` | `demo PASSED: 31 commands in separate processes` |
+| 1:00–2:30 | M5 workflow: auto-log vs human approval, approval and resume | `python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_rerun` | `demo PASSED: 31 commands in separate processes` |
 | 2:30–4:00 | M6 team: five roles, procurement draft, exact-draft approval, one mock purchase record | `python scripts/demo_team_workflow.py` | `Demo PASSED: 16 commands. Transcript: …` (in `evaluation/reports/team_workflow_demo/`) |
 | 4:00–5:00 | M7 reliability: retries, circuit breaker, safe fallback, trace | `python scripts/demo_reliability.py` | `Reliability demo PASSED: … steps. Transcript: …` (in `evaluation/reports/reliability_demo/`) |
 | 5:00–7:30 | M8 API and dashboard | section 2 below | request waits for a human; refusals without key; dashboard counts |

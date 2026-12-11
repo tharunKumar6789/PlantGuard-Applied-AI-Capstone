@@ -628,7 +628,7 @@ Commands:
 
 ```text
 python scripts/workflow.py --help                       # start, status, pending, approve, reject, resume, history
-python scripts/demo_workflow.py                         # 31-command offline demonstration, writes the transcript
+python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_rerun  # 31-command offline demonstration, writes the transcript
 python -m pytest tests/acceptance -q                    # CLI and demonstration acceptance tests
 python -m pytest tests -q -k workflow                   # all M5 workflow tests
 ```

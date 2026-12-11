@@ -67,7 +67,7 @@ Then verify (section 5) and check the service:
 
 ```powershell
 python scripts/run_m8_evaluation.py check        # expected: freeze_state frozen, 20 cases
-python scripts/demo_workflow.py                  # expected: "demo PASSED: 31 commands in separate processes"
+python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_rerun  # expected: "demo PASSED: 31 commands in separate processes"
 ```
 
 **Offline regeneration (clean clone without the package).** The tracked snapshot is enough to rebuild the runtime

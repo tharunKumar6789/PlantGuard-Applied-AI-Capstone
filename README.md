@@ -238,7 +238,7 @@ existing run, invalid or conflicting decision, unusable scenario) · `4` the run
 **Offline demonstration** (about two minutes; 31 commands, each in its own process; a temporary state folder):
 
 ```text
-python scripts/demo_workflow.py
+python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_rerun
 ```
 
 It walks through seven situations — a minor event auto-logged; a critical event waiting for a human; approval and
@@ -322,7 +322,7 @@ All offline by default, each in a temporary state folder, each prints `PASSED` a
 
 ```powershell
 python scripts/demo_agent.py             # M2: 4 messages — pump alarm, sensor history, review request + confirmation, downtime cost (scripted model; --live = real tool selection, approval required)
-python scripts/demo_workflow.py          # M5: 31 commands — auto-log, approval and resume, rejection, refusals
+python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_rerun  # M5: 31 commands — auto-log, approval and resume, rejection, refusals
 python scripts/demo_team_workflow.py     # M6: 16 commands — team run, exact-draft approval, one mock purchase record
 python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fallback, traces
 ```
