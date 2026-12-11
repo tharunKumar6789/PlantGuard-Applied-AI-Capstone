@@ -9,8 +9,11 @@ Usage:
 Each scenario process (P1-P5) runs as a separate Python process on the same SQLite file, so every new process is a
 real restart. Users are ``test-user-a`` and ``test-user-b``. A wrapper around the completion function enforces a hard
 request cap and a spending budget BEFORE every call (no retries; a provider error stops the turn). Results go to
-``evaluation/reports/memory_test/<run id>/`` (git-ignored): manifest, transcript, verdicts, summary, counts and the
-two audit logs. Everything written is redacted; only scripted test sentences and model replies are recorded.
+``evaluation/reports/memory_test/<run id>/`` (git-ignored): manifest (with the plant seed fingerprint read from the run
+database), transcript (``transcript.jsonl``, the source of record, and ``transcript.md``, a readable rendering of it
+grouped by test T1-T9), verdicts, summary, counts, ``store_export.json`` (a deterministic export of the test users'
+memory records with labels instead of IDs and timestamps) and the two audit logs. Everything written is redacted; only
+scripted test sentences and model replies are recorded.
 
 Test wording: T1, T2 and T3/T6 use the official PlantGuard memory-test sentences. The official rubric wording for
 T4, T5, T7, T8 and T9 is not in the repository, so those steps use FUNCTIONAL DESCRIPTIONS from the approved design
@@ -550,6 +553,251 @@ def leaks(run_dir: Path) -> list[str]:
     return found
 
 
+# --- evidence exports (after all processes; read-only on the database) -------------------------------
+
+
+def seed_fingerprint_record(db: Path, config: Any, before_run: str | None) -> dict[str, Any]:
+    """The plant seed fingerprint as actually found in the run database (``schema_meta.plant_seed_sha256``), read
+    before the scenario processes started and again afterwards, plus the same hash recomputed now from the configured
+    seed sources (memory config ``seed.mock_api_dir`` and ``seed.loto_markdown``) that the workers read. No value is
+    hard-coded.
+
+    ``ok`` is False, and ``problems`` says why, when the seed sources cannot be read, when the stored fingerprint does
+    not match them, or when the stored fingerprint changed during the run. The run then counts as an evidence
+    failure (shown in summary.md and the final output; exit code 1). Problems name files, never folder paths."""
+    from capstone.memory.seed import sources_sha256
+    from capstone.memory.store import MemoryStore
+
+    with MemoryStore(db) as store:
+        after_run = store.get_meta("plant_seed_sha256")
+    problems: list[str] = []
+    try:
+        recomputed: str | None = sources_sha256(config.mock_api_dir, config.loto_markdown)
+    except OSError as error:
+        recomputed = None
+        missing = Path(str(getattr(error, "filename", "") or "")).name or "unknown file"
+        problems.append(f"seed sources missing or unreadable ({type(error).__name__}: {missing})")
+    unchanged = after_run == before_run
+    matches = recomputed is not None and recomputed == before_run
+    if recomputed is not None and not matches:
+        problems.append("stored fingerprint does not match the configured seed sources")
+    if not unchanged:
+        problems.append("stored fingerprint changed during the run")
+    return {"plant_seed_sha256": before_run, "source": "schema_meta.plant_seed_sha256 of the run database",
+            "unchanged_after_run": unchanged,
+            "recomputed_from_seed_sources": recomputed,
+            "sources_readable": recomputed is not None,
+            "matches_seed_sources": matches,
+            "ok": not problems, "problems": problems}
+
+
+def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
+    """A deterministic, synthetic export of the memory store for committed evidence.
+
+    Only the two scripted test users (``test-user-a``, ``test-user-b``) are exported; no other user's rows are read.
+    Memory IDs become labels M01, M02, ... in insertion order, session IDs become the scenario process labels P1-P5
+    (from state.json), and timestamps, source references and content hashes are left out. In session-digest rows only,
+    the session start date is replaced by ``<session-date>`` (it is the run date, not test data). Records, procedures
+    and supersessions are passed through the shared redaction (``redact_data``); everything else is copied from the
+    database as stored. The change log lists only changes made in THIS run's sessions (state.json): the log is
+    append-only, so after ``--reset-test-users`` it still holds earlier runs' rows, which are left out. Plant (shared)
+    records are summarised as counts plus the official LOTO procedure the T6 check relies on."""
+    from capstone.guardrails.redaction import redact_data
+    from capstone.memory.long_term import owner_ref
+    from capstone.memory.store import MemoryStore
+
+    users = (USER_A, USER_B)
+    process_of = {sid: pid for pid, sid in state.get("sessions", {}).items()}
+    with MemoryStore(db) as store:
+        q = store.conn.execute
+        rows = list(q("SELECT * FROM memory_records WHERE namespace = 'user' AND owner_user_id IN (?, ?) ORDER BY rid",
+                      users))
+        labels = {r["memory_id"]: f"M{i:02d}" for i, r in enumerate(rows, start=1)}
+        session_rows = list(q("SELECT session_id, user_id, started_at FROM sessions WHERE user_id IN (?, ?)", users))
+        session_date = {r["session_id"]: r["started_at"][:10] for r in session_rows}
+
+        def session_label(session_id: str | None) -> str | None:
+            return None if session_id is None else process_of.get(session_id, "other-session")
+
+        records = []
+        for r in rows:
+            content, occurred = r["content"], r["occurred_at"]
+            if r["attribute"] == "session_digest" and session_date.get(r["session_id"]):
+                date = session_date[r["session_id"]]
+                content = content.replace(date, "<session-date>")
+                occurred = "<session-date>" if occurred == date else occurred
+            records.append({
+                "label": labels[r["memory_id"]], "owner": r["owner_user_id"], "namespace": r["namespace"],
+                "kind": r["kind"], "subject_kind": r["subject_kind"], "subject": r["subject_id"],
+                "attribute": r["attribute"], "content": content, "data": json.loads(r["data_json"]),
+                "occurred_at": occurred, "session": session_label(r["session_id"]), "provenance": r["provenance"],
+                "user_quote": r["user_quote"], "verification": r["verification"], "status": r["status"],
+                "version": r["version"], "supersedes": labels.get(r["supersedes_id"], r["supersedes_id"] and "other"),
+            })
+        records = redact_data(records)
+
+        procedures = []
+        for r in rows:
+            if r["kind"] != "procedural":
+                continue
+            steps = [{"step": s["step_no"], "title": s["title"], "text": s["text"]} for s in
+                     q("SELECT step_no, title, text FROM procedure_steps WHERE memory_id = ? ORDER BY step_no",
+                       (r["memory_id"],))]
+            triggers = [{"task_type": t["task_type"], "scope_kind": t["scope_kind"], "scope_value": t["scope_value"]}
+                        for t in q("SELECT task_type, scope_kind, scope_value FROM procedure_triggers WHERE memory_id = ? "
+                                   "ORDER BY task_type, scope_kind, scope_value", (r["memory_id"],))]
+            procedures.append({"label": labels[r["memory_id"]], "owner": r["owner_user_id"],
+                               "namespace": r["namespace"], "name": json.loads(r["data_json"]).get("name"),
+                               "status": r["status"], "version": r["version"], "steps": steps, "triggers": triggers})
+        procedures = redact_data(procedures)
+
+        by_label = {rec["label"]: rec for rec in records}
+        memory_id_of = {label: memory_id for memory_id, label in labels.items()}
+        supersessions = []
+        for rec in records:
+            if rec["supersedes"] in by_label:
+                old = by_label[rec["supersedes"]]
+                reasons = sorted({c["reason"] or "" for c in q(
+                    "SELECT reason FROM memory_changes WHERE memory_id = ? AND action = 'supersede'",
+                    (memory_id_of[old["label"]],))})
+                supersessions.append({
+                    "subject": rec["subject"], "attribute": rec["attribute"], "owner": rec["owner"],
+                    "old": {"label": old["label"], "version": old["version"], "content": old["content"],
+                            "status": old["status"], "session": old["session"]},
+                    "new": {"label": rec["label"], "version": rec["version"], "content": rec["content"],
+                            "status": rec["status"], "session": rec["session"]},
+                    "logged_reasons": reasons})
+        supersessions = redact_data(supersessions)
+
+        refs = {owner_ref(u): u for u in users}
+        run_sessions = sorted(set(state.get("sessions", {}).values()))
+        changes = list(q(f"SELECT * FROM memory_changes WHERE namespace = 'user' AND owner_ref IN (?, ?) AND session_id "
+                         f"IN ({', '.join('?' * len(run_sessions))}) ORDER BY change_id",
+                         (*refs, *run_sessions))) if run_sessions else []
+        change_log = [{"seq": i, "action": c["action"], "memory": labels.get(c["memory_id"], "deleted-or-other"),
+                       "owner": refs[c["owner_ref"]], "owner_ref": c["owner_ref"],
+                       "session": session_label(c["session_id"]), "reason": c["reason"]}
+                      for i, c in enumerate(changes, start=1)]
+
+        cross_owner = q("SELECT count(*) FROM memory_records m JOIN sessions s ON s.session_id = m.session_id "
+                        "WHERE m.owner_user_id IN (?, ?) AND s.user_id <> m.owner_user_id", users).fetchone()[0]
+        isolation = {
+            "records_by_owner": {u: {st: n for st, n in q(
+                "SELECT status, count(*) FROM memory_records WHERE owner_user_id = ? GROUP BY status ORDER BY status",
+                (u,))} for u in users},
+            "sessions_by_owner": {u: sorted(session_label(r["session_id"]) for r in session_rows if r["user_id"] == u)
+                                  for u in users},
+            "records_written_in_another_users_session": cross_owner,
+            "user_b_resume_of_user_a_session": state.get("isolation_probe"),
+        }
+
+        plant_counts: dict[str, dict[str, int]] = {}
+        for kind, status, n in q("SELECT kind, status, count(*) FROM memory_records WHERE namespace = 'plant' "
+                                 "GROUP BY kind, status ORDER BY kind, status"):
+            plant_counts.setdefault(kind, {})[status] = n
+        loto = []
+        for r in q("SELECT * FROM memory_records WHERE namespace = 'plant' AND kind = 'procedural' AND status = 'active' "
+                   "ORDER BY subject_id, attribute"):
+            loto.append({"subject": r["subject_id"], "attribute": r["attribute"], "content": r["content"],
+                         "provenance": r["provenance"], "owner": r["owner_user_id"], "version": r["version"],
+                         "steps": [s[0] for s in q("SELECT title FROM procedure_steps WHERE memory_id = ? "
+                                                   "ORDER BY step_no", (r["memory_id"],))]})
+        fingerprint = store.get_meta("plant_seed_sha256")
+
+    return {"format": "plantguard-memory-store-export/1",
+            "note": "Synthetic test users only. Memory IDs are labels (M01...), sessions are scenario processes "
+                    "(P1-P5); timestamps, source references and content hashes are omitted; session-digest dates are "
+                    "<session-date>; text is redacted; the change log covers this run's sessions only. All other "
+                    "values are as stored in the run database.",
+            "users": list(users),
+            "sessions": {pid: next((r["user_id"] for r in session_rows if r["session_id"] == sid), None)
+                         for pid, sid in sorted(state.get("sessions", {}).items())},
+            "records": records, "procedures": procedures, "supersessions": supersessions,
+            "change_log": change_log, "isolation": isolation,
+            "plant_namespace": {"counts": plant_counts, "procedures": loto},
+            "seed_fingerprint": {"plant_seed_sha256": fingerprint}}
+
+
+def _fence(text: str) -> str:
+    longest = max((len(m) for m in re.findall(r"`+", text)), default=0)
+    return "`" * max(3, longest + 1)
+
+
+def _quote(text: str) -> str:
+    return "\n".join("> " + line if line else ">" for line in (text or "").splitlines() or [""])
+
+
+# transcript.jsonl fields that transcript.md does not show (they stay in the JSONL, the source of record).
+JSONL_ONLY_FIELDS = ("user_texts_sent_last", "prompt_tokens", "output_tokens", "cost_usd")
+
+
+def render_transcript_markdown(entries: list[dict[str, Any]], manifest: dict[str, Any],
+                               results: dict[str, Any]) -> str:
+    """A readable rendering of transcript.jsonl, grouped by test T1-T9 in run order. The values shown are copied from
+    the JSONL entries (already redacted) and verdicts, not reworded; the fields in JSONL_ONLY_FIELDS are not shown,
+    and the header says so. The statements about which processes ran are derived from the entries themselves."""
+    tests = ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9")
+    planned = [p["id"] for p in PROCESSES]
+    seen = list(dict.fromkeys(e["process"] for e in entries))
+    answered = list(dict.fromkeys(e["process"] for e in entries if "skipped" not in e))
+    skipped = sum(1 for e in entries if "skipped" in e)
+    missing = [p for p in planned if p not in seen]
+    run_lines = [f"Planned scenario processes: {', '.join(planned)}. Processes with answered turns: "
+                 f"{', '.join(answered) or 'none'}; each was started as a separate Python process."]
+    if manifest.get("stopped"):
+        run_lines.append(f"The run stopped early ({manifest['stopped']}). Skipped turns: {skipped}. "
+                         f"Processes with no transcript entries: {', '.join(missing) or 'none'}.")
+    elif skipped or missing:
+        run_lines.append(f"Skipped turns: {skipped}. Processes with no transcript entries: {', '.join(missing) or 'none'}.")
+    lines = [f"# Memory test transcript: {manifest['run_id']}", "",
+             f"Mode: {manifest['mode']}. Model: {manifest['model']}. Requests: {manifest['requests']}. "
+             f"Stopped: {manifest['stopped'] or 'no'}.", "", *run_lines, "",
+             "Generated from `transcript.jsonl` in this folder, which remains the source of record. User and reply "
+             "text is copied verbatim and shown as Markdown quotes (not escaped); the memory context is shown as a "
+             "code block. Not shown here, only in the JSONL: " + ", ".join(f"`{f}`" for f in JSONL_ONLY_FIELDS) + ".",
+             "", "| Test | Result | Turns | Processes |", "|---|---|---|---|"]
+    for test in tests:
+        turns = [e for e in entries if e.get("test") == test]
+        procs = ", ".join(dict.fromkeys(e["process"] for e in turns)) or "-"
+        lines.append(f"| {test} | {results.get(test, {}).get('result', 'not run')} | {len(turns)} | {procs} |")
+    for test in tests:
+        r = results.get(test, {})
+        lines += ["", f"## {test}: {r.get('result', 'not run')}", "", f"Wording: {r.get('wording', '')}", ""]
+        checks = r.get("checks", {})
+        if checks:
+            lines += ["| Check | Result | Model-dependent |", "|---|---|---|"]
+            for name, ok in checks.items():
+                lines.append(f"| {name} | {'pass' if ok else 'FAIL'} | "
+                             f"{'yes' if name in r.get('model_dependent_checks', []) else 'no'} |")
+        for e in (e for e in entries if e.get("test") == test):
+            lines += ["", f"### {test} - {e['process']} turn {e['turn']} ({e['user']})", "", "User:", "",
+                      _quote(e.get("user_text", ""))]
+            if "skipped" in e:
+                lines += ["", f"Skipped: {e['skipped']}"]
+                continue
+            lines += ["", f"Reply ({e.get('reply_kind')}):", "", _quote(e.get("reply_text", ""))]
+            steps = e.get("steps") or []
+            if steps:
+                lines += ["", "Steps:", ""]
+                for st in steps:
+                    row = f"- {st.get('kind')} `{st.get('tool')}` ok={st.get('ok')}"
+                    if st.get("detail"):
+                        row += f": {st['detail']}"
+                    if "arguments" in st:
+                        row += f"; arguments `{json.dumps(st['arguments'], ensure_ascii=False)}`"
+                    lines.append(row)
+            context = e.get("memory_context")
+            if context:
+                fence = _fence(context)
+                lines += ["", "Memory context added to the last request:", "", fence + "text", context, fence]
+            lines += ["", f"Requests: {e.get('requests')} (answered {e.get('answered_requests')}); "
+                          f"max estimated tokens: {e.get('max_estimated_tokens')}; "
+                          f"active counts after the turn: {json.dumps(e.get('active_counts', {}), sort_keys=True)}"]
+            if e.get("provider_errors"):
+                lines.append(f"Provider errors: {json.dumps(e['provider_errors'])}")
+    return "\n".join(lines) + "\n"
+
+
 # --- orchestration ------------------------------------------------------------------------------
 
 
@@ -589,10 +837,12 @@ def main(argv: list[str] | None = None) -> int:
     model = settings.llm.model
     plan = estimate(model, args.max_requests)
     seeded = False
+    seed_fingerprint: str | None = None
     existing: dict[str, int] = {}
     if db.exists():
         with MemoryStore(db) as store:
-            seeded = store.get_meta("plant_seed_sha256") is not None
+            seed_fingerprint = store.get_meta("plant_seed_sha256")
+            seeded = seed_fingerprint is not None
             existing = {u: store.conn.execute("SELECT count(*) FROM memory_records WHERE owner_user_id = ?", (u,)).fetchone()[0]
                         for u in (USER_A, USER_B)}
     print(json.dumps({"mode": "fake" if args.fake_model else ("live" if args.confirm_paid_calls else "plan"),
@@ -664,15 +914,27 @@ def main(argv: list[str] | None = None) -> int:
                 "official_wording": sorted(OFFICIAL_WORDING), "functional_descriptions": FUNCTIONAL,
                 "procedures": {"T3": "user's own 3-step note (user namespace, not an approved procedure)",
                                "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the note"},
-                "code_sha256_16": code_hashes()}
+                "code_sha256_16": code_hashes(),
+                "seed_fingerprint": seed_fingerprint_record(db, config, seed_fingerprint)}
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     (run_dir / "verdicts.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     (run_dir / "summary.md").write_text(summary(manifest, results), encoding="utf-8")
-    leaked = leaks(run_dir)
+    entries = [json.loads(line) for line in (run_dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+               if line.strip()]
+    (run_dir / "transcript.md").write_text(render_transcript_markdown(entries, manifest, results), encoding="utf-8")
+    (run_dir / "store_export.json").write_text(json.dumps(export_store(db, state), indent=2, ensure_ascii=False) + "\n",
+                                               encoding="utf-8")
+    leaked = leaks(run_dir)  # also scans transcript.md and store_export.json
+    fingerprint = manifest["seed_fingerprint"]
     print(json.dumps({"run_dir": run_dir.name, "requests": state["requests"], "cost_usd": round(state["cost_usd"], 6),
                       "stopped": state["stopped"], "leaks": leaked,
+                      "seed_fingerprint": {k: fingerprint[k] for k in ("plant_seed_sha256", "matches_seed_sources",
+                                                                       "unchanged_after_run", "ok", "problems")},
+                      "evidence_ok": not leaked and fingerprint["ok"],
                       "results": {k: v["result"] for k, v in results.items() if k != "_all"}}, indent=2))
-    return 0 if not leaked else 1
+    if not fingerprint["ok"]:
+        print("ERROR: seed fingerprint check failed: " + "; ".join(fingerprint["problems"]), file=sys.stderr)
+    return 0 if not leaked and fingerprint["ok"] else 1
 
 
 def _safe(text: str) -> str:
@@ -699,6 +961,16 @@ def summary(manifest: dict[str, Any], results: dict[str, Any]) -> str:
     lines += ["", f"Context budget held for every request: {results['_all']['context_budget_held']}.",
               f"Provider errors (type and category only; not retried): {shown or 'none'}.",
               "T3 is the user's own three-step note; T6 checks the official six-step LOTO procedure first, then the note."]
+    fingerprint = manifest.get("seed_fingerprint")
+    if fingerprint is not None:
+        yes_no = {True: "yes", False: "NO"}
+        lines += ["", f"Plant seed fingerprint (schema_meta.plant_seed_sha256 of the run database): "
+                      f"`{fingerprint['plant_seed_sha256']}`. Seed sources readable: "
+                      f"{yes_no[fingerprint['sources_readable']]}. Matches the configured seed sources: "
+                      f"{yes_no[fingerprint['matches_seed_sources']]}. Unchanged during the run: "
+                      f"{yes_no[fingerprint['unchanged_after_run']]}."]
+        if not fingerprint["ok"]:
+            lines.append("EVIDENCE FAILURE: seed fingerprint check failed: " + "; ".join(fingerprint["problems"]) + ".")
     return "\n".join(lines) + "\n"
 
 
