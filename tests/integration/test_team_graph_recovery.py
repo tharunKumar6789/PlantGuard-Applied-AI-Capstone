@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import team_run_helpers as h  # noqa: E402
 from capstone.schemas import state as st  # noqa: E402
 
-PATHS = json.dumps([str(ROOT / "src"), str(ROOT), str(ROOT / "tests" / "integration"), str(ROOT / "tests" / "unit")])
+PATHS = json.dumps([str(ROOT / "src"), str(ROOT), str(ROOT / "tests"), str(ROOT / "tests" / "integration"), str(ROOT / "tests" / "unit")])
 RUN_ID = st.run_id_for(h.record()["record_id"])
 TABLES = ("decisions", "actions", "m6_drafts", "m6_confirmations", "m6_purchase_records", "m6_purchase_lines")
 
