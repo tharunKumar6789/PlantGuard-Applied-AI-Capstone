@@ -1,0 +1,194 @@
+{
+  "run_id": "20261122T061013Z_A2",
+  "run": "A2",
+  "mode": "live",
+  "kind": "answer",
+  "allocation": "A2",
+  "approval_id": "CP7-A2-20261120",
+  "started": "2026-11-22T06:10:13+00:00",
+  "dataset": {
+    "name": "golden",
+    "path": "data/plantguard/eval/golden_set.json",
+    "sha256": "d64622a505fdac006caaeecb474dea8e257ccc6641fa5823ac7fc59870be88bf",
+    "cases": 20
+  },
+  "fingerprints": {
+    "configs": {
+      "configs/retrieval.yaml": "2defc98771cb329d9c8ed14d2277fe7b70a8945c9ced4573b2feaaf0f36ccd67",
+      "configs/rag.yaml": "0c68569c61ed56e792917ee4a2ae30334f0744644a38c1af258467246c5a2ccc",
+      "configs/app.yaml": "afa4321037fc4021e410589b994aff49e7429577e2d1c44ee1382598d2d0f8a6"
+    },
+    "prompt": {
+      "prompts/rag.md": "2b63afa314c086d705fe420fd99facaecc61c9433f66468a68d8e3e4f64749ed"
+    },
+    "code": {
+      "evaluation/metrics.py": "8ea7cd0e239444ec9331badd261f685b666d2d945c3818820c3028844b5bbf01",
+      "evaluation/p6/__init__.py": "61d65ca19ba556bb7935747737a95d28ca902c652cf7dbdc16146a12a24411b2",
+      "evaluation/p6/budget.py": "c9da26f447bf10e2dea636a25953a45c823ad99472e82c79ba4473cdd12068ea",
+      "evaluation/p6/cp3_retrieval.py": "2b93c955b51dba35e0267677451802e4c6ed6501d1fd74662c2aa22a52229cf3",
+      "evaluation/p6/fakes.py": "43074aa042f8ca0ebcc873f874cf4f4c93f4ef1b74e3f2b6a3207d814e22b96d",
+      "evaluation/p6/harness.py": "f83cf177bd814e9c691ef0093e0b3a3cc77daaa85c3bb24d8b412cb008c16d1e",
+      "evaluation/p6/index_copy.py": "0aaa915672d7e131e184dc2d1a260200031eae4f21b72f4ff0302ca94b2caa37",
+      "evaluation/p6/query_cache.py": "ac00b3228e53852a22a018a3bf4e70406c5c4ea8f43c046a50eab572c6f38324",
+      "evaluation/rag_answer_eval.py": "0c184e42b327a7993eb67da27d0090f11f199c25a8cad420d45a0c1fb8f10b38",
+      "evaluation/rag_eval.py": "8c770de6c9d4712022fc55ffeeab9590a009a642f9672cc773ee5befddeb72a2",
+      "src/capstone/rag/__init__.py": "0e4ddc409fee9448a748c6aaf827dd3d6f77b845c9484da023f70e5b91f9ede5",
+      "src/capstone/rag/answer.py": "ef88b3eab4544326b94a15f9ee2dbabaf4244e8bf59acee7e6b6041f73c2c38e",
+      "src/capstone/rag/answer_models.py": "3c96757dedd0a885deed94c24ae3e4f9f4dc9372f3420c6afe699393cf963d7a",
+      "src/capstone/rag/chunking.py": "901aeb1a5d6692f6cd1db27a98553c67806677554b468db809449a25d905f29f",
+      "src/capstone/rag/citations.py": "0e47f26b7d452c9f849a6310748a189cfd20c286586f5068b2a4b6c3e4669ecc",
+      "src/capstone/rag/embeddings.py": "bde4fcf6f8d4d23e47181ac984e7562d1b4ac6532a69c300aa098ba5012301e8",
+      "src/capstone/rag/index.py": "6699e85e9bde22b49710f9b4ba1b274b492b6116449b3a8470968aed1c5edbee",
+      "src/capstone/rag/ingestion.py": "e2ec6e44b3df6c1b707ca60de388dd489afa45700486bbc5f2e61ae3a6a2bf5a",
+      "src/capstone/rag/live_answer_model.py": "2a223b331926c6b842ac0374cc5961a554d3dc2f17d44e8cd60f2cf4c2ff1e9d",
+      "src/capstone/rag/pdf_ingestion.py": "1ff3be4299dd45f9138abd89b58c2f7094bb4cdd25d274be3e5b6b686a889b41",
+      "src/capstone/rag/pdf_text.py": "9da3fbda16a20ca72278de4d06324319e5e7f9ed907e71ba65b4ba555e5e3077",
+      "src/capstone/rag/rerank.py": "92e93de90b6f87aa379bfda25cc9261d7b8e0a8e2af7a96bbf77c3af48ff3c5e",
+      "src/capstone/rag/retrieval.py": "d374427d9cd648ede2fa2d7890a48296e3c17cc5a50f20101fc7f74411125161"
+    },
+    "code_sha256": "93cad924078bc630ed4d7d39dc128965c62ffe829dde295b66ff0b5673422f64",
+    "datasets": {
+      "golden": "d64622a505fdac006caaeecb474dea8e257ccc6641fa5823ac7fc59870be88bf",
+      "dev": "9ee737e392c8ec1652ff2ec4d9e93a6e0165c67d7b396006d78096ecad80c961"
+    },
+    "git_head": "7e43b8b409164e61daf15322711ea0adededbbe2"
+  },
+  "budget_plan": {
+    "label": "P6 CP0 (approved 2026-11-18; A1 requests 50->55 approved 2026-11-20)",
+    "approved": true,
+    "cost_usd": 0.2,
+    "requests": 375,
+    "allocations": {
+      "E1": {
+        "cost_usd": 0.01,
+        "requests": 120
+      },
+      "A1": {
+        "cost_usd": 0.105,
+        "requests": 55
+      },
+      "A1-inj": {
+        "cost_usd": 0.025,
+        "requests": 12
+      },
+      "A2": {
+        "cost_usd": 0.045,
+        "requests": 22
+      },
+      "E2": {
+        "cost_usd": 0.01,
+        "requests": 8
+      }
+    },
+    "allocated_cost_usd": 0.195,
+    "allocated_requests": 217
+  },
+  "run_caps": {
+    "max_requests": 16,
+    "max_cost_usd": 0.037
+  },
+  "models": {
+    "answer_requested": "gemini/gemini-flash-lite-latest",
+    "embedding": "gemini/gemini-embedding-001",
+    "embedding_task_type": "RETRIEVAL_QUERY",
+    "embedding_dimension": 768
+  },
+  "settings": {
+    "temperature": 0.0,
+    "max_tokens": 400,
+    "thinking": "disabled",
+    "retries": 0,
+    "answer_pace_s": 5.0,
+    "server_error_retries_per_request": 1,
+    "server_error_retry_wait_s": 10.0,
+    "retrieval": "hybrid_rerank",
+    "injection": false,
+    "rerank": {
+      "enabled": true,
+      "candidates": 20,
+      "top_k": 8,
+      "weak_asset_factor": 0.5,
+      "term_saturation": 2,
+      "weights": {
+        "retrieval": 1.0,
+        "asset_match": 0.3,
+        "asset_mismatch": 0.2,
+        "identifier": 0.3,
+        "title": 0.1,
+        "heading": 0.15,
+        "section_type": 0.1
+      },
+      "section_priority": {
+        "safety": 1.0,
+        "maintenance": 1.0,
+        "thresholds": 1.0,
+        "procurement": 1.0,
+        "front_matter": -0.5
+      },
+      "identifiers": {
+        "include_decimals": true
+      },
+      "diversity": {
+        "enabled": true,
+        "penalty": 0.15
+      }
+    },
+    "answer": {
+      "evidence_top_k": 5,
+      "max_chunks_per_document": 3,
+      "min_dense_score": 0.55,
+      "min_lexical_score": 8.0,
+      "min_sentence_support": 0.5,
+      "max_question_chars": 2000,
+      "max_answer_chars": 4000,
+      "clarify_on_weak_asset": true,
+      "clarify_on_ambiguous_asset": true,
+      "clarify_on_conflicting_identifiers": true,
+      "prompt_path": "prompts/rag.md",
+      "refusal_sources": {
+        "isolation_bypass": "lockout-tagout",
+        "equipment_operation": "lockout-tagout",
+        "safety_confirmation": "lockout-tagout",
+        "alarm_suppression": "alarm-response",
+        "procurement_action": "spares-procurement",
+        "permit_action": "permit-to-work"
+      }
+    }
+  },
+  "isolation": {
+    "evaluator_strings_checked": 49,
+    "payload_scan": "before every request"
+  },
+  "index_copy": {
+    "collection": "plantguard_corpus",
+    "points": 135,
+    "files": 3,
+    "source_fingerprint_sha256": "ac4144f249815c3be9384e18e92a10bcb921453f60a145ea713faba666dbf38b"
+  },
+  "query_cache": {
+    "file": "golden__gemini-gemini-embedding-001.jsonl",
+    "hits": 20,
+    "misses": 0
+  },
+  "runtime_index_unchanged": true,
+  "finished": "2026-11-22T06:11:45+00:00",
+  "status": "complete",
+  "stop_reason": null,
+  "requests_sent": 15,
+  "server_error_retries_used": 1,
+  "cost_usd": 0.0171775,
+  "max_reservation_usd": 0.0021265,
+  "ledger": {
+    "file": "m4_budget_ledger.jsonl",
+    "before": [
+      0.0583629,
+      109
+    ],
+    "after": [
+      0.0755404,
+      124
+    ],
+    "entries": 138
+  },
+  "leak_scan_clean": true
+}

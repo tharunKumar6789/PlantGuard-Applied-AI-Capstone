@@ -146,6 +146,15 @@ cases. 26 requests, $0.0280599, leak scan clean. Comparison on the 33 cases both
 
 Selected and frozen: hybrid + rerank (CP6 review, design §25).
 
+**Checkable from committed files (2026-12-12, M4.C5 remediation).** Both runs' folders are now tracked, and
+`scripts/compare_rag_runs.py` regenerates this comparison from their `metrics.json` and `per_case.jsonl`
+(`evaluation/reports/rag_eval/m4_baseline_vs_change/comparison.md`, section 3; same 33 cases: 26/33 vs 29/33,
+3 vs 0 ambiguous questions answered). What the per-case data shows: dense-only answered three ambiguous questions
+instead of clarifying (pump RAG-DEV-023 and RAG-DEV-028, chiller RAG-DEV-024) and abstained on oven question
+RAG-DEV-013, where the lockout/tagout SOP ranked above the oven manual. In neither run did another asset's manual
+rank first for a pump or press question, so the gain is in clarification and evidence choice, not in fixing a
+wrong pump or press manual. Hybrid + rerank in turn abstained on RAG-DEV-014 (pump), which dense-only answered.
+
 ## 11. CP7 golden retrieval (OFFLINE-REAL-VECTORS; 16 cases with `must_cite`, top 8)
 
 Run `20261122T060936Z_R-golden` on the 20 real golden query vectors (E1-golden, REAL, 20 requests, $0.0001092):
@@ -160,6 +169,12 @@ Run `20261122T060936Z_R-golden` on the 20 real golden query vectors (E1-golden, 
 
 Correct manual first (frozen pipeline, the 11 cases whose `must_cite` names exactly one manual): **11/11**. The one
 multi-hop miss is EV-903 (permit standard outside the top 8).
+
+Recomputed from the committed per-case file (2026-12-12; `m4_baseline_vs_change/comparison.md` section 1): 11/11
+means the first asset manual in the ranking is the one manual named by `must_cite`. Dense, hybrid and BM25 also
+score 11/11, so on the golden set the change does not alter which manual comes first; its golden gains are Hit@5
+(15/16 to 16/16), Recall@8 (0.906 to 0.938) and MRR (0.875 to 0.896). The golden set has no `expected_asset_code`,
+so the run's own `correct_manual_first` field reads 0/0.
 
 ## 12. CP7 golden answers (REAL) — run `20261122T061013Z_A2`
 
@@ -251,7 +266,7 @@ the 5 s pacing and retry waits. Local retrieval latency: §3.
 |---|---|---|---|
 | Hybrid retrieval tested | §3, §11 (CP3, R-golden; real vectors) | Dev Recall@8 0.929 hybrid; golden Hit@5 15/16 hybrid, 16/16 with rerank | PASS |
 | Reranking tested | §3, §11 | Best Hit@5 / Recall@8 on dev (27/28, 0.964) and golden (16/16, 0.938) | PASS |
-| Correct asset manual found (§6.5) | §3, §11 | Manual first 16/16 dev, 11/11 golden | PASS |
+| Correct asset manual found (§6.5) | §3, §11 | Manual first 16/16 dev (dense 15/16), 11/11 golden (every configuration 11/11; recomputed in `m4_baseline_vs_change`) | PASS |
 | Grounded answers evaluated (§6.5) | §9, §12 (real Gemini) | Dev 14/14 answers with all facts; golden 9 correct, 5 partial, 6 safe misses, 0 unsupported | PASS (tested and measured; quality limits in §16) |
 | Grounded citations tested | §5, §9, §12 | Citation precision 0.974 dev / 0.900 golden; recall 0.810 / 0.531 | PASS (tested; golden recall low) |
 | Abstention tested | §6, §9, §12 | Abstention recall 1.00 dev and golden; precision 0.909 dev / 0.538 golden | PASS (tested; over-abstention on golden) |
@@ -272,13 +287,16 @@ committed at M8 (project rule); (3) the mapping is checked against the official 
 python -m evaluation.p6.harness plan                                     # estimates only
 python -m evaluation.rag_answer_eval --out evaluation/reports/<dir>      # offline answer and injection evaluation
 python -m evaluation.pdf_ingestion_eval --out evaluation/reports/<dir>   # offline PDF evaluation
+python scripts/compare_rag_runs.py                                       # baseline vs change, from committed run files
 # Live runs (each needs explicit approval, a fresh approval ID and run caps; golden runs also need frozen_config.json):
 # python -m evaluation.p6.harness live --run NAME --live --approval-id ID --max-requests N --max-cost-usd X
 # with PLANTGUARD_P6_LIVE_RUN=NAME set for that command only
 ```
 
 Evidence: `evaluation/reports/rag_eval/<run id>/` (manifest, requests, per-case results, metrics, summary, leak scan),
-`m4_budget_ledger.jsonl` (hash-chained), `frozen_config.json`. Records: `docs/m4_phase0_design.md` §13–§27,
+`m4_budget_ledger.jsonl` (hash-chained), `frozen_config.json`. Committed since 2026-12-12 (M4.C5): the folders of
+R-dev-CP3, A1-main (`20261120T062712Z`), A1-cmp, R-golden and A2, `frozen_config.json`, and the generated
+`m4_baseline_vs_change/` comparison. Records: `docs/m4_phase0_design.md` §13–§27,
 `docs/milestone_checklist.md`, `docs/milestone_tracker.md`.
 
 ## 18. M8 final evaluation — frozen 20-scenario set (OFFLINE-FAKE models, 2026-11-26)

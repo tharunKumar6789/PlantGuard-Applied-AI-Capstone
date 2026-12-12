@@ -1,0 +1,44 @@
+{
+  "bm25": {
+    "correct_manual_first": "0/0",
+    "hit@1": "13/16",
+    "hit@5": "16/16",
+    "recall@8": 0.938,
+    "mrr": 0.896,
+    "multi_hop_full": "4/5"
+  },
+  "dense": {
+    "correct_manual_first": "0/0",
+    "hit@1": "13/16",
+    "hit@5": "15/16",
+    "recall@8": 0.906,
+    "mrr": 0.875,
+    "multi_hop_full": "4/5"
+  },
+  "hybrid": {
+    "correct_manual_first": "0/0",
+    "hit@1": "13/16",
+    "hit@5": "15/16",
+    "recall@8": 0.906,
+    "mrr": 0.875,
+    "multi_hop_full": "4/5"
+  },
+  "hybrid_rerank": {
+    "correct_manual_first": "0/0",
+    "hit@1": "13/16",
+    "hit@5": "16/16",
+    "recall@8": 0.938,
+    "mrr": 0.896,
+    "multi_hop_full": "4/5"
+  },
+  "best_dense_score": {
+    "answerable": {
+      "min": 0.6927,
+      "max": 0.7791
+    },
+    "not_answerable": {
+      "min": 0.6916,
+      "max": 0.7548
+    }
+  }
+}

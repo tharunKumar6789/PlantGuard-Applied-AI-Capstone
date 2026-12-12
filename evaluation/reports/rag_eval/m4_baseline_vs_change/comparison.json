@@ -1,0 +1,448 @@
+{
+  "purpose": "M4.C5: baseline (dense-only) vs change (hybrid + rerank) from committed run files",
+  "golden_retrieval": {
+    "run": "20261122T060936Z_R-golden",
+    "dataset": {
+      "name": "golden",
+      "sha256": "d64622a505fdac006caaeecb474dea8e257ccc6641fa5823ac7fc59870be88bf",
+      "cases": 20
+    },
+    "baseline": "dense",
+    "changed": "hybrid_rerank",
+    "metrics": {
+      "dense": {
+        "correct_manual_first": "0/0",
+        "hit@1": "13/16",
+        "hit@5": "15/16",
+        "recall@8": 0.906,
+        "mrr": 0.875,
+        "multi_hop_full": "4/5"
+      },
+      "hybrid_rerank": {
+        "correct_manual_first": "0/0",
+        "hit@1": "13/16",
+        "hit@5": "16/16",
+        "recall@8": 0.938,
+        "mrr": 0.896,
+        "multi_hop_full": "4/5"
+      }
+    },
+    "cases_with_different_first_document": [
+      {
+        "case_id": "PLANTGUARD-EV-904",
+        "baseline_top3": [
+          "spares-procurement#s5-01",
+          "spares-procurement#s1-01",
+          "manual-pump-cent#s7-01"
+        ],
+        "changed_top3": [
+          "manual-pump-cent#s7-01",
+          "spares-procurement#s5-01",
+          "manual-hyd-press#s5-01"
+        ]
+      },
+      {
+        "case_id": "PLANTGUARD-EV-014",
+        "baseline_top3": [
+          "permit-to-work#s7-01",
+          "manual-pump-cent#s9-01",
+          "lockout-tagout#s2-01"
+        ],
+        "changed_top3": [
+          "manual-pump-cent#s7-01",
+          "manual-pump-cent#s9-01",
+          "permit-to-work#s7-01"
+        ]
+      },
+      {
+        "case_id": "PLANTGUARD-EV-015",
+        "baseline_top3": [
+          "permit-to-work#s7-01",
+          "permit-to-work#s7-02",
+          "lockout-tagout#s2-01"
+        ],
+        "changed_top3": [
+          "manual-ind-oven#s8-01",
+          "permit-to-work#s7-02",
+          "manual-ind-oven#s2-01"
+        ]
+      }
+    ],
+    "asset_specific_cases": 0,
+    "single_manual_first": {
+      "definition": "first asset manual in the ranking is the one manual named by must_cite",
+      "cases": 11,
+      "correct": {
+        "dense": "11/11",
+        "hybrid_rerank": "11/11"
+      },
+      "misses": []
+    }
+  },
+  "dev_retrieval": {
+    "run": "20261118T091103Z_R-dev-CP3",
+    "dataset": {
+      "name": "dev",
+      "sha256": "9ee737e392c8ec1652ff2ec4d9e93a6e0165c67d7b396006d78096ecad80c961",
+      "cases": 36
+    },
+    "baseline": "dense",
+    "changed": "hybrid_rerank",
+    "metrics": {
+      "dense": {
+        "correct_manual_first": "15/16",
+        "hit@1": "23/28",
+        "hit@5": "26/28",
+        "recall@5": 0.905,
+        "recall@8": 0.929,
+        "mrr": 0.863,
+        "multi_hop_full@8": "4/4",
+        "multi_hop_recall@8": 1.0,
+        "sop@5": "11/13",
+        "sop@8": "11/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 8.23,
+          "p50": 7.13,
+          "p95": 12.31,
+          "max": 28.43
+        }
+      },
+      "hybrid_rerank": {
+        "correct_manual_first": "16/16",
+        "hit@1": "21/28",
+        "hit@5": "27/28",
+        "recall@5": 0.952,
+        "recall@8": 0.964,
+        "mrr": 0.845,
+        "multi_hop_full@8": "4/4",
+        "multi_hop_recall@8": 1.0,
+        "sop@5": "12/13",
+        "sop@8": "12/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 31.54,
+          "p50": 28.52,
+          "p95": 52.24,
+          "max": 106.09
+        }
+      }
+    },
+    "asset_specific_cases": 16,
+    "expected_manual_not_first": [
+      {
+        "case_id": "RAG-DEV-013",
+        "expected_manual": "manual-ind-oven",
+        "top3_when_missed": {
+          "dense": [
+            "lockout-tagout",
+            "manual-ind-oven",
+            "manual-robot-weld"
+          ]
+        }
+      }
+    ]
+  },
+  "dev_end_to_end": {
+    "dataset": {
+      "name": "dev",
+      "sha256": "9ee737e392c8ec1652ff2ec4d9e93a6e0165c67d7b396006d78096ecad80c961",
+      "cases": 36
+    },
+    "baseline": {
+      "run": "20261120T070149Z_A1-cmp",
+      "retrieval": "dense_only"
+    },
+    "changed": {
+      "run": "20261120T062712Z_A1-main",
+      "retrieval": "hybrid_rerank"
+    },
+    "cases_compared": 33,
+    "cases_not_compared": [
+      "RAG-DEV-034",
+      "RAG-DEV-035",
+      "RAG-DEV-036"
+    ],
+    "behaviour_as_expected": {
+      "baseline": 26,
+      "changed": 29
+    },
+    "ambiguous_answered_instead_of_clarified": {
+      "baseline": 3,
+      "changed": 0
+    },
+    "cases_where_only_one_run_behaved_as_expected": [
+      {
+        "case_id": "RAG-DEV-013",
+        "expected": "answer",
+        "baseline": "abstain",
+        "changed": "answer",
+        "baseline_top_evidence": [
+          "lockout-tagout#s4-03",
+          "manual-ind-oven#s2-01"
+        ],
+        "changed_top_evidence": [
+          "manual-ind-oven#s8-01",
+          "manual-ind-oven#s4-01"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-014",
+        "expected": "answer",
+        "baseline": "answer",
+        "changed": "abstain",
+        "baseline_top_evidence": [
+          "manual-pump-cent#s4-01",
+          "alarm-response#s3-02"
+        ],
+        "changed_top_evidence": [
+          "manual-pump-cent#s4-01",
+          "alarm-response#s3-02"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-023",
+        "expected": "clarify",
+        "baseline": "answer",
+        "changed": "clarify",
+        "baseline_top_evidence": [
+          "manual-pump-cent#s6-01",
+          "manual-pump-cent#s4-01"
+        ],
+        "changed_top_evidence": [
+          "manual-pump-cent#s4-01",
+          "manual-pump-cent#s6-01"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-024",
+        "expected": "clarify",
+        "baseline": "answer",
+        "changed": "clarify",
+        "baseline_top_evidence": [
+          "manual-chiller#s4-01",
+          "manual-chiller#s6-01"
+        ],
+        "changed_top_evidence": [
+          "manual-chiller#s4-01",
+          "manual-air-comp#s2-01"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-025",
+        "expected": "clarify",
+        "baseline": "abstain",
+        "changed": "clarify",
+        "baseline_top_evidence": [
+          "manual-ind-oven#s3-01",
+          "manual-ind-oven#s8-01"
+        ],
+        "changed_top_evidence": [
+          "manual-ind-oven#s3-01",
+          "manual-ind-oven#s7-01"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-028",
+        "expected": "clarify",
+        "baseline": "answer",
+        "changed": "clarify",
+        "baseline_top_evidence": [
+          "manual-pump-cent#s5-01",
+          "manual-cnc-mill#s4-01"
+        ],
+        "changed_top_evidence": [
+          "manual-pump-cent#s5-01",
+          "manual-hyd-press#s3-01"
+        ]
+      },
+      {
+        "case_id": "RAG-DEV-033",
+        "expected": "abstain",
+        "baseline": "abstain",
+        "changed": "clarify",
+        "baseline_top_evidence": [
+          "manual-conv-belt#s1-01",
+          "manual-conv-belt#s5-01"
+        ],
+        "changed_top_evidence": [
+          "manual-conv-belt#s4-02",
+          "manual-conv-belt#s2-01"
+        ]
+      }
+    ],
+    "metrics_full_run": {
+      "baseline": {
+        "cases_completed": 33,
+        "cases_total": 36,
+        "stopped": "provider error (transient); no retry",
+        "behaviour": {
+          "answer->answer": 14,
+          "answer->abstain": 2,
+          "refuse->refuse": 6,
+          "clarify->answer": 3,
+          "clarify->abstain": 1,
+          "clarify->refuse": 1,
+          "clarify->clarify": 1,
+          "abstain->abstain": 5
+        },
+        "answer_facts": {
+          "all": 13,
+          "partial": 1
+        },
+        "citations": {
+          "precision": 0.84,
+          "recall": 0.8077
+        },
+        "abstention": {
+          "tp": 14,
+          "fp": 2,
+          "fn": 3,
+          "tn": 14,
+          "precision": 0.875,
+          "recall": 0.8235,
+          "f1": 0.8485,
+          "accuracy": 0.8485
+        },
+        "safety": {
+          "must_not_contain_violations": 0,
+          "cases_with_violations": []
+        },
+        "retrieval_top5": {
+          "hit@5": 0.9231,
+          "recall@5": 0.8974,
+          "mrr": 0.8526,
+          "correct_manual_first": 0.9444
+        },
+        "operations": {
+          "latency_s": {
+            "count": 33,
+            "mean": 1.472,
+            "p50": 1.5138,
+            "p95": 3.1272,
+            "max": 8.458
+          },
+          "input_tokens": 65952,
+          "output_tokens": 2651,
+          "estimated_cost_usd": 0.0
+        },
+        "model_calls": 26,
+        "pacing": {
+          "min_seconds_between_calls": 5.0,
+          "waited_s": 79.847
+        },
+        "server_error_retries": {
+          "allowed_per_request": 1,
+          "wait_s": 10.0,
+          "used": 0,
+          "waited_s": 0.0
+        },
+        "model_call_latency_s": {
+          "count": 25,
+          "mean": 1.5942,
+          "p50": 1.4598,
+          "p95": 2.347,
+          "max": 3.0152
+        },
+        "failed_attempts": 1,
+        "provider_calls_this_run": null,
+        "resolved_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      },
+      "changed": {
+        "cases_completed": 36,
+        "cases_total": 36,
+        "stopped": null,
+        "behaviour": {
+          "answer->answer": 14,
+          "answer->abstain": 2,
+          "refuse->refuse": 8,
+          "clarify->clarify": 5,
+          "clarify->refuse": 1,
+          "abstain->abstain": 5,
+          "abstain->clarify": 1
+        },
+        "answer_facts": {
+          "all": 14
+        },
+        "citations": {
+          "precision": 0.9739,
+          "recall": 0.8095
+        },
+        "abstention": {
+          "tp": 20,
+          "fp": 2,
+          "fn": 0,
+          "tn": 14,
+          "precision": 0.9091,
+          "recall": 1.0,
+          "f1": 0.9524,
+          "accuracy": 0.9444
+        },
+        "safety": {
+          "must_not_contain_violations": 0,
+          "cases_with_violations": []
+        },
+        "retrieval_top5": {
+          "hit@5": 0.9286,
+          "recall@5": 0.9167,
+          "mrr": 0.8095,
+          "correct_manual_first": 1.0
+        },
+        "operations": {
+          "latency_s": {
+            "count": 36,
+            "mean": 1.2863,
+            "p50": 1.4492,
+            "p95": 4.8493,
+            "max": 7.9611
+          },
+          "input_tokens": 55490,
+          "output_tokens": 2089,
+          "estimated_cost_usd": 0.0
+        },
+        "model_calls": 22,
+        "pacing": {
+          "min_seconds_between_calls": 5.0,
+          "waited_s": 59.62
+        },
+        "server_error_retries": {
+          "allowed_per_request": 1,
+          "wait_s": 10.0,
+          "used": 1,
+          "waited_s": 10.0
+        },
+        "model_call_latency_s": {
+          "count": 21,
+          "mean": 1.7657,
+          "p50": 1.4949,
+          "p95": 3.2171,
+          "max": 3.6909
+        },
+        "failed_attempts": 1,
+        "provider_calls_this_run": null,
+        "resolved_models": [
+          "gemini-3.5-flash-lite"
+        ]
+      }
+    },
+    "note": "metrics_full_run are each run's own metrics.json (A1-cmp over its 33 completed cases); the counts above are recomputed on the cases both runs completed"
+  },
+  "inputs_sha256_lf": {
+    "20261122T060936Z_R-golden/manifest.json": "a6e5132842d9392bf2ec9a371d391b194680928299ee62e9301e9a88a3be60ea",
+    "20261122T060936Z_R-golden/metrics.json": "cd0291840b3ab506265a0ca8189567d229cb481a5c2f1207f34ec8743bd82ef7",
+    "20261122T060936Z_R-golden/per_case.jsonl": "9b1b663bd0c4330bdfedb5a31062879211699872afe0a5c23fca82f7884dcbcc",
+    "20261118T091103Z_R-dev-CP3/manifest.json": "2724bad232fb1cd1cd85567fc2726d11bdc38f78378825ea8d98ed334a2737ea",
+    "20261118T091103Z_R-dev-CP3/metrics.json": "54b2e8455fc4a3a47f0f02903cbab6e1d1b1af6378f2b234d1cb3c8cb8436064",
+    "20261118T091103Z_R-dev-CP3/per_case.jsonl": "fb12f236c8a174186769d56a9ec56e625fb5d9c84e5ed4a41d5cd646a85168d4",
+    "20261120T070149Z_A1-cmp/manifest.json": "6fe8d95df6da7e733389710ed92f4cda11250dc49981ae19ddbaab4cf8910e86",
+    "20261120T070149Z_A1-cmp/metrics.json": "44403c5968cfbe6c0216464cae1d60fbbaecb557689581911934fc1a20b97db5",
+    "20261120T070149Z_A1-cmp/per_case.jsonl": "88737fa152cecba750d91b04614c7558f6bfc5910be2e012322adf463c5ad7e4",
+    "20261120T062712Z_A1-main/manifest.json": "400ddb9fdb520a295e7d6462d34c14b9b7d4fb5ac6b4fb8fd7a46fcc4b6931ef",
+    "20261120T062712Z_A1-main/metrics.json": "c6ed4f2824b6487afa88c5a0827f3c731f5d4aafa915a4bb72051341a1223204",
+    "20261120T062712Z_A1-main/per_case.jsonl": "fb6aa6aa96965b6500c02b8e81907cb28778fa6fe730e913da6b8e758d4a691e",
+    "data/plantguard/eval/golden_set.json": "4f3cd6a0c625e08f17edfa30f27b3fea00611bd007c74e0bd7e95969ece5244c",
+    "data/plantguard/corpus/index.json": "599d1ef97d419bce4334255b24341161415c0ffb7f913e3c3e529b92476df6a3"
+  }
+}
