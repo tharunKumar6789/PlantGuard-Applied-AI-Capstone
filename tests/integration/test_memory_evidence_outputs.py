@@ -73,9 +73,18 @@ def test_fake_run_writes_fingerprint_export_and_markdown_transcript(tmp_path):
     assert export_text == (second / "store_export.json").read_text(encoding="utf-8")
     export = json.loads(export_text)
     assert export["sessions"] == {"P1": "test-user-a", "P2": "test-user-a", "P3": "test-user-a", "P4": "test-user-b",
-                                  "P5": "test-user-a"}
+                                  "P5": "test-user-a", "P6": "test-user-c"}
+    # P5N and P5R open no session of their own: each resumes P5's session in a new process (T9 controls).
+    state = json.loads((first / "state.json").read_text(encoding="utf-8"))
+    assert state["resumed"] == {"P5N": state["sessions"]["P5"], "P5R": state["sessions"]["P5"]}
     assert export["seed_fingerprint"]["plant_seed_sha256"] == stored
-    (pair,) = export["supersessions"]
+    procedure_pair, pair = export["supersessions"]  # T6: the note's version 2 (P1), then T7: the changed fact (P2)
+    assert (procedure_pair["old"]["content"], procedure_pair["old"]["status"], procedure_pair["old"]["version"],
+            procedure_pair["old"]["session"]) == ("Lockout/tagout steps before any pump maintenance (3 steps)",
+                                                  "superseded", 1, "P1")
+    assert (procedure_pair["new"]["content"], procedure_pair["new"]["status"], procedure_pair["new"]["version"],
+            procedure_pair["new"]["session"]) == ("Lockout/tagout steps before any pump maintenance (4 steps)",
+                                                  "active", 2, "P1")
     assert (pair["subject"], pair["old"]["content"], pair["old"]["status"], pair["old"]["session"]) == (
         "P-101", "P-101 criticality: critical asset", "superseded", "P1")
     assert (pair["new"]["content"], pair["new"]["status"], pair["new"]["version"], pair["new"]["session"]) == (
@@ -89,7 +98,7 @@ def test_fake_run_writes_fingerprint_export_and_markdown_transcript(tmp_path):
 
     # 3. Markdown transcript: generated from the JSONL, which is kept; T1-T9 each have a section.
     entries = [json.loads(line) for line in (first / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(entries) == 28
+    assert len(entries) == 37
     md = (first / "transcript.md").read_text(encoding="utf-8")
     verdicts = json.loads((first / "verdicts.json").read_text(encoding="utf-8"))
     for test in [f"T{i}" for i in range(1, 10)]:
@@ -119,7 +128,7 @@ def test_reset_run_export_excludes_the_previous_runs_change_log(tmp_path):
         total = conn.execute("SELECT count(*) FROM memory_changes WHERE namespace = 'user'").fetchone()[0]
     assert deleted == len(fresh["records"]) and total > len(after["change_log"])
     # ... but the export lists only the current run's changes, exactly as after a fresh run.
-    assert {c["session"] for c in after["change_log"]} <= {"P1", "P2", "P3", "P4", "P5"}
+    assert {c["session"] for c in after["change_log"]} <= {"P1", "P2", "P3", "P4", "P5", "P6"}
     assert all(c["action"] != "delete" and c["memory"] != "deleted-or-other" for c in after["change_log"])
     assert after == fresh
 

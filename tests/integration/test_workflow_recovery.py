@@ -42,11 +42,19 @@ def tree(path):
     return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
 
 
+def memory_dir_state(folder):
+    """The memory folder without SQLite's empty WAL side files. A mode=ro reader of a WAL database creates an empty
+    -wal and a -shm (the WAL index) on its first open and cannot remove them; only a read-write close does. They hold
+    no data. A -wal with frames would hold a write, so it stays in the comparison."""
+    return [(name, size) for name, size in tree(folder)
+            if not (name.endswith("-shm") or (name.endswith("-wal") and size == 0))]
+
+
 @pytest.fixture(scope="module", autouse=True)
 def production_folders_are_untouched():
-    before = (hashlib.sha256(MEMORY_DB.read_bytes()).hexdigest(), tree(OUTPUTS), tree(CHECKPOINTS), tree(MEMORY_DB.parent))
+    before = (hashlib.sha256(MEMORY_DB.read_bytes()).hexdigest(), tree(OUTPUTS), tree(CHECKPOINTS), memory_dir_state(MEMORY_DB.parent))
     yield
-    assert (hashlib.sha256(MEMORY_DB.read_bytes()).hexdigest(), tree(OUTPUTS), tree(CHECKPOINTS), tree(MEMORY_DB.parent)) == before
+    assert (hashlib.sha256(MEMORY_DB.read_bytes()).hexdigest(), tree(OUTPUTS), tree(CHECKPOINTS), memory_dir_state(MEMORY_DB.parent)) == before
 
 
 # ---------------------------------------------------------------- process helpers

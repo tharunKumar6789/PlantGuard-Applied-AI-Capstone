@@ -286,7 +286,7 @@ def test_markdown_states_which_processes_ran_when_a_run_stops_early():
     md = runner.render_transcript_markdown(entries, manifest, {})
     assert "Processes with answered turns: P1; each was started as a separate Python process." in md
     assert ("The run stopped early (request cap 1 reached). Skipped turns: 1. "
-            "Processes with no transcript entries: P3, P4, P5.") in md
+            "Processes with no transcript entries: P3, P4, P5, P5N, P5R, P6.") in md
     complete = runner.render_transcript_markdown(entries[:1], {**manifest, "stopped": None}, {})
     assert "stopped early" not in complete
 

@@ -1,0 +1,97 @@
+{
+  "scenario": "C1 compact() twice: FTS optimize, WAL checkpoint (TRUNCATE), VACUUM, checkpoint",
+  "what_compaction_is": "physical storage maintenance only: it changes no record, summary or recall result; it is not summarisation and not deletion (deletion happens before it)",
+  "before": {
+    "counts": {
+      "schema_meta": 3,
+      "users": 3,
+      "sessions": 5,
+      "session_messages": 20,
+      "memory_records": 451,
+      "procedure_steps": 20,
+      "procedure_triggers": 8,
+      "memory_changes": 482
+    },
+    "table_sha256": {
+      "schema_meta": "1f6626ddf31e518cfec1b9ba78e9ca9a059419a1ea005321ffdba198fdfdee4f",
+      "users": "3720d3c562b11b333ef4bd930ac15b4d0f6a8c2f6fb0056c7fa9a58d1a6d6c25",
+      "sessions": "429f36bf3634d829c803007b653a5aebbd235d4c662665ff67069746afe98206",
+      "session_messages": "45e1dc842716d82173bdeca2c76c795ac82c95bfd8ede1326a7db1fbc3d035ce",
+      "memory_records": "cf16b2b60bfe71e518209d987be56c95085a83e7293b19a29bf4fefc66d2a8d6",
+      "procedure_steps": "23b7faf37f389258f339f655ec46704817917fd6f1e6259529b05da1f47a2f61",
+      "procedure_triggers": "917f8d4b7f7076850dd714d01048be9491610d1f6414816c5a831a5f4a273dbb",
+      "memory_changes": "0fb9f2179419343d75a02bf5a078b71a83782d71b739057dd3f237dd09047f32"
+    },
+    "recall_sha256": {
+      "user_a": "660cdab55e9dc1070b88e0002eb2f6e9bf2633e4a7e4e22a59156fc2e31daf0c",
+      "user_b": "10636ae0adfa0b484779ec971458561e6251b64ea74efe8bd7f9104abe6a7540",
+      "plant": "659df6ddf454bb16d622a2d91bfa8e84bef419f4b37e309089e8a6b2abaae025"
+    }
+  },
+  "runs": [
+    {
+      "run": 1,
+      "free_pages_before": 3,
+      "free_pages_after": 0,
+      "freelist_pragma_before": 3,
+      "counts": {
+        "schema_meta": 3,
+        "users": 3,
+        "sessions": 5,
+        "session_messages": 20,
+        "memory_records": 451,
+        "procedure_steps": 20,
+        "procedure_triggers": 8,
+        "memory_changes": 482
+      },
+      "all_sha256_equal_to_before": true,
+      "recall_equal_to_before": true,
+      "state_unchanged_by_recall": true,
+      "integrity": {
+        "sqlite_integrity_ok": true,
+        "foreign_keys_ok": true,
+        "fts_integrity_ok": true
+      },
+      "wal_bytes_after": 0
+    },
+    {
+      "run": 2,
+      "free_pages_before": 0,
+      "free_pages_after": 0,
+      "freelist_pragma_before": 0,
+      "counts": {
+        "schema_meta": 3,
+        "users": 3,
+        "sessions": 5,
+        "session_messages": 20,
+        "memory_records": 451,
+        "procedure_steps": 20,
+        "procedure_triggers": 8,
+        "memory_changes": 482
+      },
+      "all_sha256_equal_to_before": true,
+      "recall_equal_to_before": true,
+      "state_unchanged_by_recall": true,
+      "integrity": {
+        "sqlite_integrity_ok": true,
+        "foreign_keys_ok": true,
+        "fts_integrity_ok": true
+      },
+      "wal_bytes_after": 0
+    }
+  ],
+  "result": "PASS",
+  "checks": {
+    "there_were_free_pages_to_compact": true,
+    "free_pages_zero_after_each_run": true,
+    "second_run_has_nothing_to_free": true,
+    "records_and_tables_unchanged": true,
+    "counts_unchanged": true,
+    "recall_unchanged_for_a_b_and_plant": true,
+    "recall_results_not_empty": true,
+    "integrity_ok_after_each_run": true,
+    "wal_empty_after_each_run": true,
+    "runs_consistent": true
+  },
+  "failed": []
+}

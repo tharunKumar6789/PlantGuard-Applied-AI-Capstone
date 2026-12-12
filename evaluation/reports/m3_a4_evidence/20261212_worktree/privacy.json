@@ -1,0 +1,58 @@
+{
+  "scenario": "I1 PII rejection, summary minimisation, logs, admin CLI safeguards",
+  "write_results": {
+    "fact_with_email": {
+      "status": "rejected",
+      "reason": "pii"
+    },
+    "event_with_phone": {
+      "status": "rejected",
+      "reason": "pii"
+    },
+    "procedure_step_with_email": {
+      "status": "rejected",
+      "reason": "pii"
+    },
+    "procedure_name_with_id_number": {
+      "status": "rejected",
+      "reason": "pii"
+    }
+  },
+  "findings_not_assertions": {
+    "session_messages_store_emails_verbatim": true,
+    "in_prompt_extractive_digest_keeps_number_bearing_pii_sentences": true,
+    "redact_function_scope": "secrets and file paths only; emails and phone numbers are not redacted",
+    "admin_authentication": "none: scripts/memory_admin.py has no authentication or role check; it relies on file-system access, the user-ID format check and --yes"
+  },
+  "admin_cli": {
+    "invalid_id_exit_code": 2,
+    "preview_exit_code": 0,
+    "unknown_user_exit_code": 0,
+    "delete_exit_code": 0,
+    "delete_counts": {
+      "records": 11,
+      "sessions": 2,
+      "messages": 10,
+      "users": 1
+    }
+  },
+  "result": "PASS",
+  "checks": {
+    "pii_rejected:fact_with_email": true,
+    "pii_rejected:event_with_phone": true,
+    "pii_rejected:procedure_step_with_email": true,
+    "pii_rejected:procedure_name_with_id_number": true,
+    "no_record_stored_from_pii_writes": true,
+    "stored_session_summary_drops_pii_question": true,
+    "change_log_has_no_raw_user_id": true,
+    "audit_log_has_no_raw_user_id_or_pii": true,
+    "audit_log_uses_owner_hash": true,
+    "cli_rejects_invalid_user_id": true,
+    "cli_without_yes_only_previews": true,
+    "cli_unknown_user_changes_nothing": true,
+    "cli_with_yes_deletes_and_reports_counts_only": true,
+    "cli_output_has_no_raw_id_or_text": true,
+    "cli_audit_has_compaction_and_no_raw_id": true
+  },
+  "failed": []
+}

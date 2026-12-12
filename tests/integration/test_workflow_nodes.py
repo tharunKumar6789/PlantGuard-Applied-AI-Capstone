@@ -51,10 +51,18 @@ def tree(path):
     return sorted((p.relative_to(path).as_posix(), p.stat().st_size) for p in Path(path).rglob("*") if p.is_file())
 
 
+def memory_dir_state(folder):
+    """The memory folder without SQLite's empty WAL side files. A mode=ro reader of a WAL database creates an empty
+    -wal and a -shm (the WAL index) on its first open and cannot remove them; only a read-write close does. They hold
+    no data. A -wal with frames would hold a write, so it stays in the comparison."""
+    return [(name, size) for name, size in tree(folder)
+            if not (name.endswith("-shm") or (name.endswith("-wal") and size == 0))]
+
+
 @pytest.fixture(scope="module", autouse=True)
 def nothing_is_written_and_no_network():
     before = {"memory": sha(MEMORY_DB), "outputs": tree(OUTPUTS), "index": tree(REAL_INDEX.path),
-              "mock": tree(ROOT / "runtime/mock_api"), "memory_dir": tree(MEMORY_DB.parent)}
+              "mock": tree(ROOT / "runtime/mock_api"), "memory_dir": memory_dir_state(MEMORY_DB.parent)}
     original_connect, original_create = socket.socket.connect, socket.create_connection
 
     def refuse(*args, **kwargs):
@@ -65,7 +73,7 @@ def nothing_is_written_and_no_network():
     yield
     socket.socket.connect, socket.create_connection = original_connect, original_create
     after = {"memory": sha(MEMORY_DB), "outputs": tree(OUTPUTS), "index": tree(REAL_INDEX.path),
-             "mock": tree(ROOT / "runtime/mock_api"), "memory_dir": tree(MEMORY_DB.parent)}
+             "mock": tree(ROOT / "runtime/mock_api"), "memory_dir": memory_dir_state(MEMORY_DB.parent)}
     assert after == before  # no memory write, no action record, no review request, no index change
     review_store = review_store_path(SETTINGS)
     assert ("human_review_requests.jsonl" in {name for name, _ in before["outputs"]}) == review_store.exists()  # not created here

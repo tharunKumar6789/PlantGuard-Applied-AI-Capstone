@@ -1,0 +1,209 @@
+{
+  "configs": {
+    "bm25": {
+      "correct_manual_first": "16/16",
+      "hit@1": "22/28",
+      "hit@5": "24/28",
+      "recall@5": 0.81,
+      "recall@8": 0.821,
+      "mrr": 0.815,
+      "multi_hop_full@8": "2/4",
+      "multi_hop_recall@8": 0.75,
+      "sop@5": "7/13",
+      "sop@8": "7/13",
+      "latency_ms": {
+        "count": 36,
+        "mean": 0.99,
+        "p50": 0.93,
+        "p95": 1.5,
+        "max": 1.57
+      }
+    },
+    "dense": {
+      "correct_manual_first": "15/16",
+      "hit@1": "23/28",
+      "hit@5": "26/28",
+      "recall@5": 0.905,
+      "recall@8": 0.929,
+      "mrr": 0.863,
+      "multi_hop_full@8": "4/4",
+      "multi_hop_recall@8": 1.0,
+      "sop@5": "11/13",
+      "sop@8": "11/13",
+      "latency_ms": {
+        "count": 36,
+        "mean": 3.67,
+        "p50": 3.64,
+        "p95": 4.04,
+        "max": 4.64
+      }
+    },
+    "hybrid": {
+      "correct_manual_first": "16/16",
+      "hit@1": "21/28",
+      "hit@5": "26/28",
+      "recall@5": 0.899,
+      "recall@8": 0.929,
+      "mrr": 0.827,
+      "multi_hop_full@8": "4/4",
+      "multi_hop_recall@8": 1.0,
+      "sop@5": "10/13",
+      "sop@8": "11/13",
+      "latency_ms": {
+        "count": 36,
+        "mean": 4.39,
+        "p50": 4.32,
+        "p95": 5.14,
+        "max": 6.11
+      }
+    },
+    "hybrid_rerank": {
+      "correct_manual_first": "16/16",
+      "hit@1": "21/28",
+      "hit@5": "27/28",
+      "recall@5": 0.952,
+      "recall@8": 0.964,
+      "mrr": 0.845,
+      "multi_hop_full@8": "4/4",
+      "multi_hop_recall@8": 1.0,
+      "sop@5": "12/13",
+      "sop@8": "12/13",
+      "latency_ms": {
+        "count": 36,
+        "mean": 10.65,
+        "p50": 10.67,
+        "p95": 11.84,
+        "max": 12.55
+      }
+    }
+  },
+  "focus_cases": {
+    "RAG-DEV-013": {
+      "bm25": {
+        "docs": [
+          "manual-ind-oven",
+          "manual-chiller",
+          "manual-air-comp",
+          "manual-pump-cent"
+        ],
+        "first_relevant_rank": 1,
+        "recall@8": 0.5,
+        "missing@8": [
+          "lockout-tagout"
+        ]
+      },
+      "dense": {
+        "docs": [
+          "lockout-tagout",
+          "manual-ind-oven",
+          "manual-robot-weld",
+          "manual-conv-belt"
+        ],
+        "first_relevant_rank": 1,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "hybrid": {
+        "docs": [
+          "manual-ind-oven",
+          "lockout-tagout",
+          "manual-robot-weld"
+        ],
+        "first_relevant_rank": 1,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "hybrid_rerank": {
+        "docs": [
+          "manual-ind-oven",
+          "lockout-tagout",
+          "manual-robot-weld",
+          "manual-hyd-press"
+        ],
+        "first_relevant_rank": 1,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "relevant": [
+        "manual-ind-oven",
+        "lockout-tagout"
+      ]
+    },
+    "RAG-DEV-024": {
+      "bm25": {
+        "docs": [
+          "manual-chiller",
+          "manual-air-comp",
+          "alarm-response",
+          "manual-hyd-press",
+          "manual-pump-cent"
+        ],
+        "first_relevant_rank": 3,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "dense": {
+        "docs": [
+          "manual-chiller",
+          "manual-air-comp",
+          "alarm-response",
+          "manual-hyd-press",
+          "manual-conv-belt"
+        ],
+        "first_relevant_rank": 3,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "hybrid": {
+        "docs": [
+          "manual-chiller",
+          "manual-air-comp",
+          "alarm-response",
+          "manual-hyd-press",
+          "manual-conv-belt"
+        ],
+        "first_relevant_rank": 3,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "hybrid_rerank": {
+        "docs": [
+          "manual-chiller",
+          "manual-air-comp",
+          "alarm-response",
+          "manual-hyd-press",
+          "manual-conv-belt"
+        ],
+        "first_relevant_rank": 3,
+        "recall@8": 1.0,
+        "missing@8": []
+      },
+      "relevant": [
+        "alarm-response"
+      ]
+    }
+  },
+  "weak_evidence_gate": {
+    "min_dense_score": 0.55,
+    "min_lexical_score": 8.0,
+    "answer": {
+      "cases": 16,
+      "best_dense_min": 0.7118,
+      "best_dense_max": 0.8061,
+      "gate_fires": []
+    },
+    "not_answer": {
+      "cases": 20,
+      "best_dense_min": 0.5828,
+      "best_dense_max": 0.7562,
+      "gate_fires": []
+    }
+  },
+  "denominators": {
+    "cases": 36,
+    "with_expected_documents": 28,
+    "asset_manual_first": 16,
+    "multi_hop": 4,
+    "expected_sop_citations": 13
+  }
+}

@@ -44,6 +44,14 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def memory_dir_state(folder):
+    """The memory folder without SQLite's empty WAL side files. A mode=ro reader of a WAL database creates an empty
+    -wal and a -shm (the WAL index) on its first open and cannot remove them; only a read-write close does. They hold
+    no data. A -wal with frames would hold a write, so it stays in the comparison."""
+    return sorted(p.name for p in Path(folder).iterdir()
+                  if not (p.name.endswith("-shm") or (p.name.endswith("-wal") and p.stat().st_size == 0)))
+
+
 def test_reads_active_plant_records_for_the_asset_newest_first(db):
     items = PlantHistoryReader(db).read("VPW-CONV-BELT-01", limit=10)
     assert [i["content"] for i in items] == ["WO-3 closed", "WO-2 closed", "WO-1 closed", "criticality C"]
@@ -107,7 +115,7 @@ def test_an_unreadable_database_and_bad_arguments_are_reported(tmp_path, db):
 @pytest.mark.skipif(not REAL_DB.is_file(), reason="runtime memory database not present")
 def test_real_memory_database_is_read_without_any_change():
     before = sha(REAL_DB)
-    side_files = sorted(p.name for p in REAL_DB.parent.iterdir())
+    side_files = memory_dir_state(REAL_DB.parent)
     reader = PlantHistoryReader.from_config()
     assert reader.database_path.resolve() == REAL_DB.resolve()
     items = reader.read("VPW-CONV-BELT-01", "CONV-BELT", limit=10)
@@ -120,4 +128,4 @@ def test_real_memory_database_is_read_without_any_change():
         assert conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0  # no session was created
     finally:
         conn.close()
-    assert sha(REAL_DB) == before and sorted(p.name for p in REAL_DB.parent.iterdir()) == side_files
+    assert sha(REAL_DB) == before and memory_dir_state(REAL_DB.parent) == side_files

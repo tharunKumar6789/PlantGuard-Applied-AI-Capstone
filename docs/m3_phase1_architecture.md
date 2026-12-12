@@ -2,10 +2,13 @@
 
 > **Historical record.** This is the original Phase 1 design proposal; the status line below describes it at the time it
 > was written. M3 has since been implemented (memory and index code committed in `d7f369b`; evidence hardening in
-> `4ab44b3`). Current status: **PASS (local), pending instructor confirmation.** All C1–C6 and A1–A4 criteria have
-> passing local evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor
-> clarification remain pending. Final course acceptance is subject to instructor confirmation. Live retest of
-> 2026-12-11: `docs/m3_phase4_memory_proposal.md` §22; tracker: `docs/milestone_tracker.md`.
+> `4ab44b3`). Current status (2026-12-12): **Level 1 (Beginning)** in the official evaluation of
+> 2026-12-08 (assessed at `d7f369b`; C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits not officially reassessed. Later local evidence:
+> live T1–T9 9/9, committed in `bcbe25e` (`docs/m3_phase4_memory_proposal.md` §22), and an offline clean-clone
+> verification (Option A) that passed on Windows 11 within its scope (proposal §23); on 2026-12-12 the full-run
+> re-verification passed, a separate C6 check recorded 333 passed, 1 failed (`cl100k_base` download; the test has since been made offline) and an isolated A1 check passed (local, offline;
+> scripted model); redacted evidence in `evaluation/reports/m3_clean_clone/20261212/`. Open design questions are
+> documented as project decisions D1–D4 (not formally accepted). Details: `docs/m3_evaluation_status.md`; tracker: `docs/milestone_tracker.md`.
 
 Status: **design proposal for approval**. Nothing described here is implemented; no database, index or
 dependency was created or installed, and no API call was made.
@@ -355,6 +358,11 @@ sequenceDiagram
 ```
 
 ## 12. Risks and unresolved questions
+
+> Note (2026-12-12): the [Q-INSTR] items are no longer waiting for instructor answers. The project's decisions and
+> their limitations are recorded in `docs/m3_evaluation_status.md` §7 (D1 SQLite persistence, D2 extractive digest,
+> D3 "P-101" used literally, D4 functional T1–T9); they are not formally accepted. This table is kept as the original
+> record.
 
 | # | Item | Type |
 |---|---|---|

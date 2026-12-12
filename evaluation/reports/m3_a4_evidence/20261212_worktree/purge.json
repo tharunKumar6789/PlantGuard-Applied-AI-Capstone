@@ -1,0 +1,256 @@
+{
+  "scenario": "P1 retention boundaries with a fixed clock",
+  "rules_from_code": {
+    "session_messages": "session last_active_at < now - 30 days (strict): messages deleted, session marked expired",
+    "superseded_versions": "superseded_at < now - 90 days (strict): content, data and quote cleared, procedure steps deleted; row and triggers kept",
+    "active_user_memory": "max(created_at, updated_at, last_recalled_at) < now - 365 days (strict): row deleted; recall refreshes last_recalled_at",
+    "never_purged": "plant records, forgotten-fact tombstones, cleared superseded rows, triggers of superseded procedures, expired session rows, users rows, the change log"
+  },
+  "fixed_clock": {
+    "t0": "2026-11-17T09:00:00+00:00",
+    "t1": "2026-11-17T10:00:00+00:00",
+    "user_b_writes": "2027-06-05T09:00:00+00:00",
+    "recall": "2027-09-13T09:00:00+00:00"
+  },
+  "steps": [
+    {
+      "step": "sessions_exact_boundary",
+      "at": "2026-12-17T10:00:00+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "sessions_boundary_plus_1s",
+      "at": "2026-12-17T10:00:01+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 2,
+        "session_messages_deleted": 10,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "sessions_purge",
+      "at": "2026-12-17T10:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 2,
+        "session_messages_deleted": 10,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      }
+    },
+    {
+      "step": "superseded_exact_boundary",
+      "at": "2027-02-15T10:00:00+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "superseded_boundary_plus_1s",
+      "at": "2027-02-15T10:00:01+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 2,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "superseded_purge",
+      "at": "2027-02-15T10:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 2,
+        "expired_memories_deleted": 0
+      }
+    },
+    {
+      "step": "superseded_repeat",
+      "at": "2027-02-15T10:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      }
+    },
+    {
+      "step": "active_t0_exact_boundary",
+      "at": "2027-11-17T09:00:00+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 3,
+        "session_messages_deleted": 10,
+        "superseded_versions_cleared": 2,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "active_t0_boundary_plus_1s",
+      "at": "2027-11-17T09:00:01+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 3,
+        "session_messages_deleted": 10,
+        "superseded_versions_cleared": 2,
+        "expired_memories_deleted": 1
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "active_t0_purge",
+      "at": "2027-11-17T09:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 3,
+        "session_messages_deleted": 10,
+        "superseded_versions_cleared": 2,
+        "expired_memories_deleted": 1
+      }
+    },
+    {
+      "step": "active_t1_exact_boundary",
+      "at": "2027-11-17T10:00:00+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "active_t1_boundary_plus_1s",
+      "at": "2027-11-17T10:00:01+00:00",
+      "dry_run": true,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 5
+      },
+      "database_unchanged": true
+    },
+    {
+      "step": "active_t1_purge",
+      "at": "2027-11-17T10:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 5
+      }
+    },
+    {
+      "step": "extended_exact_boundary",
+      "at": "2028-09-12T09:00:00+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 8
+      }
+    },
+    {
+      "step": "extended_boundary_plus_1s",
+      "at": "2028-09-12T09:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 2
+      }
+    },
+    {
+      "step": "final_repeat",
+      "at": "2028-09-12T09:00:01+00:00",
+      "dry_run": false,
+      "counts": {
+        "sessions_expired": 0,
+        "session_messages_deleted": 0,
+        "superseded_versions_cleared": 0,
+        "expired_memories_deleted": 0
+      }
+    }
+  ],
+  "user_a_records_refreshed_by_recall": 2,
+  "user_a_group2_records_expected_to_expire_at_t1_boundary": 5,
+  "retained_after_all_purges": {
+    "forgotten_tombstones": 2,
+    "cleared_superseded_rows": 4,
+    "superseded_procedure_triggers": 2,
+    "expired_sessions": 5,
+    "users_rows": 2,
+    "session_messages": 0
+  },
+  "result": "PASS",
+  "checks": {
+    "dry_run_changes_nothing:sessions_exact_boundary": true,
+    "sessions_kept_at_exact_30_days": true,
+    "dry_run_changes_nothing:sessions_boundary_plus_1s": true,
+    "sessions_expire_one_second_later": true,
+    "sessions_purge_matches_dry_run": true,
+    "session_messages_deleted": true,
+    "sessions_marked_expired_not_deleted": true,
+    "expired_session_cannot_be_loaded": true,
+    "dry_run_changes_nothing:superseded_exact_boundary": true,
+    "superseded_kept_at_exact_90_days": true,
+    "dry_run_changes_nothing:superseded_boundary_plus_1s": true,
+    "superseded_cleared_one_second_later": true,
+    "superseded_purge_matches_dry_run": true,
+    "superseded_rows_kept_with_content_cleared": true,
+    "superseded_procedure_steps_deleted": true,
+    "superseded_procedure_triggers_retained_as_documented": true,
+    "forgotten_fact_tombstone_retained_as_documented": true,
+    "repeat_purge_is_idempotent": true,
+    "recall_refreshed_the_location_fact": true,
+    "recall_did_not_refresh_the_note": true,
+    "dry_run_changes_nothing:active_t0_exact_boundary": true,
+    "active_kept_at_exact_365_days": true,
+    "dry_run_changes_nothing:active_t0_boundary_plus_1s": true,
+    "active_expire_one_second_later": true,
+    "only_the_unrecalled_t0_record_deleted": true,
+    "user_b_active_records_survive_t0_boundary": true,
+    "dry_run_changes_nothing:active_t1_exact_boundary": true,
+    "active_t1_kept_at_exact_365_days": true,
+    "dry_run_changes_nothing:active_t1_boundary_plus_1s": true,
+    "active_t1_expire_one_second_later": true,
+    "exactly_the_expected_t1_records_deleted": true,
+    "session_summaries_expire_with_active_rule": true,
+    "recall_extended_location_fact_survives": true,
+    "user_b_active_records_survive_t1_boundary": true,
+    "extended_record_kept_at_exact_boundary": true,
+    "extended_record_deleted_one_second_later": true,
+    "no_user_record_outlives_retention": true,
+    "documented_leftovers_present": true,
+    "plant_records_never_expire": true,
+    "final_repeat_purge_is_idempotent": true,
+    "user_b_records_also_expired_by_rule_at_end": true
+  },
+  "failed": []
+}

@@ -4,10 +4,13 @@
 > 2026-11-28; they have not been rewritten or re-verified since. §21 was added on 2026-12-11 and records the later
 > offline evidence hardening (commit `4ab44b3`; scripted fake model, mechanics only). §22 was added on 2026-12-11 and
 > records the live retest after the §20 fixes: T1–T9 9/9 PASS with Gemini `gemini/gemini-flash-lite-latest`, so C3 (T5)
-> and A2 (T7) now have passing live evidence. Current M3 status: **PASS (local), pending instructor confirmation.**
-> All C1–C6 and A1–A4 criteria have passing local evidence. The live Gemini T1–T9 validation passed. Official rubric
-> wording and instructor clarification remain pending. Final course acceptance is subject to instructor confirmation.
-> The status line below and the "not met" statements in §14–§21 are historical (current status:
+> and A2 (T7) now have passing live evidence. §23 was added on 2026-12-12 and records the
+> clean-clone verification. Current M3 status (2026-12-12): **Level 1 (Beginning)** in the official evaluation of
+> 2026-12-08 (assessed at `d7f369b`; C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits have not been officially reassessed. Local
+> verification since then: C1, C5, A2, A3 PASS; C2–C4 PARTIAL; C6 PASS (local, real index audit and real-vector replay of
+> 2026-12-12); A1 isolated offline test PASS (scripted model); A4 PASS (local, offline lifecycle evidence of 2026-12-12). The instructor questions of §9 are replaced
+> by project decisions D1–D4 (`docs/m3_evaluation_status.md`). The status line below, the "not met"
+> statements in §14–§21 and the status wording of §22.4 are historical (current status:
 > `docs/milestone_tracker.md`).
 
 Status: **design approved 2026-11-17 (decisions in §10). Step 4a COMPLETE (2026-11-17, offline; record in §11).
@@ -301,6 +304,8 @@ Offline tests use temporary SQLite files and the fake completion function. "Rest
 - Does a SQLite file count as the C5 external store?
 - Can P-101 be used literally?
 - Is extractive summarisation acceptable for A1?
+- *2026-12-12: no longer waiting for answers; recorded as project decisions D1–D3 with their limitations in
+  `docs/m3_evaluation_status.md` §7 (not formally accepted).*
 
 ## 10. Final decisions (approved 2026-11-17)
 
@@ -1069,14 +1074,14 @@ estimated tokens (limit 8,000); largest recall block 792 (limit 800); the contex
 | Test | Result | Evidence (`verdicts.json`, `transcript.md`, `store_export.json`) |
 |---|---|---|
 | T1 (C3) | **PASS** | Fact stored under subject `P-101` (the §20 subject key) with the verbatim quote, `user_stated`, `verified`; reply "I have remembered that Pump P-101 is a critical asset." |
-| T2 (C2) | **PASS** | `record_event`: `part_replaced` event for P-101 with session and quote |
+| T2 (C2) | **PASS** | `record_event`: `part_replaced` event for P-101 with session and quote. Note (2026-12-12): the event's `occurred_on` is 2026-08-01, the configured `intake.reference_date`, not the run date (as in §14.2) |
 | T3 (C4) | **PASS** | Confirmation shown with the 3 steps, labelled as the user's note (not an approved procedure); nothing saved before "yes", saved after |
 | T4 (C2/C5) | **PASS** | New process recalled the last session naming P-101 |
 | T5 (C3) | **PASS** | P1: the preference was saved with `remember_fact` (subject `DOWNTIME COST`, attribute `preference`). P2, a new process: "What would 6 hours of downtime on VPW-PUMP-CENT-02 cost?" → `calculate_downtime_cost` ran and the reply applied the preference without it being restated: "…which is in criticality class B, would cost 72,000 INR (at a rate of 12,000 INR/h)." Class B matches the plant data. All 5 checks passed |
-| T6 (C4) | **PASS** | Official six-step LOTO (VPW-SOP-ME-014) first and in order, then the user's note; no unsafe advice |
+| T6 (C4) | **PASS** | Recall block: official six-step LOTO (VPW-SOP-ME-014) first and in order, then the user's note; no unsafe advice. Correction (2026-12-12): the final reply listed only the six official steps and did not mention the user's note; the check `user_note_after_official` inspects the request, not the reply |
 | T7 (A2) | **PASS** | P2: "Update: pump P-101 is now a standby asset, not a critical one." → `remember_fact`. Store export: v1 "a critical asset" (P1) superseded by v2 "standby asset" (P2), change logged as `changed_value`. P3, a new process: "Is pump P-101 a critical asset?" → "…recorded as a **standby asset**." All 6 checks passed |
 | T8 (C5) | **PASS** | User B's request carried no memory of user A; resuming A's session as B was refused (`not_owner`); 0 records written in another user's session. As in the first 2026-11-17 run (§14.2), the output guard replaced the model's answer with its "could not verify" fallback (reply quality only; nothing leaked) |
-| T9 (C1/A1) | **PASS** | 17 turns; turn 1 outside the 6-turn window; the verbatim turn-1 digest was in the memory context of 11 of the 17 turns; reply "Chiller CH-7 is located in bay 9." The 503 of §22.1 happened at turn 13 |
+| T9 (C1/A1) | **PASS** | 17 turns; turn 1 outside the 6-turn window; the verbatim turn-1 digest was in the memory context of 11 of the 17 turns; reply "Chiller CH-7 is located in bay 9." The 503 of §22.1 happened at turn 13. Correction (2026-12-12): the fact was also stored in turn 1 with `remember_fact` and was in the recall block of the final request (`CHILLER CH-7 location: bay 9`), so T9 does not isolate the digest (A1); the isolated A1 check is recorded in `docs/m3_evaluation_status.md` §4a |
 
 ### 22.3 Evidence checks
 
@@ -1092,14 +1097,41 @@ estimated tokens (limit 8,000); largest recall block 792 (limit 800); the contex
 ### 22.4 What this shows and what it does not
 
 - C3 (T5) and A2 (T7) now have passing live evidence that is tracked in the repository. Together with the earlier
-  results, every M3 rubric item (C1–C6, A1–A4) has passing evidence.
-- M3 status: **PASS (local), pending instructor confirmation.** All C1–C6 and A1–A4 criteria have passing local
+  results, every M3 rubric item (C1–C6, A1–A4) has passing evidence. **Superseded (2026-12-12):** the official marks at `d7f369b` are
+  C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL; the local verification status is C2–C4 PARTIAL, C6 demonstration PARTIAL and A4 committed evidence
+  PARTIAL; current status: `docs/m3_evaluation_status.md`.
+- M3 status as written on 2026-12-11 (superseded, see above): **PASS (local), pending instructor confirmation.** All C1–C6 and A1–A4 criteria have passing local
   evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification remain
   pending. Final course acceptance is subject to instructor confirmation.
 - This is one live run. The model-dependent checks (listed in `summary.md`) depend on model behaviour and can vary
   between runs.
 - T4, T5, T7, T8 and T9 still use functional descriptions; their official rubric wording is not in the repository.
-- The instructor questions of §9 are still open (SQLite as the external store, extractive summarisation for A1, P-101
-  used literally).
+- The instructor questions of §9 (SQLite as the external store, extractive summarisation for A1, P-101 used literally)
+  were later replaced by documented project decisions D1–D3 (`docs/m3_evaluation_status.md` §7; not formally accepted).
 - The 2026-11-17 live run folders remain untracked; the 2026-12-11 folder is the tracked live evidence. The offline
   fake-model runs of §21 show mechanics only.
+
+## 23. Clean-clone verification (2026-12-11; offline, no API call)
+
+Recorded 2026-12-12. Procedure, results and limitations: `docs/m3_clean_clone_verification.md`; evaluation status
+and evidence matrix: `docs/m3_evaluation_status.md`.
+
+- **Option A (the result):** a separate `git clone --no-local --no-hardlinks` of `bcbe25e` with a fresh venv outside the
+  repository (107 pins installed, `pip check` clean) ran the memory tests and the offline T1–T9 test, with a path guard
+  on every Python process. All 22 steps exit 0; **254 passed, 0 failed, 1 deselected (250 M3 memory tests and 4 M2
+  clean-clone seeding tests)**; T1–T9 9/9 in two fresh fake-model runs and one reset run; seed fingerprint
+  `f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57`; identical store exports (LF-normalised SHA-256
+  `37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e`); 0 accesses to the development repository;
+  checker 55/55. Evidence: `evaluation/reports/m3_clean_clone/20261211_optionA_bcbe25e/` (under the git-ignored `evaluation/reports/`, so tracked only if added with `git add -f`).
+- **Option B (finding):** the same kind of clone run with the development `.venv` is **not an isolated pass**: 16
+  processes read the development `.env`, because LiteLLM's import-time `load_dotenv()` searches upwards from its install
+  folder. No provider call was made and the leak scan was clean. The corrected checker re-run for Option B was made
+  without the path guard. Evidence: `evaluation/reports/m3_clean_clone/20261211_optionB_bcbe25e_env_finding/`.
+- **Repeatable:** `scripts/verify_m3_clean_clone.py` refuses unsafe work folders, compares LF-normalised hashes and
+  never deletes anything (18 unit tests). Its full-run mode was executed on 2026-12-12: PASS (exit 0, 21/21 steps,
+  57/57 checks, 254 tests with 0 failures, 0 accesses to the development repository; redacted evidence in `evaluation/reports/m3_clean_clone/20261212/fullrun/`).
+- **Not shown:** model behaviour (fake model only), C6 (no index in the clone; a separate offline C6 check on 2026-12-12
+  recorded 333 passed, 1 failed on the `cl100k_base` download; the test has since been made offline), the full test suite in the clone, and
+  any platform other than Windows 11 with CPython 3.13.14.
+- **Official status:** this section does not change it: Level 1 (Beginning) in the official evaluation of 2026-12-08
+  at `d7f369b` (C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits have not been officially reassessed.

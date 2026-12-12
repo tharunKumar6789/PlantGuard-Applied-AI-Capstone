@@ -235,6 +235,17 @@ def test_real_litellm_request_body_and_response_parsing(monkeypatch):
     from litellm.llms.custom_httpx.http_handler import HTTPHandler
 
     monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+    # Keep the test offline: the pinned LiteLLM (1.106.6) does not bundle the cl100k_base tokenizer and downloads it
+    # in two places. (1) litellm.embedding() loads the default encoding eagerly via litellm.main._get_encoding()
+    # and passes it to the Gemini handler, which does not use it: pre-fill that cache with a stub that fails the
+    # test if it is ever used. (2) The Gemini response parser counts prompt tokens with token_counter(): switch it
+    # off with the supported litellm.disable_token_counter flag (token counts are not asserted here).
+    class _UnusedEncoding:
+        def __getattr__(self, name):
+            raise AssertionError(f"LiteLLM used the stub tokenizer ({name}); this test must stay offline")
+
+    monkeypatch.setattr(litellm.main, "_encoding_cache", _UnusedEncoding())
+    monkeypatch.setattr(litellm, "disable_token_counter", True)
     seen = {}
 
     def fake_post(self, url, data=None, json=None, params=None, headers=None, **kwargs):

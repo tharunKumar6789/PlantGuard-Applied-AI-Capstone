@@ -1,0 +1,52 @@
+{
+  "validation_kind": "offline_lifecycle_test",
+  "result": "PASS",
+  "commit": "bcbe25e9e17d30c91a417dcc82083da4f5cc612e",
+  "code_sha256": {
+    "src/capstone/memory/long_term.py": "1cc2e2234473479bad0f379bd33a3d9b0587a5ab28c3c90f7cdb8d15c64df98f",
+    "src/capstone/memory/store.py": "533dc6c46a614725cbab58f59267988beb617f4f23ed0e1c49fd433013be85ca",
+    "src/capstone/memory/session.py": "e20730711582b510bcb5f0a70f130f836b1b2ec49686a2a27de8e6e6ed3f4763",
+    "src/capstone/memory/policy.py": "6d17c1ec769ebc4bb6bb2d83faed69498b101310b9915e748cf2b5cc7da5836f",
+    "src/capstone/memory/digest.py": "e14f31c9f25bdc1ed4944c7a6ae6a9b8dd1227d812363e679648fd93767b19fd",
+    "scripts/memory_admin.py": "1a90ba41a05fc63b17364bef3dc453eb1670c35308930ce72672a2503d028b47",
+    "scripts/run_a4_evidence.py": "bf319cec2803c6fce1584d750cdaf3fc60f773483ee603219ff207cdaeb84ec1"
+  },
+  "python": "3.13.14",
+  "fixed_clock_start": "2026-11-17T09:00:00+00:00",
+  "retention_config": {
+    "session_messages_days": 30,
+    "superseded_days": 90,
+    "active_user_memory_days": 365
+  },
+  "database": "new temporary SQLite files per scenario (deleted after the run); runtime database never opened",
+  "data": "synthetic users and marker words only; no API calls; plant namespace seeded from the read-only seed sources",
+  "scenarios": {
+    "delete_user": {
+      "result": "PASS",
+      "checks": 24,
+      "failed": []
+    },
+    "purge": {
+      "result": "PASS",
+      "checks": 41,
+      "failed": []
+    },
+    "compaction": {
+      "result": "PASS",
+      "checks": 10,
+      "failed": []
+    },
+    "privacy": {
+      "result": "PASS",
+      "checks": 15,
+      "failed": []
+    }
+  },
+  "limitations": [
+    "change log (append-only): memory IDs, session IDs and the pseudonymous owner hash of deleted records remain; the hash is unsalted, so anyone who knows the user ID can link these rows",
+    "files outside the database: audit logs (hold the owner hash and counts), test reports and transcripts (may hold user text), human-review request files, backups and copies",
+    "storage below SQLite: compaction rewrites the database file and empties the WAL; it is not device-level or forensic erasure (OS caches, SSD remapping, snapshots and backups are out of scope)",
+    "scripts/memory_admin.py has no authentication or role check",
+    "session messages keep emails and phone numbers verbatim until session retention removes them; the in-prompt extractive digest can repeat such sentences (privacy.json findings)"
+  ]
+}

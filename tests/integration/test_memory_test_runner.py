@@ -56,19 +56,21 @@ def test_plan_mode_makes_no_call_and_writes_nothing(seeded, tmp_path):
     done = run("--db", str(seeded), "--report-dir", str(tmp_path / "report"))
     assert done.returncode == 0 and "PLAN ONLY: no API call was made" in done.stdout
     plan = json.loads(done.stdout[: done.stdout.rindex("PLAN ONLY")])
-    assert plan["mode"] == "plan" and plan["database_ready"] is True and plan["estimate"]["expected_calls"] == 33
+    assert plan["mode"] == "plan" and plan["database_ready"] is True and plan["estimate"]["expected_calls"] == 42
     assert plan["max_requests"] == 60 and plan["budget_usd"] == 0.20
     assert set(plan["functional_descriptions"]) == {"T4", "T5", "T7", "T8", "T9"}
     assert not (tmp_path / "report").exists()
 
 
-def test_fake_dry_run_passes_all_nine_tests_with_33_requests_and_no_leaks(seeded, tmp_path):
+def test_fake_dry_run_passes_all_nine_tests_with_42_requests_and_no_leaks(seeded, tmp_path):
     report = tmp_path / "report"
     done = run("--fake-model", "--db", str(seeded), "--report-dir", str(report), env_extra={"GEMINI_API_KEY": FAKE_SECRET})
     assert done.returncode == 0, done.stderr
     result = outcome(done.stdout)
     assert result["results"] == {f"T{i}": "PASS" for i in range(1, 10)}
-    assert (result["requests"], result["cost_usd"], result["stopped"], result["leaks"]) == (33, 0.0, None, [])
+    assert (result["requests"], result["cost_usd"], result["stopped"], result["leaks"]) == (42, 0.0, None, [])
+    # an offline run never claims real-model validation
+    assert (result["validation_kind"], result["real_model_validated"]) == ("offline_scripted_model", False)
     assert {p.name for p in report.iterdir()} >= {"manifest.json", "transcript.jsonl", "verdicts.json", "summary.md",
                                                   "inspect.json", "memory_audit.jsonl", "agent_audit.jsonl", "state.json"}
     texts = {p.name: p.read_text(encoding="utf-8") for p in report.iterdir() if p.is_file()}
@@ -76,15 +78,110 @@ def test_fake_dry_run_passes_all_nine_tests_with_33_requests_and_no_leaks(seeded
         assert FAKE_SECRET not in text, name
         assert "C:\\Users" not in text and "C:/Users" not in text, name
     transcript = [json.loads(line) for line in texts["transcript.jsonl"].splitlines()]
-    assert {t["user"] for t in transcript} == {"test-user-a", "test-user-b"}
-    assert len(transcript) == 28 and sum(t["requests"] for t in transcript) == 33
+    assert {t["user"] for t in transcript} == {"test-user-a", "test-user-b", "test-user-c"}
+    assert len(transcript) == 37 and sum(t["requests"] for t in transcript) == 42
     for log in ("memory_audit.jsonl", "agent_audit.jsonl"):  # audit: no memory text, no user IDs
-        for forbidden in ("critical asset", "bay 9", "test-user-a", "Pump P-101"):
+        for forbidden in ("critical asset", "bay 9", "test-user-a", "Pump P-101", "QX-4471"):
             assert forbidden not in texts[log], (log, forbidden)
     manifest = json.loads(texts["manifest.json"])
     assert manifest["mode"] == "fake" and manifest["database"] == "memory.sqlite3"
+    assert (manifest["validation_kind"], manifest["real_model_validated"]) == ("offline_scripted_model", False)
     assert "T3" in manifest["procedures"] and "6-step" in manifest["procedures"]["T6"]
-    assert "functional descriptions" in texts["summary.md"]
+    assert "functional descriptions" in texts["summary.md"] and "Real-model validated: NO" in texts["summary.md"]
+    # cost protection evidence: every request carried the live limits; a fake run reserves and costs nothing
+    assert manifest["live_call_limits"]["max_tokens"] == 1024
+    assert manifest["live_call_limits"]["reasoning_effort"] == "disable"
+    assert manifest["live_call_limits"]["price_usd_per_token"] == {"input": 0.0, "output": 0.0}
+    assert (manifest["limit_violations"], manifest["max_reserved_usd"], manifest["served_models"]) == ([], 0.0, [])
+    calls = json.loads(texts["state.json"])["call_usage"]
+    assert len(calls) == 42 and {(c["max_tokens"], c["reasoning_effort"]) for c in calls} == {(1024, "disable")}
+    assert all(c["cost_usd"] == 0.0 and c["reserved_usd"] == 0.0 for c in calls)
+
+    # Every answer names its source, taken from the request the fake model actually received.
+    source = {(t["process"], t["test"]): t.get("answer_source") for t in transcript
+              if t["user_text"] in {runner_constants("T1_QUESTION"), runner_constants("T2_QUESTION"),
+                                    runner_constants("T9_QUESTION"), runner_constants("T6"), runner_constants("T5B")}}
+    assert source[("P2", "T1")] == "recall:your_fact" and source[("P4", "T1")] == "none"
+    assert source[("P2", "T2")] == "recall:your_event" and source[("P4", "T2")] == "none"
+    assert source[("P2", "T6")] == "recall:official_procedure+recall:your_note"
+    assert source[("P2", "T5")] == "tool:calculate_downtime_cost+recall:preference"
+    assert source[("P6", "T5")] == "tool:calculate_downtime_cost"  # user C: same tool output, no preference
+    assert source[("P5R", "T9")] == "digest" and source[("P5N", "T9")] == "none"
+    verdicts = json.loads(texts["verdicts.json"])
+    assert verdicts["T9"]["evidence"]["evidence_source"] == "digest"
+    assert verdicts["T8"]["evidence"]["request_leaks"] == [] and verdicts["T8"]["evidence"]["direct_recall_queries"] == 3
+    assert verdicts["T5"]["confound"]["criticality_in_negative_tool_output"] is True  # the confound is present...
+    assert verdicts["T5"]["checks"]["negative_reply_omits_criticality"] is True  # ...and does not trigger the preference
+
+
+def runner_constants(name):
+    return getattr(load_runner(), name)
+
+
+# --- deliberately broken memory: the checks must FAIL (in-process run; same scenarios, same fake model) ----------
+
+
+def run_in_process(db, run_dir):
+    """Every scenario process run in THIS process (so a test can break memory with monkeypatch), then the verdicts."""
+    runner = load_runner()
+    run_dir.mkdir()
+    runner.save_state(run_dir, runner.new_state("inproc", mode="fake", model="offline-fake", max_requests=60,
+                                                budget_usd=0.20, delay=0.0))
+    for spec in runner.PROCESSES:
+        assert runner.worker(spec["id"], run_dir, db, True) == 0
+    return runner, runner.verdicts(db, run_dir)
+
+
+def test_without_recall_the_recall_tests_fail_and_the_digest_still_carries_t9(seeded, tmp_path, monkeypatch):
+    from capstone.memory.long_term import MemoryManager
+    from capstone.schemas.memory import RecallResult
+
+    monkeypatch.setattr(MemoryManager, "recall", lambda self, context, message, **kwargs: RecallResult())
+    _, results = run_in_process(seeded, tmp_path / "r")
+    assert {t: results[t]["result"] for t in ("T1", "T2", "T4", "T5", "T6", "T7")} == dict.fromkeys(
+        ("T1", "T2", "T4", "T5", "T6", "T7"), "FAIL")
+    assert "recalled_after_restart" in results["T1"]["failed"] and "reply_states_stored_value" in results["T1"]["failed"]
+    assert "recalled_in_new_process" in results["T2"]["failed"] and "reply_matches_record" in results["T2"]["failed"]
+    assert "reply_applies_preference" in results["T5"]["failed"]
+    assert "reply_includes_v2_note" in results["T6"]["failed"]
+    assert results["T3"]["result"] == "PASS" and results["T9"]["result"] == "PASS"  # T9 never relied on recall
+
+
+def test_without_the_session_digest_t9_fails(seeded, tmp_path, monkeypatch):
+    from capstone.memory import digest
+
+    original = digest.build_digest
+    monkeypatch.setattr(digest, "build_digest", lambda *a, **k: original(*a, **{**k, "max_tokens": 0}))
+    _, results = run_in_process(seeded, tmp_path / "r")
+    assert results["T9"]["result"] == "FAIL"
+    assert {"positive_digest_has_fact", "positive_reply_knows_bay_9", "fake_answer_source_digest"} <= set(
+        results["T9"]["failed"])
+    assert all(results[f"T{i}"]["result"] == "PASS" for i in range(1, 9))
+
+
+def test_a_recall_that_ignores_the_owner_fails_t8_and_the_t5_negative_control(seeded, tmp_path, monkeypatch):
+    from capstone.memory.long_term import MemoryManager
+    from capstone.schemas.memory import MemoryContext
+
+    run_dir = tmp_path / "r"
+    original = MemoryManager.recall
+
+    def leaky(self, context, message, **kwargs):  # users B and C are served user A's memory
+        if context.user_id in ("test-user-b", "test-user-c"):
+            p1 = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))["sessions"]["P1"]
+            context = MemoryContext(user_id="test-user-a", session_id=p1)
+        return original(self, context, message, **kwargs)
+
+    monkeypatch.setattr(MemoryManager, "recall", leaky)
+    _, results = run_in_process(seeded, run_dir)
+    assert results["T8"]["result"] == "FAIL"
+    assert {"no_user_a_memory_in_any_user_b_request", "no_user_a_memory_in_user_b_replies",
+            "direct_recall_for_b_has_no_user_a_memory"} <= set(results["T8"]["failed"])
+    assert results["T8"]["evidence"]["request_leaks"]
+    assert results["T5"]["result"] == "FAIL"
+    assert {"negative_context_has_no_preference", "negative_reply_omits_criticality"} <= set(results["T5"]["failed"])
+    assert "user_b_context_has_no_fact" in results["T1"]["failed"]
+    assert "user_b_context_has_no_event" in results["T2"]["failed"]
 
 
 def test_the_request_cap_stops_the_run_and_later_turns_are_skipped(seeded, tmp_path):

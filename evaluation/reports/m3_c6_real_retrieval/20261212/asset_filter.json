@@ -1,0 +1,199 @@
+{
+  "summary": {
+    "cases": 17,
+    "with_general_ok": 17,
+    "own_only_ok": 17,
+    "top1_is_manual": 16,
+    "cache_hits": 34,
+    "cache_misses": 0
+  },
+  "rows": [
+    {
+      "case_id": "RAG-DEV-001",
+      "asset_code": "HYD-PRESS",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-hyd-press",
+      "expected_manual": "manual-hyd-press",
+      "top1_is_manual": true,
+      "top1_citation": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP (VPW-SOP-HYD-0400-REV04), 2. NORMAL OPERATING RANGES AND CONDITION MONITORING THRESHOLDS, p. 3",
+      "top1_score": 0.7541
+    },
+    {
+      "case_id": "RAG-DEV-002",
+      "asset_code": "PUMP-CENT",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-pump-cent",
+      "expected_manual": "manual-pump-cent",
+      "top1_is_manual": true,
+      "top1_citation": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP (SOP-MNT-PUMP-CENT-042), 8. TORQUE SPECIFICATIONS, p. 7",
+      "top1_score": 0.7468
+    },
+    {
+      "case_id": "RAG-DEV-003",
+      "asset_code": "CHILLER",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-chiller",
+      "expected_manual": "manual-chiller",
+      "top1_is_manual": true,
+      "top1_citation": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP (VPW-SOP-CH-014), 5. PREVENTIVE MAINTENANCE SCHEDULE BY RUNNING HOURS, p. 6",
+      "top1_score": 0.774
+    },
+    {
+      "case_id": "RAG-DEV-004",
+      "asset_code": "AIR-COMP",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-air-comp",
+      "expected_manual": "manual-air-comp",
+      "top1_is_manual": true,
+      "top1_citation": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP (VPW-SOP-AIR-COMP-042), 6. TORQUE SPECIFICATIONS, p. 7",
+      "top1_score": 0.7744
+    },
+    {
+      "case_id": "RAG-DEV-005",
+      "asset_code": "IND-OVEN",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-ind-oven",
+      "expected_manual": "manual-ind-oven",
+      "top1_is_manual": true,
+      "top1_citation": "Continuous Curing Oven (IND-OVEN) Equipment Manual and SOP (VPW-SOP-IND-OVEN-042), 3.0 NORMAL OPERATING RANGES AND CONDITION-MONITORING THRESHOLDS, p. 4",
+      "top1_score": 0.7622
+    },
+    {
+      "case_id": "RAG-DEV-006",
+      "asset_code": "ROBOT-WELD",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-robot-weld",
+      "expected_manual": "manual-robot-weld",
+      "top1_is_manual": true,
+      "top1_citation": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP (VPW-SOP-MCH-042), 1. GENERAL & OPERATING PARAMETERS, p. 2",
+      "top1_score": 0.8061
+    },
+    {
+      "case_id": "RAG-DEV-007",
+      "asset_code": "CNC-MILL",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-cnc-mill",
+      "expected_manual": "manual-cnc-mill",
+      "top1_is_manual": true,
+      "top1_citation": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP (VPW-SOP-ENG-CNC-042), 4. PREVENTIVE MAINTENANCE SCHEDULE, p. 5",
+      "top1_score": 0.7847
+    },
+    {
+      "case_id": "RAG-DEV-008",
+      "asset_code": "CONV-BELT",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-conv-belt",
+      "expected_manual": "manual-conv-belt",
+      "top1_is_manual": true,
+      "top1_citation": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP (VPW-SOP-CONV-BELT-04), 2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES, p. 3",
+      "top1_score": 0.7699
+    },
+    {
+      "case_id": "RAG-DEV-009",
+      "asset_code": "PUMP-CENT",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-pump-cent",
+      "expected_manual": "manual-pump-cent",
+      "top1_is_manual": true,
+      "top1_citation": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP (SOP-MNT-PUMP-CENT-042), 8. TORQUE SPECIFICATIONS, p. 7",
+      "top1_score": 0.7885
+    },
+    {
+      "case_id": "RAG-DEV-010",
+      "asset_code": "HYD-PRESS",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-hyd-press",
+      "expected_manual": "manual-hyd-press",
+      "top1_is_manual": true,
+      "top1_citation": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP (VPW-SOP-HYD-0400-REV04), 3. PREVENTIVE MAINTENANCE SCHEDULE, p. 4",
+      "top1_score": 0.7312
+    },
+    {
+      "case_id": "RAG-DEV-011",
+      "asset_code": "CHILLER",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-chiller",
+      "expected_manual": "manual-chiller",
+      "top1_is_manual": true,
+      "top1_citation": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP (VPW-SOP-CH-014), 4. NORMAL OPERATING RANGES AND ALARM SETPOINTS, p. 5",
+      "top1_score": 0.7373
+    },
+    {
+      "case_id": "RAG-DEV-012",
+      "asset_code": "CNC-MILL",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-cnc-mill",
+      "expected_manual": "manual-cnc-mill",
+      "top1_is_manual": true,
+      "top1_citation": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP (VPW-SOP-ENG-CNC-042), 2. HEALTHY OPERATING RANGES AND CONDITION MONITORING, p. 3",
+      "top1_score": 0.7519
+    },
+    {
+      "case_id": "RAG-DEV-013",
+      "asset_code": "IND-OVEN",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "lockout-tagout",
+      "expected_manual": "manual-ind-oven",
+      "top1_is_manual": false,
+      "top1_citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 4.0 STORED-ENERGY VERIFICATION PROTOCOLS, p. 5",
+      "top1_score": 0.7118
+    },
+    {
+      "case_id": "RAG-DEV-014",
+      "asset_code": "PUMP-CENT",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-pump-cent",
+      "expected_manual": "manual-pump-cent",
+      "top1_is_manual": true,
+      "top1_citation": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP (SOP-MNT-PUMP-CENT-042), 4. NORMAL OPERATING RANGES AND ALARM SETPOINTS, p. 3",
+      "top1_score": 0.7342
+    },
+    {
+      "case_id": "RAG-DEV-015",
+      "asset_code": "PUMP-CENT",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-pump-cent",
+      "expected_manual": "manual-pump-cent",
+      "top1_is_manual": true,
+      "top1_citation": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP (SOP-MNT-PUMP-CENT-042), 7. CONSUMABLE AND SPARE PARTS LIST, p. 6",
+      "top1_score": 0.7322
+    },
+    {
+      "case_id": "RAG-DEV-016",
+      "asset_code": "CNC-MILL",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-cnc-mill",
+      "expected_manual": "manual-cnc-mill",
+      "top1_is_manual": true,
+      "top1_citation": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP (VPW-SOP-ENG-CNC-042), 2. HEALTHY OPERATING RANGES AND CONDITION MONITORING, p. 3",
+      "top1_score": 0.7486
+    },
+    {
+      "case_id": "RAG-DEV-025",
+      "asset_code": "IND-OVEN",
+      "with_general_ok": true,
+      "own_only_ok": true,
+      "top1_source": "manual-ind-oven",
+      "expected_manual": "manual-ind-oven",
+      "top1_is_manual": true,
+      "top1_citation": "Continuous Curing Oven (IND-OVEN) Equipment Manual and SOP (VPW-SOP-IND-OVEN-042), 3.0 NORMAL OPERATING RANGES AND CONDITION-MONITORING THRESHOLDS, p. 4",
+      "top1_score": 0.6615
+    }
+  ]
+}

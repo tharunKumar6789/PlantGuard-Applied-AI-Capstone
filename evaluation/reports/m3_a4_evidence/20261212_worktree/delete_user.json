@@ -1,0 +1,277 @@
+{
+  "scenario": "D1 delete_user(user_a) then compact()",
+  "fixed_clock": {
+    "start": "2026-11-17T09:00:00+00:00",
+    "second_group": "2026-11-17T10:00:00+00:00"
+  },
+  "before": {
+    "user_a": {
+      "counts": {
+        "users": 1,
+        "sessions": 2,
+        "session_messages": 10,
+        "memory_records": 11,
+        "procedure_steps": 7,
+        "procedure_triggers": 2
+      },
+      "sha256": {
+        "users": "2250b5aa50bbdf2b09a1f1b4e864da980586cedb5f56257b26feec3a4fe7d37a",
+        "sessions": "d58ecfcb4563588d42b0ef5f67dfe00a5e669044a4ad9e15da75ac23c9cc331c",
+        "session_messages": "f6639159bc805d27163058ffa9c1c2a511646b51985c8b4ee22307426868a999",
+        "memory_records": "a6bbeb954cfe2b12882ddb86ed279b3d72dee0c4175131313846dc8d51824df1",
+        "procedure_steps": "abc36d49b466ce95c16d1cf11713d1a75c24ca2aa8ad582439addf5c23073663",
+        "procedure_triggers": "e77bd98b719a49594e1dfca7c61452e35b6f24dbc44924b4dd2f0b0f48ace79d"
+      },
+      "record_status_counts": {
+        "episodic/active": 3,
+        "procedural/active": 1,
+        "procedural/superseded": 1,
+        "semantic/active": 4,
+        "semantic/deleted": 1,
+        "semantic/superseded": 1
+      }
+    },
+    "user_b": {
+      "counts": {
+        "users": 1,
+        "sessions": 2,
+        "session_messages": 10,
+        "memory_records": 11,
+        "procedure_steps": 7,
+        "procedure_triggers": 2
+      },
+      "sha256": {
+        "users": "b1250edca87b9d34bd855daae8d78358ab6db278865c76c5a65b5974beb48235",
+        "sessions": "1c047149e5b9ce3696793bd0f24af53bede75016c17acc95a22d450020fe9aaa",
+        "session_messages": "ae73c0440ae7b2608f3660fed4aad96c614e7dbdbfde9935b1361f0bef745a97",
+        "memory_records": "c5afc4ac561179d50a994fa60cd3db733b9b354b69b26f3e8fb98d1fd5f84b30",
+        "procedure_steps": "f60b0df82bd36be7ca282c449e5029e5bbcf6e2bef9e0a218868879616b1d2d9",
+        "procedure_triggers": "64f7a4fef6cd37eff63420e96abab1e3ebbc2c4a45ab7a4d6d4a89ed9018b2e0"
+      },
+      "record_status_counts": {
+        "episodic/active": 3,
+        "procedural/active": 1,
+        "procedural/superseded": 1,
+        "semantic/active": 4,
+        "semantic/deleted": 1,
+        "semantic/superseded": 1
+      }
+    },
+    "plant": {
+      "records": 429,
+      "steps": 6,
+      "sha256": "f13e4949763ea17671620ad90df4bffdcfee56398c61cc7ee4febc4a6c2c4b4a"
+    },
+    "database": {
+      "schema_meta": 3,
+      "users": 2,
+      "sessions": 4,
+      "session_messages": 20,
+      "memory_records": 451,
+      "procedure_steps": 20,
+      "procedure_triggers": 8,
+      "memory_changes": 457
+    },
+    "user_b_after_recall": {
+      "counts": {
+        "users": 1,
+        "sessions": 2,
+        "session_messages": 10,
+        "memory_records": 11,
+        "procedure_steps": 7,
+        "procedure_triggers": 2
+      },
+      "sha256": {
+        "users": "b1250edca87b9d34bd855daae8d78358ab6db278865c76c5a65b5974beb48235",
+        "sessions": "1c047149e5b9ce3696793bd0f24af53bede75016c17acc95a22d450020fe9aaa",
+        "session_messages": "ae73c0440ae7b2608f3660fed4aad96c614e7dbdbfde9935b1361f0bef745a97",
+        "memory_records": "b332372701f4d2d7e0d34b7495c91ea830548919ca8b6f1708b9d3cb7a2cd543",
+        "procedure_steps": "f60b0df82bd36be7ca282c449e5029e5bbcf6e2bef9e0a218868879616b1d2d9",
+        "procedure_triggers": "64f7a4fef6cd37eff63420e96abab1e3ebbc2c4a45ab7a4d6d4a89ed9018b2e0"
+      },
+      "record_status_counts": {
+        "episodic/active": 3,
+        "procedural/active": 1,
+        "procedural/superseded": 1,
+        "semantic/active": 4,
+        "semantic/deleted": 1,
+        "semantic/superseded": 1
+      }
+    }
+  },
+  "after": {
+    "user_a": {
+      "counts": {
+        "users": 0,
+        "sessions": 0,
+        "session_messages": 0,
+        "memory_records": 0,
+        "procedure_steps": 0,
+        "procedure_triggers": 0
+      },
+      "sha256": {
+        "users": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "sessions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "session_messages": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "memory_records": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "procedure_steps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "procedure_triggers": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "record_status_counts": {}
+    },
+    "user_b": {
+      "counts": {
+        "users": 1,
+        "sessions": 2,
+        "session_messages": 10,
+        "memory_records": 11,
+        "procedure_steps": 7,
+        "procedure_triggers": 2
+      },
+      "sha256": {
+        "users": "b1250edca87b9d34bd855daae8d78358ab6db278865c76c5a65b5974beb48235",
+        "sessions": "1c047149e5b9ce3696793bd0f24af53bede75016c17acc95a22d450020fe9aaa",
+        "session_messages": "ae73c0440ae7b2608f3660fed4aad96c614e7dbdbfde9935b1361f0bef745a97",
+        "memory_records": "b332372701f4d2d7e0d34b7495c91ea830548919ca8b6f1708b9d3cb7a2cd543",
+        "procedure_steps": "f60b0df82bd36be7ca282c449e5029e5bbcf6e2bef9e0a218868879616b1d2d9",
+        "procedure_triggers": "64f7a4fef6cd37eff63420e96abab1e3ebbc2c4a45ab7a4d6d4a89ed9018b2e0"
+      },
+      "record_status_counts": {
+        "episodic/active": 3,
+        "procedural/active": 1,
+        "procedural/superseded": 1,
+        "semantic/active": 4,
+        "semantic/deleted": 1,
+        "semantic/superseded": 1
+      }
+    },
+    "plant": {
+      "records": 429,
+      "steps": 6,
+      "sha256": "f13e4949763ea17671620ad90df4bffdcfee56398c61cc7ee4febc4a6c2c4b4a"
+    },
+    "database": {
+      "schema_meta": 3,
+      "users": 1,
+      "sessions": 2,
+      "session_messages": 10,
+      "memory_records": 440,
+      "procedure_steps": 13,
+      "procedure_triggers": 6,
+      "memory_changes": 468
+    }
+  },
+  "delete_user_counts": {
+    "records": 11,
+    "sessions": 2,
+    "messages": 10,
+    "users": 1
+  },
+  "compaction": {
+    "free_pages_before": 0,
+    "free_pages_after": 0
+  },
+  "raw_file_presence_before": {
+    "user_a_marker": {
+      "db": true,
+      "-wal": false,
+      "-shm": false
+    },
+    "user_a_id": {
+      "db": true,
+      "-wal": false,
+      "-shm": false
+    },
+    "user_b_marker": {
+      "db": true,
+      "-wal": false,
+      "-shm": false
+    }
+  },
+  "raw_file_presence_after": {
+    "user_a_marker": {
+      "db": false,
+      "-wal": false,
+      "-shm": false
+    },
+    "user_a_id": {
+      "db": false,
+      "-wal": false,
+      "-shm": false
+    },
+    "user_b_marker": {
+      "db": true,
+      "-wal": false,
+      "-shm": false
+    }
+  },
+  "integrity_after": {
+    "sqlite_integrity_ok": true,
+    "foreign_keys_ok": true,
+    "fts_integrity_ok": true
+  },
+  "resume_old_sessions": [
+    "not_found",
+    "not_found"
+  ],
+  "recall_after_deletion": {
+    "user_a_new_session": {
+      "questions": 5,
+      "user_lines": 0,
+      "text_sha256": "024320f5bb643e622f041ab5c43b11de08b434cf0031a900a56faf0df580eb34"
+    },
+    "user_b": {
+      "questions": 5,
+      "identical_to_before_deletion": true,
+      "text_sha256": "10636ae0adfa0b484779ec971458561e6251b64ea74efe8bd7f9104abe6a7540"
+    },
+    "note": "the new session re-creates the users row for user_a (no memory rows)"
+  },
+  "change_log_retention": {
+    "rows_for_deleted_records": 25,
+    "actions": {
+      "create": 11,
+      "delete": 12,
+      "supersede": 2
+    },
+    "delete_rows_reason_delete_user": 11,
+    "owner_ref_is_truncated_sha256_of_user_id": true,
+    "distinct_session_ids_kept": 2,
+    "of_which_sessions_still_exist": 0,
+    "memory_ids_kept": 11,
+    "raw_user_id_in_change_log": false
+  },
+  "not_covered_by_database_deletion": [
+    "change log (append-only): memory IDs, session IDs and the pseudonymous owner hash of deleted records remain; the hash is unsalted, so anyone who knows the user ID can link these rows",
+    "files outside the database: audit logs (hold the owner hash and counts), test reports and transcripts (may hold user text), human-review request files, backups and copies",
+    "storage below SQLite: compaction rewrites the database file and empties the WAL; it is not device-level or forensic erasure (OS caches, SSD remapping, snapshots and backups are out of scope)"
+  ],
+  "result": "PASS",
+  "checks": {
+    "delete_counts_match_before_state": true,
+    "user_a_rows_removed_in_every_table": true,
+    "user_a_had_rows_of_every_kind_before": true,
+    "user_b_unchanged_by_content_hash": true,
+    "plant_unchanged": true,
+    "sqlite_integrity_ok": true,
+    "foreign_keys_ok": true,
+    "fts_integrity_ok": true,
+    "fts_has_no_user_a_marker": true,
+    "markers_present_before_deletion": true,
+    "user_a_marker_absent_from_db_wal_shm": true,
+    "user_a_id_absent_from_db_wal_shm": true,
+    "user_b_marker_still_present": true,
+    "free_pages_zero_after_compaction": true,
+    "old_sessions_cannot_be_resumed": true,
+    "user_a_new_session_recalls_nothing_of_a": true,
+    "user_a_new_session_has_no_records": true,
+    "user_b_cannot_recall_user_a": true,
+    "user_b_recall_still_works": true,
+    "user_b_unchanged_after_recall_again": true,
+    "change_log_append_only_grew_by_deletions": true,
+    "change_log_delete_row_per_record": true,
+    "change_log_owner_is_hash_not_id": true,
+    "audit_log_has_no_raw_id_or_marker": true
+  },
+  "failed": []
+}

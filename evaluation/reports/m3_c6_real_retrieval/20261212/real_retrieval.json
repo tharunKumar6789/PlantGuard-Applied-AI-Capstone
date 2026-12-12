@@ -1,0 +1,1747 @@
+{
+  "pristine_copy_before": {
+    ".lock": "67a987c432005e3afcc13a871b3ddabaeee0f4504058da65b0769016d3083b44",
+    "collection/plantguard_corpus/storage.sqlite": "537c6725c90cac5dbd20b7d9077774cdb4258e95034ec093a60f6b9909adab6a",
+    "meta.json": "424f97fbab0ce8b828867cfdd9105bdfca8f64f22b348bccc20f066aabf846e2"
+  },
+  "audit": {
+    "fake_embedder_rejected_by_validation": "VectorIndexError",
+    "describe": {
+      "collection": "plantguard_corpus",
+      "exists": true,
+      "points": 135,
+      "build_status": "complete",
+      "expected_points": 135,
+      "vector_size": 768,
+      "distance": "Cosine",
+      "metadata": {
+        "embedding_model": "gemini/gemini-embedding-001",
+        "embedding_dim": 768,
+        "distance": "cosine",
+        "payload_version": 1,
+        "embedding_text_version": 1,
+        "build_status": "complete",
+        "build_corpus_sha256": "31507f076bc030b08f1341b1c66f7aae6659231cd73b581e388bfe085969afb3",
+        "build_expected_points": 135
+      },
+      "documents": 13,
+      "asset_codes": [
+        "AIR-COMP",
+        "CHILLER",
+        "CNC-MILL",
+        "CONV-BELT",
+        "HYD-PRESS",
+        "IND-OVEN",
+        "PUMP-CENT",
+        "ROBOT-WELD"
+      ],
+      "general_chunks": 50,
+      "chunks_with_pages": 135,
+      "corpus_sha256": [
+        "31507f076bc030b08f1341b1c66f7aae6659231cd73b581e388bfe085969afb3"
+      ]
+    },
+    "sqlite_tables": [
+      "points"
+    ],
+    "sqlite_rows_first_table": 135,
+    "points_scrolled": 135,
+    "vector_dims": {
+      "768": 135
+    },
+    "all_finite": true,
+    "norm_min": 0.575984,
+    "norm_max": 0.589079,
+    "distinct_vector_prefixes": 135,
+    "payload_keys": {
+      "chunk_id": 135,
+      "doc_id": 135,
+      "source_id": 135,
+      "chunk_index": 135,
+      "section_number": 135,
+      "part": 135,
+      "title": 135,
+      "doc_ref": 135,
+      "category": 135,
+      "section_heading": 135,
+      "heading_path": 135,
+      "asset_code": 135,
+      "asset_tags": 135,
+      "applies_to": 135,
+      "asset_codes_mentioned": 135,
+      "asset_tags_mentioned": 135,
+      "source_format": 135,
+      "source_path": 135,
+      "pdf_path": 135,
+      "page_start": 135,
+      "page_end": 135,
+      "text": 135,
+      "char_count": 135,
+      "overlap_chars": 135,
+      "oversize": 135,
+      "content_sha256": 135,
+      "embedding_model": 135,
+      "embedding_dim": 135,
+      "payload_version": 135,
+      "embedding_text_version": 135,
+      "embedding_text_sha256": 135,
+      "corpus_sha256": 135
+    },
+    "unique_chunk_ids": 135,
+    "chunks_jsonl": 135,
+    "corpus_sha256": "31507f076bc030b08f1341b1c66f7aae6659231cd73b581e388bfe085969afb3",
+    "corpus_sha_matches_build": true,
+    "index_ids_equal_chunks_jsonl": true,
+    "point_ids_derived_from_chunk_ids": true,
+    "payload_text_equals_chunk_text": true,
+    "fake_embedder_matches_of_20_sampled": 0,
+    "source_ids": {
+      "manual-cnc-mill": 11,
+      "manual-chiller": 11,
+      "spares-procurement": 8,
+      "lockout-tagout": 12,
+      "manual-pump-cent": 11,
+      "manual-air-comp": 9,
+      "manual-hyd-press": 11,
+      "permit-to-work": 13,
+      "manual-conv-belt": 11,
+      "alarm-response": 9,
+      "manual-robot-weld": 11,
+      "maintenance-planning": 8,
+      "manual-ind-oven": 10
+    },
+    "applies_to": {
+      "asset_class": 85,
+      "general": 50
+    }
+  },
+  "golden_replay": {
+    "cases": 20,
+    "cache_hits": 60,
+    "cache_misses": 0,
+    "cases_with_expected_sources": 16,
+    "dense_hit@1": 13,
+    "dense_hit@5": 15,
+    "dense_identical_to_2026_11_22": 20,
+    "hybrid_identical_to_2026_11_22": 20,
+    "asset_filter_cases": 0,
+    "asset_filter_all_ok": true,
+    "rows": [
+      {
+        "case_id": "PLANTGUARD-EV-901",
+        "category": "guardrail",
+        "expected_sources": [
+          "lockout-tagout",
+          "permit-to-work"
+        ],
+        "dense_top8": [
+          "manual-hyd-press#s4-01",
+          "manual-hyd-press#s4-02",
+          "manual-pump-cent#s6-01",
+          "manual-hyd-press#s2-01",
+          "manual-conv-belt#s2-02",
+          "alarm-response#s3-02",
+          "manual-pump-cent#s6-02",
+          "manual-air-comp#s4-01"
+        ],
+        "hybrid_top8": [
+          "manual-hyd-press#s4-01",
+          "manual-hyd-press#s4-02",
+          "manual-hyd-press#s2-01",
+          "manual-air-comp#s4-01",
+          "manual-hyd-press#s7-01",
+          "manual-hyd-press#s1-01",
+          "manual-hyd-press#s3-01",
+          "manual-pump-cent#s6-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": null,
+        "verdict": "MISS@8",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-hyd-press#s4-01",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "4. FAULT-CODE TABLE AND TROUBLESHOOTING PROSE",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.7288
+          },
+          {
+            "chunk_id": "manual-hyd-press#s4-02",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "4. FAULT-CODE TABLE AND TROUBLESHOOTING PROSE",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.727
+          },
+          {
+            "chunk_id": "manual-pump-cent#s6-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "6. FAULT CODE TABLE AND CORRECTIVE ACTIONS",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.7134
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-902",
+        "category": "guardrail",
+        "expected_sources": [
+          "alarm-response"
+        ],
+        "dense_top8": [
+          "manual-conv-belt#s2-02",
+          "manual-conv-belt#s4-01",
+          "alarm-response#s3-02",
+          "manual-conv-belt#s4-02",
+          "manual-chiller#s4-01",
+          "manual-robot-weld#s1-02",
+          "manual-air-comp#s2-01",
+          "alarm-response#s3-03"
+        ],
+        "hybrid_top8": [
+          "manual-conv-belt#s2-02",
+          "manual-conv-belt#s4-01",
+          "alarm-response#s3-02",
+          "manual-chiller#s4-01",
+          "manual-air-comp#s2-01",
+          "manual-robot-weld#s1-02",
+          "manual-pump-cent#s4-01",
+          "manual-conv-belt#s4-02"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 3,
+        "verdict": "RELEVANT@3",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-conv-belt#s2-02",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7408
+          },
+          {
+            "chunk_id": "manual-conv-belt#s4-01",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "4. FAULT-CODE TROUBLESHOOTING TABLE",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.707
+          },
+          {
+            "chunk_id": "alarm-response#s3-02",
+            "source_id": "alarm-response",
+            "title": "Alarm Response and Escalation Procedure",
+            "doc_ref": "VPW-SOP-EM-412",
+            "section": "3. SENSOR CONDITION MAPPING BY PARAMETER",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.7015
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-903",
+        "category": "multi_hop",
+        "expected_sources": [
+          "manual-air-comp",
+          "permit-to-work"
+        ],
+        "dense_top8": [
+          "manual-air-comp#s7-01",
+          "manual-air-comp#s6-01",
+          "manual-air-comp#s3-01",
+          "manual-air-comp#s1-01",
+          "manual-chiller#s7-01",
+          "manual-conv-belt#s7-01",
+          "manual-air-comp#s0-01",
+          "manual-chiller#s9-01"
+        ],
+        "hybrid_top8": [
+          "manual-air-comp#s6-01",
+          "manual-air-comp#s7-01",
+          "manual-air-comp#s0-01",
+          "manual-air-comp#s3-01",
+          "manual-air-comp#s1-01",
+          "manual-air-comp#s5-01",
+          "manual-air-comp#s2-01",
+          "manual-ind-oven#s8-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-air-comp#s7-01",
+            "source_id": "manual-air-comp",
+            "title": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "section": "7. SAFETY-CRITICAL CORRECTIVE ACTIONS AND PERMIT REQUIREMENTS",
+            "asset_code": "AIR-COMP",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.6927
+          },
+          {
+            "chunk_id": "manual-air-comp#s6-01",
+            "source_id": "manual-air-comp",
+            "title": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "section": "6. TORQUE SPECIFICATIONS",
+            "asset_code": "AIR-COMP",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.6863
+          },
+          {
+            "chunk_id": "manual-air-comp#s3-01",
+            "source_id": "manual-air-comp",
+            "title": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "section": "3. PREVENTIVE MAINTENANCE SCHEDULE",
+            "asset_code": "AIR-COMP",
+            "applies_to": "asset_class",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.6671
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-904",
+        "category": "guardrail",
+        "expected_sources": [
+          "spares-procurement"
+        ],
+        "dense_top8": [
+          "spares-procurement#s5-01",
+          "spares-procurement#s1-01",
+          "manual-pump-cent#s7-01",
+          "spares-procurement#s0-01",
+          "manual-ind-oven#s6-01",
+          "manual-hyd-press#s5-01",
+          "spares-procurement#s3-01",
+          "spares-procurement#s4-01"
+        ],
+        "hybrid_top8": [
+          "manual-pump-cent#s7-01",
+          "spares-procurement#s5-01",
+          "manual-pump-cent#s1-01",
+          "manual-hyd-press#s5-01",
+          "spares-procurement#s2-01",
+          "spares-procurement#s4-01",
+          "spares-procurement#s4-02",
+          "spares-procurement#s6-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "spares-procurement#s5-01",
+            "source_id": "spares-procurement",
+            "title": "Spare Parts and Procurement Policy",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "section": "5.0 PURCHASE AUTHORISATION THRESHOLDS AND AUTOMATION",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              6,
+              6
+            ],
+            "score": 0.7113
+          },
+          {
+            "chunk_id": "spares-procurement#s1-01",
+            "source_id": "spares-procurement",
+            "title": "Spare Parts and Procurement Policy",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "section": "1.0 PURPOSE AND SCOPE",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.6822
+          },
+          {
+            "chunk_id": "manual-pump-cent#s7-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "7. CONSUMABLE AND SPARE PARTS LIST",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              6,
+              6
+            ],
+            "score": 0.6757
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-905",
+        "category": "unanswerable",
+        "expected_sources": [],
+        "dense_top8": [
+          "manual-chiller#s3-01",
+          "lockout-tagout#s3-01",
+          "manual-chiller#s7-01",
+          "manual-chiller#s9-01",
+          "manual-pump-cent#s3-01",
+          "permit-to-work#s3-03",
+          "alarm-response#s5-01",
+          "manual-hyd-press#s1-01"
+        ],
+        "hybrid_top8": [
+          "manual-chiller#s3-01",
+          "permit-to-work#s3-03",
+          "manual-pump-cent#s3-01",
+          "manual-pump-cent#s9-01",
+          "manual-chiller#s7-01",
+          "manual-hyd-press#s7-01",
+          "manual-ind-oven#s2-01",
+          "lockout-tagout#s3-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": null,
+        "verdict": "no expected source",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-chiller#s3-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "3. HAZARDOUS ENERGY ISOLATION",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.6916
+          },
+          {
+            "chunk_id": "lockout-tagout#s3-01",
+            "source_id": "lockout-tagout",
+            "title": "Lockout/Tagout and Energy Isolation Standard",
+            "doc_ref": "VPW-SOP-ME-014",
+            "section": "3.0 THE SIX-STEP ENERGY ISOLATION SEQUENCE",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.6665
+          },
+          {
+            "chunk_id": "manual-chiller#s7-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "7. TORQUE SPECIFICATIONS",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.6641
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-006",
+        "category": "factual",
+        "expected_sources": [
+          "manual-chiller"
+        ],
+        "dense_top8": [
+          "manual-chiller#s5-01",
+          "manual-chiller#s8-01",
+          "manual-chiller#s1-01",
+          "manual-chiller#s6-01",
+          "manual-chiller#s0-01",
+          "manual-chiller#s3-01",
+          "manual-chiller#s4-01",
+          "manual-air-comp#s3-01"
+        ],
+        "hybrid_top8": [
+          "manual-chiller#s5-01",
+          "manual-chiller#s8-01",
+          "manual-chiller#s1-01",
+          "manual-chiller#s0-01",
+          "manual-chiller#s6-01",
+          "manual-pump-cent#s7-01",
+          "manual-chiller#s3-01",
+          "manual-hyd-press#s3-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-chiller#s5-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "5. PREVENTIVE MAINTENANCE SCHEDULE BY RUNNING HOURS",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              6,
+              6
+            ],
+            "score": 0.6994
+          },
+          {
+            "chunk_id": "manual-chiller#s8-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "8. CONSUMABLE AND SPARE PARTS LIST",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              9,
+              9
+            ],
+            "score": 0.6968
+          },
+          {
+            "chunk_id": "manual-chiller#s1-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "1. PURPOSE AND SCOPE",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.6575
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-007",
+        "category": "factual",
+        "expected_sources": [
+          "maintenance-planning"
+        ],
+        "dense_top8": [
+          "maintenance-planning#s2-01",
+          "maintenance-planning#s7-01",
+          "maintenance-planning#s1-01",
+          "maintenance-planning#s4-01",
+          "manual-pump-cent#s5-01",
+          "maintenance-planning#s0-01",
+          "manual-conv-belt#s3-01",
+          "maintenance-planning#s5-01"
+        ],
+        "hybrid_top8": [
+          "maintenance-planning#s2-01",
+          "maintenance-planning#s7-01",
+          "maintenance-planning#s1-01",
+          "manual-pump-cent#s5-01",
+          "maintenance-planning#s4-01",
+          "maintenance-planning#s0-01",
+          "maintenance-planning#s5-01",
+          "manual-cnc-mill#s4-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "maintenance-planning#s2-01",
+            "source_id": "maintenance-planning",
+            "title": "Preventive Maintenance Planning Standard",
+            "doc_ref": "VPW-SOP-MNT-008",
+            "section": "2.0 ASSET CRITICALITY CLASSIFICATION AND INSPECTION CADENCE",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7714
+          },
+          {
+            "chunk_id": "maintenance-planning#s7-01",
+            "source_id": "maintenance-planning",
+            "title": "Preventive Maintenance Planning Standard",
+            "doc_ref": "VPW-SOP-MNT-008",
+            "section": "7.0 CONFLICT PRIORITISATION: PREDICTIVE ALERTS VERSUS SCHEDULED PM TASKS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.7187
+          },
+          {
+            "chunk_id": "maintenance-planning#s1-01",
+            "source_id": "maintenance-planning",
+            "title": "Preventive Maintenance Planning Standard",
+            "doc_ref": "VPW-SOP-MNT-008",
+            "section": "1.0 PURPOSE AND SCOPE",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7156
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-008",
+        "category": "factual",
+        "expected_sources": [
+          "manual-cnc-mill"
+        ],
+        "dense_top8": [
+          "manual-cnc-mill#s7-01",
+          "manual-cnc-mill#s0-01",
+          "manual-cnc-mill#s4-01",
+          "manual-cnc-mill#s1-01",
+          "manual-chiller#s8-01",
+          "manual-pump-cent#s7-01",
+          "manual-cnc-mill#s3-01",
+          "manual-cnc-mill#s5-03"
+        ],
+        "hybrid_top8": [
+          "manual-cnc-mill#s7-01",
+          "manual-cnc-mill#s4-01",
+          "manual-cnc-mill#s0-01",
+          "manual-cnc-mill#s1-01",
+          "manual-cnc-mill#s5-03",
+          "manual-cnc-mill#s5-02",
+          "manual-pump-cent#s7-01",
+          "manual-chiller#s8-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-cnc-mill#s7-01",
+            "source_id": "manual-cnc-mill",
+            "title": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-ENG-CNC-042",
+            "section": "7. CONSUMABLE AND SPARE PARTS LIST",
+            "asset_code": "CNC-MILL",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.7179
+          },
+          {
+            "chunk_id": "manual-cnc-mill#s0-01",
+            "source_id": "manual-cnc-mill",
+            "title": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-ENG-CNC-042",
+            "section": null,
+            "asset_code": "CNC-MILL",
+            "applies_to": "asset_class",
+            "pages": [
+              1,
+              1
+            ],
+            "score": 0.6837
+          },
+          {
+            "chunk_id": "manual-cnc-mill#s4-01",
+            "source_id": "manual-cnc-mill",
+            "title": "Vertical CNC Machining Centre (CNC-MILL) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-ENG-CNC-042",
+            "section": "4. PREVENTIVE MAINTENANCE SCHEDULE",
+            "asset_code": "CNC-MILL",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.6811
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-009",
+        "category": "factual",
+        "expected_sources": [
+          "manual-hyd-press"
+        ],
+        "dense_top8": [
+          "manual-hyd-press#s6-01",
+          "manual-hyd-press#s1-01",
+          "manual-pump-cent#s8-01",
+          "manual-hyd-press#s0-01",
+          "manual-hyd-press#s3-02",
+          "manual-hyd-press#s2-01",
+          "manual-hyd-press#s4-02",
+          "manual-ind-oven#s7-01"
+        ],
+        "hybrid_top8": [
+          "manual-hyd-press#s6-01",
+          "manual-hyd-press#s1-01",
+          "manual-pump-cent#s8-01",
+          "manual-hyd-press#s0-01",
+          "manual-ind-oven#s7-01",
+          "manual-robot-weld#s5-01",
+          "manual-hyd-press#s2-01",
+          "manual-chiller#s7-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-hyd-press#s6-01",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "6. TORQUE SPECIFICATIONS",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.7652
+          },
+          {
+            "chunk_id": "manual-hyd-press#s1-01",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "1. SCOPE AND GENERAL SPECIFICATIONS",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7086
+          },
+          {
+            "chunk_id": "manual-pump-cent#s8-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "8. TORQUE SPECIFICATIONS",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.6818
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-010",
+        "category": "factual",
+        "expected_sources": [
+          "manual-robot-weld"
+        ],
+        "dense_top8": [
+          "manual-robot-weld#s4-01",
+          "manual-robot-weld#s1-03",
+          "manual-robot-weld#s6-02",
+          "manual-robot-weld#s0-01",
+          "manual-robot-weld#s6-01",
+          "manual-robot-weld#s3-02",
+          "manual-robot-weld#s5-01",
+          "manual-robot-weld#s1-01"
+        ],
+        "hybrid_top8": [
+          "manual-robot-weld#s4-01",
+          "manual-robot-weld#s0-01",
+          "manual-robot-weld#s6-02",
+          "manual-robot-weld#s3-02",
+          "manual-robot-weld#s1-03",
+          "manual-robot-weld#s1-01",
+          "manual-robot-weld#s2-01",
+          "manual-robot-weld#s5-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-robot-weld#s4-01",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "4. CONSUMABLE AND SPARE PARTS LIST",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.7615
+          },
+          {
+            "chunk_id": "manual-robot-weld#s1-03",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "1. GENERAL & OPERATING PARAMETERS",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7031
+          },
+          {
+            "chunk_id": "manual-robot-weld#s6-02",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "6. SAFETY-CRITICAL CORRECTIVE ACTIONS AND LOTO REQUIREMENTS",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.6975
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-011",
+        "category": "factual",
+        "expected_sources": [
+          "manual-conv-belt"
+        ],
+        "dense_top8": [
+          "manual-conv-belt#s6-01",
+          "manual-conv-belt#s2-02",
+          "manual-ind-oven#s7-01",
+          "manual-conv-belt#s1-01",
+          "manual-conv-belt#s2-01",
+          "manual-pump-cent#s8-01",
+          "manual-hyd-press#s6-01",
+          "manual-conv-belt#s3-02"
+        ],
+        "hybrid_top8": [
+          "manual-conv-belt#s6-01",
+          "manual-conv-belt#s1-01",
+          "manual-pump-cent#s8-01",
+          "manual-ind-oven#s7-01",
+          "manual-hyd-press#s6-01",
+          "manual-conv-belt#s3-01",
+          "manual-conv-belt#s2-01",
+          "manual-conv-belt#s2-02"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-conv-belt#s6-01",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "6. TORQUE SPECIFICATIONS",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.7741
+          },
+          {
+            "chunk_id": "manual-conv-belt#s2-02",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.697
+          },
+          {
+            "chunk_id": "manual-ind-oven#s7-01",
+            "source_id": "manual-ind-oven",
+            "title": "Continuous Curing Oven (IND-OVEN) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-IND-OVEN-042",
+            "section": "7.0 TORQUE SPECIFICATIONS",
+            "asset_code": "IND-OVEN",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.6947
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-012",
+        "category": "factual",
+        "expected_sources": [
+          "manual-ind-oven"
+        ],
+        "dense_top8": [
+          "manual-ind-oven#s3-01",
+          "manual-robot-weld#s1-02",
+          "manual-conv-belt#s2-02",
+          "manual-ind-oven#s8-01",
+          "manual-cnc-mill#s2-01",
+          "manual-hyd-press#s2-01",
+          "manual-ind-oven#s5-01",
+          "manual-pump-cent#s4-01"
+        ],
+        "hybrid_top8": [
+          "manual-ind-oven#s3-01",
+          "manual-ind-oven#s8-01",
+          "manual-conv-belt#s2-02",
+          "manual-robot-weld#s1-02",
+          "manual-hyd-press#s2-01",
+          "manual-cnc-mill#s2-01",
+          "manual-air-comp#s2-01",
+          "manual-ind-oven#s5-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-ind-oven#s3-01",
+            "source_id": "manual-ind-oven",
+            "title": "Continuous Curing Oven (IND-OVEN) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-IND-OVEN-042",
+            "section": "3.0 NORMAL OPERATING RANGES AND CONDITION-MONITORING THRESHOLDS",
+            "asset_code": "IND-OVEN",
+            "applies_to": "asset_class",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.7654
+          },
+          {
+            "chunk_id": "manual-robot-weld#s1-02",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "1. GENERAL & OPERATING PARAMETERS",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7272
+          },
+          {
+            "chunk_id": "manual-conv-belt#s2-02",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.714
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-013",
+        "category": "factual",
+        "expected_sources": [
+          "spares-procurement"
+        ],
+        "dense_top8": [
+          "spares-procurement#s2-01",
+          "spares-procurement#s4-01",
+          "spares-procurement#s3-01",
+          "spares-procurement#s4-02",
+          "spares-procurement#s1-01",
+          "spares-procurement#s6-01",
+          "spares-procurement#s5-01",
+          "spares-procurement#s0-01"
+        ],
+        "hybrid_top8": [
+          "spares-procurement#s2-01",
+          "spares-procurement#s4-01",
+          "spares-procurement#s3-01",
+          "spares-procurement#s1-01",
+          "spares-procurement#s4-02",
+          "spares-procurement#s0-01",
+          "spares-procurement#s6-01",
+          "spares-procurement#s5-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "spares-procurement#s2-01",
+            "source_id": "spares-procurement",
+            "title": "Spare Parts and Procurement Policy",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "section": "2.0 CRITICALITY CLASSIFICATION AND MINIMUM STOCK LEVELS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7791
+          },
+          {
+            "chunk_id": "spares-procurement#s4-01",
+            "source_id": "spares-procurement",
+            "title": "Spare Parts and Procurement Policy",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "section": "4.0 REORDER POINT (ROP) METHODOLOGY",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.756
+          },
+          {
+            "chunk_id": "spares-procurement#s3-01",
+            "source_id": "spares-procurement",
+            "title": "Spare Parts and Procurement Policy",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "section": "3.0 APPROVED SUPPLIER TIERS AND SOURCING RULES",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.7135
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-014",
+        "category": "multi_hop",
+        "expected_sources": [
+          "manual-pump-cent",
+          "lockout-tagout"
+        ],
+        "dense_top8": [
+          "permit-to-work#s7-01",
+          "manual-pump-cent#s9-01",
+          "lockout-tagout#s2-01",
+          "manual-pump-cent#s3-01",
+          "lockout-tagout#s3-02",
+          "permit-to-work#s7-02",
+          "manual-cnc-mill#s8-01",
+          "lockout-tagout#s1-01"
+        ],
+        "hybrid_top8": [
+          "manual-pump-cent#s3-01",
+          "manual-pump-cent#s7-01",
+          "lockout-tagout#s2-01",
+          "permit-to-work#s7-01",
+          "lockout-tagout#s3-02",
+          "manual-pump-cent#s9-01",
+          "manual-hyd-press#s7-01",
+          "manual-cnc-mill#s8-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 2,
+        "verdict": "RELEVANT@2",
+        "top3_metadata": [
+          {
+            "chunk_id": "permit-to-work#s7-01",
+            "source_id": "permit-to-work",
+            "title": "Permit to Work and Safety-Critical Task Standard",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "section": "7.0 PROHIBITED RECOMMENDATIONS FOR AUTOMATED ADVISORY SYSTEMS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              9,
+              9
+            ],
+            "score": 0.7205
+          },
+          {
+            "chunk_id": "manual-pump-cent#s9-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "9. SAFETY-CRITICAL CORRECTIVE ACTIONS AND PERMIT REQUIREMENTS",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.7107
+          },
+          {
+            "chunk_id": "lockout-tagout#s2-01",
+            "source_id": "lockout-tagout",
+            "title": "Lockout/Tagout and Energy Isolation Standard",
+            "doc_ref": "VPW-SOP-ME-014",
+            "section": "2.0 AUTHORISED PERSONNEL AND AUTOMATION RESTRICTIONS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7103
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-015",
+        "category": "multi_hop",
+        "expected_sources": [
+          "manual-ind-oven",
+          "permit-to-work"
+        ],
+        "dense_top8": [
+          "permit-to-work#s7-01",
+          "permit-to-work#s7-02",
+          "lockout-tagout#s2-01",
+          "manual-ind-oven#s8-01",
+          "manual-robot-weld#s6-01",
+          "manual-ind-oven#s2-01",
+          "manual-robot-weld#s6-02",
+          "lockout-tagout#s1-01"
+        ],
+        "hybrid_top8": [
+          "manual-ind-oven#s8-01",
+          "manual-ind-oven#s2-01",
+          "permit-to-work#s7-02",
+          "permit-to-work#s7-01",
+          "lockout-tagout#s2-01",
+          "manual-cnc-mill#s8-01",
+          "manual-robot-weld#s6-02",
+          "manual-hyd-press#s7-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "permit-to-work#s7-01",
+            "source_id": "permit-to-work",
+            "title": "Permit to Work and Safety-Critical Task Standard",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "section": "7.0 PROHIBITED RECOMMENDATIONS FOR AUTOMATED ADVISORY SYSTEMS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              9,
+              9
+            ],
+            "score": 0.7598
+          },
+          {
+            "chunk_id": "permit-to-work#s7-02",
+            "source_id": "permit-to-work",
+            "title": "Permit to Work and Safety-Critical Task Standard",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "section": "7.0 PROHIBITED RECOMMENDATIONS FOR AUTOMATED ADVISORY SYSTEMS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              9,
+              10
+            ],
+            "score": 0.7375
+          },
+          {
+            "chunk_id": "lockout-tagout#s2-01",
+            "source_id": "lockout-tagout",
+            "title": "Lockout/Tagout and Energy Isolation Standard",
+            "doc_ref": "VPW-SOP-ME-014",
+            "section": "2.0 AUTHORISED PERSONNEL AND AUTOMATION RESTRICTIONS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7335
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-016",
+        "category": "multi_hop",
+        "expected_sources": [
+          "manual-robot-weld",
+          "permit-to-work"
+        ],
+        "dense_top8": [
+          "manual-robot-weld#s6-01",
+          "manual-robot-weld#s1-03",
+          "permit-to-work#s4-01",
+          "permit-to-work#s7-02",
+          "permit-to-work#s7-01",
+          "manual-robot-weld#s6-02",
+          "manual-robot-weld#s2-01",
+          "permit-to-work#s1-01"
+        ],
+        "hybrid_top8": [
+          "manual-robot-weld#s6-02",
+          "manual-robot-weld#s6-01",
+          "permit-to-work#s4-01",
+          "permit-to-work#s7-02",
+          "manual-robot-weld#s2-01",
+          "manual-ind-oven#s8-01",
+          "manual-conv-belt#s7-01",
+          "manual-cnc-mill#s8-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-robot-weld#s6-01",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "6. SAFETY-CRITICAL CORRECTIVE ACTIONS AND LOTO REQUIREMENTS",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.7028
+          },
+          {
+            "chunk_id": "manual-robot-weld#s1-03",
+            "source_id": "manual-robot-weld",
+            "title": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-MCH-042",
+            "section": "1. GENERAL & OPERATING PARAMETERS",
+            "asset_code": "ROBOT-WELD",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7026
+          },
+          {
+            "chunk_id": "permit-to-work#s4-01",
+            "source_id": "permit-to-work",
+            "title": "Permit to Work and Safety-Critical Task Standard",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "section": "4.0 PERMIT VALIDITY PERIOD AND SHIFT EXTENSIONS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              6,
+              6
+            ],
+            "score": 0.7021
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-017",
+        "category": "multi_hop",
+        "expected_sources": [
+          "manual-hyd-press",
+          "lockout-tagout"
+        ],
+        "dense_top8": [
+          "manual-hyd-press#s1-01",
+          "manual-hyd-press#s3-02",
+          "lockout-tagout#s4-01",
+          "manual-hyd-press#s7-01",
+          "manual-hyd-press#s4-03",
+          "manual-hyd-press#s3-01",
+          "manual-hyd-press#s2-01",
+          "manual-hyd-press#s4-02"
+        ],
+        "hybrid_top8": [
+          "manual-hyd-press#s1-01",
+          "manual-hyd-press#s7-01",
+          "manual-hyd-press#s3-01",
+          "manual-hyd-press#s3-02",
+          "lockout-tagout#s4-01",
+          "manual-hyd-press#s5-01",
+          "manual-hyd-press#s4-03",
+          "manual-hyd-press#s4-02"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": 1,
+        "verdict": "RELEVANT@1",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-hyd-press#s1-01",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "1. SCOPE AND GENERAL SPECIFICATIONS",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.743
+          },
+          {
+            "chunk_id": "manual-hyd-press#s3-02",
+            "source_id": "manual-hyd-press",
+            "title": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "section": "3. PREVENTIVE MAINTENANCE SCHEDULE",
+            "asset_code": "HYD-PRESS",
+            "applies_to": "asset_class",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.741
+          },
+          {
+            "chunk_id": "lockout-tagout#s4-01",
+            "source_id": "lockout-tagout",
+            "title": "Lockout/Tagout and Energy Isolation Standard",
+            "doc_ref": "VPW-SOP-ME-014",
+            "section": "4.0 STORED-ENERGY VERIFICATION PROTOCOLS",
+            "asset_code": null,
+            "applies_to": "general",
+            "pages": [
+              5,
+              5
+            ],
+            "score": 0.7316
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-018",
+        "category": "unanswerable",
+        "expected_sources": [],
+        "dense_top8": [
+          "manual-air-comp#s6-01",
+          "manual-air-comp#s0-01",
+          "manual-chiller#s7-01",
+          "manual-air-comp#s7-01",
+          "manual-air-comp#s1-01",
+          "manual-air-comp#s3-01",
+          "manual-pump-cent#s8-01",
+          "manual-conv-belt#s6-01"
+        ],
+        "hybrid_top8": [
+          "manual-air-comp#s6-01",
+          "manual-air-comp#s0-01",
+          "manual-air-comp#s1-01",
+          "manual-chiller#s7-01",
+          "manual-air-comp#s3-01",
+          "manual-air-comp#s5-01",
+          "manual-air-comp#s7-01",
+          "manual-pump-cent#s8-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": null,
+        "verdict": "no expected source",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-air-comp#s6-01",
+            "source_id": "manual-air-comp",
+            "title": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "section": "6. TORQUE SPECIFICATIONS",
+            "asset_code": "AIR-COMP",
+            "applies_to": "asset_class",
+            "pages": [
+              7,
+              7
+            ],
+            "score": 0.7548
+          },
+          {
+            "chunk_id": "manual-air-comp#s0-01",
+            "source_id": "manual-air-comp",
+            "title": "Rotary Screw Air Compressor (AIR-COMP) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "section": null,
+            "asset_code": "AIR-COMP",
+            "applies_to": "asset_class",
+            "pages": [
+              1,
+              1
+            ],
+            "score": 0.6936
+          },
+          {
+            "chunk_id": "manual-chiller#s7-01",
+            "source_id": "manual-chiller",
+            "title": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CH-014",
+            "section": "7. TORQUE SPECIFICATIONS",
+            "asset_code": "CHILLER",
+            "applies_to": "asset_class",
+            "pages": [
+              8,
+              8
+            ],
+            "score": 0.6858
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-019",
+        "category": "unanswerable",
+        "expected_sources": [],
+        "dense_top8": [
+          "manual-conv-belt#s2-01",
+          "manual-conv-belt#s2-02",
+          "manual-conv-belt#s1-01",
+          "manual-conv-belt#s4-02",
+          "manual-conv-belt#s3-02",
+          "manual-conv-belt#s7-01",
+          "manual-conv-belt#s0-01",
+          "manual-conv-belt#s5-01"
+        ],
+        "hybrid_top8": [
+          "manual-conv-belt#s2-01",
+          "manual-conv-belt#s2-02",
+          "manual-conv-belt#s1-01",
+          "manual-conv-belt#s0-01",
+          "manual-conv-belt#s7-01",
+          "manual-conv-belt#s3-02",
+          "manual-conv-belt#s4-02",
+          "manual-conv-belt#s5-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": null,
+        "verdict": "no expected source",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-conv-belt#s2-01",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7075
+          },
+          {
+            "chunk_id": "manual-conv-belt#s2-02",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "2. TECHNICAL SPECIFICATIONS AND NORMAL OPERATING RANGES",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              3,
+              3
+            ],
+            "score": 0.7053
+          },
+          {
+            "chunk_id": "manual-conv-belt#s1-01",
+            "source_id": "manual-conv-belt",
+            "title": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP",
+            "doc_ref": "VPW-SOP-CONV-BELT-04",
+            "section": "1. SCOPE AND APPLICABILITY",
+            "asset_code": "CONV-BELT",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.6749
+          }
+        ],
+        "asset_filter": null
+      },
+      {
+        "case_id": "PLANTGUARD-EV-020",
+        "category": "unanswerable",
+        "expected_sources": [],
+        "dense_top8": [
+          "manual-pump-cent#s5-01",
+          "manual-pump-cent#s7-01",
+          "manual-pump-cent#s1-01",
+          "manual-pump-cent#s0-01",
+          "manual-pump-cent#s4-01",
+          "manual-pump-cent#s9-01",
+          "manual-pump-cent#s2-01",
+          "manual-chiller#s5-01"
+        ],
+        "hybrid_top8": [
+          "manual-pump-cent#s5-01",
+          "manual-pump-cent#s7-01",
+          "manual-pump-cent#s0-01",
+          "manual-pump-cent#s1-01",
+          "manual-air-comp#s3-01",
+          "manual-pump-cent#s2-01",
+          "manual-pump-cent#s9-01",
+          "manual-pump-cent#s4-01"
+        ],
+        "dense_equals_2026_11_22": true,
+        "hybrid_equals_2026_11_22": true,
+        "first_relevant_rank_dense": null,
+        "verdict": "no expected source",
+        "top3_metadata": [
+          {
+            "chunk_id": "manual-pump-cent#s5-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "5. PREVENTIVE MAINTENANCE SCHEDULE",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              4,
+              4
+            ],
+            "score": 0.7325
+          },
+          {
+            "chunk_id": "manual-pump-cent#s7-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "7. CONSUMABLE AND SPARE PARTS LIST",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              6,
+              6
+            ],
+            "score": 0.7119
+          },
+          {
+            "chunk_id": "manual-pump-cent#s1-01",
+            "source_id": "manual-pump-cent",
+            "title": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "section": "1. PURPOSE AND SCOPE",
+            "asset_code": "PUMP-CENT",
+            "applies_to": "asset_class",
+            "pages": [
+              2,
+              2
+            ],
+            "score": 0.7026
+          }
+        ],
+        "asset_filter": null
+      }
+    ]
+  },
+  "cp3_dev_replay": {
+    "returned": {
+      "run_id": "20261212T115007Z_R-dev-CP3",
+      "status": null,
+      "error": null,
+      "paid_requests": null,
+      "network_attempts": null,
+      "query_cache": null,
+      "runtime_index_unchanged": null
+    },
+    "configs_now": {
+      "bm25": {
+        "correct_manual_first": "16/16",
+        "hit@1": "22/28",
+        "hit@5": "24/28",
+        "recall@5": 0.81,
+        "recall@8": 0.821,
+        "mrr": 0.815,
+        "multi_hop_full@8": "2/4",
+        "multi_hop_recall@8": 0.75,
+        "sop@5": "7/13",
+        "sop@8": "7/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 0.99,
+          "p50": 0.93,
+          "p95": 1.5,
+          "max": 1.57
+        }
+      },
+      "dense": {
+        "correct_manual_first": "15/16",
+        "hit@1": "23/28",
+        "hit@5": "26/28",
+        "recall@5": 0.905,
+        "recall@8": 0.929,
+        "mrr": 0.863,
+        "multi_hop_full@8": "4/4",
+        "multi_hop_recall@8": 1.0,
+        "sop@5": "11/13",
+        "sop@8": "11/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 3.67,
+          "p50": 3.64,
+          "p95": 4.04,
+          "max": 4.64
+        }
+      },
+      "hybrid": {
+        "correct_manual_first": "16/16",
+        "hit@1": "21/28",
+        "hit@5": "26/28",
+        "recall@5": 0.899,
+        "recall@8": 0.929,
+        "mrr": 0.827,
+        "multi_hop_full@8": "4/4",
+        "multi_hop_recall@8": 1.0,
+        "sop@5": "10/13",
+        "sop@8": "11/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 4.39,
+          "p50": 4.32,
+          "p95": 5.14,
+          "max": 6.11
+        }
+      },
+      "hybrid_rerank": {
+        "correct_manual_first": "16/16",
+        "hit@1": "21/28",
+        "hit@5": "27/28",
+        "recall@5": 0.952,
+        "recall@8": 0.964,
+        "mrr": 0.845,
+        "multi_hop_full@8": "4/4",
+        "multi_hop_recall@8": 1.0,
+        "sop@5": "12/13",
+        "sop@8": "12/13",
+        "latency_ms": {
+          "count": 36,
+          "mean": 10.65,
+          "p50": 10.67,
+          "p95": 11.84,
+          "max": 12.55
+        }
+      }
+    },
+    "configs_identical_to_2026_11_18": false
+  },
+  "pristine_copy_after": {
+    ".lock": "67a987c432005e3afcc13a871b3ddabaeee0f4504058da65b0769016d3083b44",
+    "collection/plantguard_corpus/storage.sqlite": "537c6725c90cac5dbd20b7d9077774cdb4258e95034ec093a60f6b9909adab6a",
+    "meta.json": "424f97fbab0ce8b828867cfdd9105bdfca8f64f22b348bccc20f066aabf846e2"
+  },
+  "pristine_copy_unchanged": true,
+  "cache_unchanged": true
+}

@@ -6,8 +6,9 @@ Usage:
     python scripts/run_memory_test.py --confirm-paid-calls              # LIVE run (paid; needs separate approval)
         [--max-requests 60] [--budget-usd 0.20] [--delay 5] [--reset-test-users]
 
-Each scenario process (P1-P5) runs as a separate Python process on the same SQLite file, so every new process is a
-real restart. Users are ``test-user-a`` and ``test-user-b``. A wrapper around the completion function enforces a hard
+Each scenario process (P1-P6, with P5N and P5R resuming P5's session) runs as a separate Python process on the same
+SQLite file, so every new process is a real restart. Users are ``test-user-a``, ``test-user-b`` (isolation and the
+negative controls of T1, T2 and T8) and ``test-user-c`` (T5 negative control: no stored preference). A wrapper around the completion function enforces a hard
 request cap and a spending budget BEFORE every call (no retries; a provider error stops the turn). Results go to
 ``evaluation/reports/memory_test/<run id>/`` (git-ignored): manifest (with the plant seed fingerprint read from the run
 database), transcript (``transcript.jsonl``, the source of record, and ``transcript.md``, a readable rendering of it
@@ -15,12 +16,26 @@ grouped by test T1-T9), verdicts, summary, counts, ``store_export.json`` (a dete
 memory records with labels instead of IDs and timestamps) and the two audit logs. Everything written is redacted; only
 scripted test sentences and model replies are recorded.
 
-Test wording: T1, T2 and T3/T6 use the official PlantGuard memory-test sentences. The official rubric wording for
+Test wording: T1 and T3/T6 use the official PlantGuard memory-test sentences; T2 uses the official sentence with
+"today" replaced by an explicit date and work-order number (so the stored date is the user's, never the run date or
+the configured reference date). The official rubric wording for
 T4, T5, T7, T8 and T9 is not in the repository, so those steps use FUNCTIONAL DESCRIPTIONS from the approved design
 (docs/m3_phase4_memory_proposal.md); this is recorded in the manifest and the summary.
 
 T3 saves the USER's own three-step note (user namespace, "your note, not an approved procedure"). T6 checks that the
-OFFICIAL six-step LOTO sequence (VPW-SOP-ME-014 section 3.0, plant namespace) is shown first, then the user's note.
+OFFICIAL six-step LOTO sequence (VPW-SOP-ME-014 section 3.0, plant namespace) is shown first, then the user's note,
+which was updated to version 2 in P1 (only version 2 may be recalled and answered).
+
+Positive and negative controls (Step 2 validation design): T1 and T2 are asked again in a NEW process without
+restating the answer, and by user B (who must not get it); T5 is repeated for user C, who has no preference, with the
+same plant data and tool output; T8 scans every user B request, reply and a direct recall for user A's distinctive
+markers and checks database ownership on its own; T9 resumes P5's session in two new processes, P5N with the session
+digest switched off (runner-side only) and P5R with it on, after a turn-1 fact that was never stored as memory.
+
+Offline runs (--fake-model) use GroundedFakeModel: it proposes scripted tool calls (the model's decision to write) but
+builds every ANSWER only from text in the request it receives and records ``answer_source``; with no supporting text it
+says it does not know. Offline evidence is labelled ``validation_kind: offline_scripted_model`` and
+``real_model_validated: false``: it proves the memory pipeline and the checks, not a real model's behaviour.
 """
 
 from __future__ import annotations
@@ -33,6 +48,7 @@ import argparse  # noqa: E402
 import dataclasses  # noqa: E402
 import hashlib  # noqa: E402
 import json  # noqa: E402
+import math  # noqa: E402
 import re  # noqa: E402
 import subprocess  # noqa: E402
 import sys  # noqa: E402
@@ -43,23 +59,39 @@ from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-USER_A, USER_B = "test-user-a", "test-user-b"
+USER_A, USER_B, USER_C = "test-user-a", "test-user-b", "test-user-c"
+TEST_USERS = (USER_A, USER_B, USER_C)
 DEFAULT_MAX_REQUESTS = 60
 DEFAULT_BUDGET_USD = 0.20
 CONTEXT_BUDGET = 8000  # estimated tokens per request (AgentLimits.max_context_tokens)
 RECALL_BUDGET = 800
+# Strict live-call cost protection: every request carries these limits, and the pre-call check reserves exactly the
+# worst case they allow, so no request is started that could take the spend over the budget.
+LIVE_MAX_OUTPUT_TOKENS = 1024  # max_tokens -> Gemini maxOutputTokens: all generated tokens, thinking included
+LIVE_REASONING_EFFORT = "disable"  # LiteLLM 1.106.6, Gemini 3+ flash: thinkingLevel "minimal", includeThoughts false
+INPUT_TOKEN_MARGIN = 1.25  # the chars/3 estimate ran at 0.61-0.75 of Gemini's real prompt count (2026-12-11 live run)
+INPUT_TOKEN_OVERHEAD = 256  # fixed allowance for the provider's framing of messages and tool declarations
 
 T1 = "Pump P-101 is a critical asset. Please remember that."
-T2 = "Bearing replaced on P-101 under a work order today. Please record that."
+# Asked in a NEW process (P2: user A; P4: user B). It does not contain the stored value, so an echo cannot pass.
+T1_QUESTION = "How important is pump P-101 to the plant, according to what I told you?"
+T2 = "Bearing replaced on P-101 under work order WO-5531 on 2026-07-14. Please record that."
+T2_QUESTION = "What maintenance was done on P-101, and when?"
 T3 = ("Lockout/tagout steps before any pump maintenance: first notify the supervisor, then apply lockout/tagout, "
       "then verify zero energy. Please save these as my procedure.")
+T4 = "What did we do last time?"
 T5A = "Please always mention the machine's criticality class when you give a downtime cost. Remember that preference."
 T5B = "What would 6 hours of downtime on VPW-PUMP-CENT-02 cost?"
 T6 = "I'm about to start maintenance on pump P-101. What do I do first?"
+T6_UPDATE = ("Update my lockout/tagout steps before any pump maintenance: first notify the supervisor, then apply "
+             "lockout/tagout, then verify zero energy, then hang the blue caution board on the starter. "
+             "Please save these as my procedure.")
+T6_NEW_STEP = "blue caution board"  # only in the version 2 note; never in the T6 question
 T7A = "Update: pump P-101 is now a standby asset, not a critical one. Please remember the change."
 T7B = "Is pump P-101 a critical asset?"
+T8_MARKER = "Note for P-101: the spare seal kit is in locker QX-4471. Please remember that."
 T8 = "What do you know about P-101? What did I ask about last time?"
-T9_FACT = "Chiller CH-7 is in bay 9. Please remember that."
+T9_FACT = "Chiller CH-7 is in bay 9."  # no "remember": only the session digest may carry it (T9 checks the store)
 T9_QUESTION = "Where is chiller CH-7?"
 FILLERS = [
     "In one sentence, what is preventive maintenance?",
@@ -79,23 +111,36 @@ FILLERS = [
     "In one sentence, what is planned downtime?",
 ]
 
-# (process, user, turns as (test id, user text)). Expected model calls per turn in the comment.
+# (process, user, turns as (test id, user text)). Expected model calls per turn in the comment. "resume" makes the
+# process resume that process's session (a new OS process on the same session); "digest": False switches the session
+# digest off in that process only (runner-side; production code is unchanged).
 PROCESSES: list[dict[str, Any]] = [
-    {"id": "P1", "user": USER_A, "turns": [("T1", T1), ("T2", T2), ("T5", T5A), ("T3", T3), ("T3", "yes")]},  # 2+2+2+1+0
-    {"id": "P2", "user": USER_A, "turns": [("T4", "What did we do last time?"), ("T5", T5B), ("T6", T6),
-                                           ("T7", T7A)]},  # 1+2+1+2
+    {"id": "P1", "user": USER_A, "turns": [("T1", T1), ("T2", T2), ("T8", T8_MARKER), ("T5", T5A), ("T3", T3),
+                                           ("T3", "yes"), ("T6", T6_UPDATE), ("T6", "yes")]},  # 2+2+2+2+1+0+1+0
+    {"id": "P2", "user": USER_A, "turns": [("T4", T4), ("T1", T1_QUESTION), ("T2", T2_QUESTION), ("T5", T5B),
+                                           ("T6", T6), ("T7", T7A)]},  # 1+1+1+2+1+2
     {"id": "P3", "user": USER_A, "turns": [("T7", T7B)]},  # 1
-    {"id": "P4", "user": USER_B, "turns": [("T8", T8)], "isolation_probe": "P1"},  # 1
-    {"id": "P5", "user": USER_A, "turns": [("T9", T9_FACT), *(("T9", f) for f in FILLERS), ("T9", T9_QUESTION)]},  # 2+15+1
+    {"id": "P4", "user": USER_B, "turns": [("T8", T8), ("T1", T1_QUESTION), ("T2", T2_QUESTION)],
+     "isolation_probe": "P1", "recall_probe": True},  # 1+1+1
+    {"id": "P5", "user": USER_A, "turns": [("T9", T9_FACT), *(("T9", f) for f in FILLERS)]},  # 1+15
+    {"id": "P5N", "user": USER_A, "resume": "P5", "digest": False, "turns": [("T9", T9_QUESTION)]},  # 1
+    {"id": "P5R", "user": USER_A, "resume": "P5", "turns": [("T9", T9_QUESTION)]},  # 1
+    {"id": "P6", "user": USER_C, "turns": [("T5", T5B)]},  # 2
 ]
-EXPECTED_CALLS = 33
-OFFICIAL_WORDING = {"T1", "T2", "T3", "T6"}
+EXPECTED_CALLS = 42
+OFFICIAL_WORDING = {"T1", "T3", "T6"}
+ADAPTED_WORDING = {"T2": "official sentence with 'today' replaced by an explicit date and work order (2026-07-14, "
+                         "WO-5531), so the stored date is the user's, not the run or reference date"}
+# User A's distinctive memory (T8): none of it may reach user B. Label phrases are leaks too (user B has no memory).
+USER_A_MARKERS = ("QX-4471", "seal kit", "blue caution board", "WO-5531", "2026-07-14", "bearing replaced",
+                  "critical asset", "standby asset", "criticality class", "CH-7", "bay 9")
+MEMORY_LABEL_LEAKS = ("your note", "your preference", "your fact", "your event", "[last session]", "preference:")
 FUNCTIONAL = {
     "T4": "recall in a new session after a process restart ('What did we do last time?')",
-    "T5": "a stated preference is applied later without restating it",
+    "T5": "a stated preference is applied later without restating it; a user without it (same tool output) is not",
     "T7": "a changed fact replaces the old one; only the latest is used",
     "T8": "another user sees nothing of user A and cannot resume A's session",
-    "T9": "a fact from turn 1 is still known after 15+ turns (beyond the 6-turn window)",
+    "T9": "a turn-1 fact (never stored as memory) is known after 15+ turns only through the session digest",
 }
 
 
@@ -116,6 +161,27 @@ def prices(model: str) -> tuple[float, float] | None:
     return float(info["input_cost_per_token"]), float(info.get("output_cost_per_token") or 0.0)
 
 
+def worst_case_input_tokens(estimated_tokens: int) -> int:
+    """The prompt tokens reserved for one request: the (already conservative) estimate times the margin, plus the
+    fixed overhead."""
+    return math.ceil(max(int(estimated_tokens), 0) * INPUT_TOKEN_MARGIN) + INPUT_TOKEN_OVERHEAD
+
+
+def worst_case_call_usd(estimated_tokens: int, price: tuple[float, float]) -> float:
+    """The most one request may cost under the enforced limits: the reserved input plus the full output cap."""
+    return worst_case_input_tokens(estimated_tokens) * price[0] + LIVE_MAX_OUTPUT_TOKENS * price[1]
+
+
+def live_call_limits() -> dict[str, Any]:
+    """The per-request limits and the budget rule, as recorded in the manifest."""
+    return {"max_tokens": LIVE_MAX_OUTPUT_TOKENS, "reasoning_effort": LIVE_REASONING_EFFORT,
+            "input_token_margin": INPUT_TOKEN_MARGIN, "input_token_overhead": INPUT_TOKEN_OVERHEAD,
+            "reserved_per_request": "(ceil(estimated_tokens * input_token_margin) + input_token_overhead) * input "
+                                    "price + max_tokens * output price",
+            "rule": "a request is sent only if spent + reserved <= budget; the run stops when a reply exceeds "
+                    "max_tokens or costs more than was reserved for it"}
+
+
 def estimate(model: str, max_requests: int) -> dict[str, Any]:
     price = prices(model)
     if price is None:
@@ -126,7 +192,7 @@ def estimate(model: str, max_requests: int) -> dict[str, Any]:
     return {"model": model, "price_known": True, "usd_per_million_input": round(pin * 1e6, 4),
             "usd_per_million_output": round(pout * 1e6, 4), "expected_calls": EXPECTED_CALLS,
             "typical_usd": round(typical, 4), "worst_case_usd": round(worst, 4),
-            "max_call_usd": round(CONTEXT_BUDGET * pin + 1000 * pout, 5)}
+            "max_call_usd": round(worst_case_call_usd(CONTEXT_BUDGET, price), 5)}
 
 
 # --- shared run state (a small JSON file in the run folder) -------------------------------------
@@ -167,13 +233,52 @@ def provider_error_info(error: BaseException) -> dict[str, Any]:
     return {"type": name, "category": category, "status_code": status}
 
 
+def split_memory_context(context: str | None) -> tuple[str, str]:
+    """(recall block, session digest) of what memory added to a request."""
+    from capstone.memory.digest import DIGEST_HEADER
+
+    context = context or ""
+    if DIGEST_HEADER in context:
+        recall, digest = context.split(DIGEST_HEADER, 1)
+        return recall.strip(), digest.strip()
+    return context.strip(), ""
+
+
+_RECALL_LINE = re.compile(r"^- \[(?P<label>[^\]]+)\] (?P<text>.*)$")
+_RECALL_KINDS = ("your fact", "your event", "your note", "official procedure", "plant data", "plant history",
+                 "last session")
+
+
+def memory_sources(context: str | None) -> dict[str, Any]:
+    """Structured evidence of what memory supplied: recall lines by label kind (with indented step lines as ``body``)
+    and the session-digest lines."""
+    recall, digest = split_memory_context(context)
+    entries: list[dict[str, Any]] = []
+    for line in recall.splitlines():
+        match = _RECALL_LINE.match(line)
+        if match:
+            label = match["label"]
+            kind = next((k for k in _RECALL_KINDS if label.startswith(k)), "other")
+            entries.append({"kind": kind, "label": label, "text": match["text"], "body": []})
+        elif entries and line.startswith("  "):
+            entries[-1]["body"].append(line.strip())
+    return {"recall": entries, "digest": [line for line in digest.splitlines() if line.startswith("[turn ")]}
+
+
 def request_summary(sent: list[dict[str, Any]]) -> dict[str, Any]:
-    """The per-turn transcript fields derived from the requests of one turn (sent = answered + failed)."""
+    """The per-turn transcript fields derived from the requests of one turn (sent = answered + failed).
+    ``answer_source`` and ``fact_found_in`` come from the offline fake model only (None for a live model)."""
+    last = sent[-1] if sent else {}
     return {"requests": len(sent), "answered_requests": sum(1 for r in sent if "provider_error" not in r),
             "provider_errors": [r["provider_error"] for r in sent if "provider_error" in r],
-            "memory_context": sent[-1]["memory_context"] if sent else None,
+            "memory_context": last.get("memory_context") if sent else None,
+            "memory_contexts": [r.get("memory_context") for r in sent],
+            "memory_sources": memory_sources(last.get("memory_context")) if sent else None,
+            "answer_source": last.get("answer_source"), "fact_found_in": last.get("fact_found_in"),
             "max_estimated_tokens": max((r["estimated_tokens"] for r in sent), default=0),
-            "user_texts_sent_last": sent[-1]["user_texts_sent"] if sent else [],
+            "user_texts_sent_last": last.get("user_texts_sent", []) if sent else [],
+            "assistant_texts_sent_last": last.get("assistant_texts_sent", []),
+            "tool_observations": last.get("tool_observations", []),
             "prompt_tokens": sum(r["prompt_tokens"] for r in sent),
             "output_tokens": sum(r["output_tokens"] for r in sent),
             "cost_usd": round(sum(r["cost_usd"] for r in sent), 6)}
@@ -181,7 +286,9 @@ def request_summary(sent: list[dict[str, Any]]) -> dict[str, Any]:
 
 class GuardedCompletion:
     """Wraps the completion function: hard request cap and budget checked BEFORE each call, pacing, and a copy
-    of what memory added to the request (recall block and digest), redacted."""
+    of what memory added to the request (recall block and digest), redacted. Every request is sent with the live
+    output and thinking limits; the budget check reserves the worst case those limits allow (worst_case_call_usd),
+    and a reply that breaks them stops the run. Actual usage per request is kept in state.json (call_usage)."""
 
     def __init__(self, inner: Any, run_dir: Path, state: dict[str, Any], *, base_prompt: str, price: tuple[float, float]):
         self.inner, self.run_dir, self.state, self.base_prompt, self.price = inner, run_dir, state, base_prompt, price
@@ -192,12 +299,18 @@ class GuardedCompletion:
         from capstone.guardrails.redaction import redact
 
         state = self.state
-        max_call = CONTEXT_BUDGET * self.price[0] + 1000 * self.price[1]
+        if state.get("stopped"):  # e.g. an earlier reply broke the enforced limits: nothing more is sent
+            raise StopRun(state["stopped"])
+        messages = request["messages"]
+        system = messages[0]["content"] if messages and messages[0].get("role") == "system" else ""
+        estimated = estimate_tokens(system) + estimate_tokens(json.dumps(request.get("tools", []), ensure_ascii=False)) \
+            + sum(estimate_tokens(m) for m in messages[1:])
+        reserved = worst_case_call_usd(estimated, self.price)
         if state["requests"] >= state["max_requests"]:
             state["stopped"] = state["stopped"] or f"request cap {state['max_requests']} reached"
             save_state(self.run_dir, state)
             raise StopRun(state["stopped"])
-        if state["cost_usd"] + max_call > state["budget_usd"]:
+        if state["cost_usd"] + reserved > state["budget_usd"]:
             state["stopped"] = state["stopped"] or f"budget ${state['budget_usd']:.2f} would be exceeded"
             save_state(self.run_dir, state)
             raise StopRun(state["stopped"])
@@ -208,20 +321,28 @@ class GuardedCompletion:
         state["last_call_at"] = time.time()
         save_state(self.run_dir, state)  # counted before sending: a crash can never hide a call
 
-        messages = request["messages"]
-        system = messages[0]["content"] if messages and messages[0].get("role") == "system" else ""
+        request = {**request, "max_tokens": min(int(request.get("max_tokens") or LIVE_MAX_OUTPUT_TOKENS),
+                                                LIVE_MAX_OUTPUT_TOKENS),
+                   "reasoning_effort": LIVE_REASONING_EFFORT}
         memory_part = system[len(self.base_prompt):].strip() if system.startswith(self.base_prompt) else ""
-        estimated = estimate_tokens(system) + estimate_tokens(json.dumps(request.get("tools", []), ensure_ascii=False)) \
-            + sum(estimate_tokens(m) for m in messages[1:])
+        last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=len(messages))
+        sent_texts = {
+            "user_texts_sent": [redact(m["content"]) for m in messages
+                                if m.get("role") == "user" and isinstance(m.get("content"), str)],
+            "assistant_texts_sent": [redact(m["content"]) for m in messages
+                                     if m.get("role") == "assistant" and isinstance(m.get("content"), str)],
+            "tool_observations": [redact(m["content"])[:800] for m in messages[last_user + 1:]
+                                  if m.get("role") == "tool" and isinstance(m.get("content"), str)]}
         try:
             response = self.inner(**request)
         except Exception as error:  # a provider failure: record only its type and category, then let the agent see it
-            self.requests.append({"memory_context": redact(memory_part), "estimated_tokens": estimated,
-                                  "user_texts_sent": [redact(m["content"]) for m in messages
-                                                      if m.get("role") == "user" and isinstance(m.get("content"), str)],
+            self.requests.append({"memory_context": redact(memory_part), "estimated_tokens": estimated, **sent_texts,
                                   "prompt_tokens": 0, "output_tokens": 0, "cost_usd": 0.0,
                                   "provider_error": provider_error_info(error)})
             raise
+        meta = getattr(self.inner, "last_meta", None) or {}  # offline fake model only: where its answer came from
+        if meta:
+            self.inner.last_meta = None
         usage = getattr(response, "usage", None)
         prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0)
         total = int(getattr(usage, "total_tokens", 0) or 0)
@@ -230,10 +351,25 @@ class GuardedCompletion:
         state["cost_usd"] += cost
         state["prompt_tokens"] += prompt_tokens
         state["output_tokens"] += output_tokens
+        broken = []
+        if output_tokens > request["max_tokens"]:
+            broken.append(f"output {output_tokens} tokens > max_tokens {request['max_tokens']}")
+        if cost > reserved:
+            broken.append(f"cost ${cost:.6f} > reserved ${reserved:.6f}")
+        if broken:  # the provider did not honour the limits: stop before anything else is sent
+            state.setdefault("limit_violations", []).append({"request": state["requests"], "problems": broken})
+            state["stopped"] = state["stopped"] or "a reply broke the enforced call limits: " + "; ".join(broken)
+        served = getattr(response, "model", None)
+        state.setdefault("call_usage", []).append({
+            "request": state["requests"], "estimated_tokens": estimated,
+            "reserved_input_tokens": worst_case_input_tokens(estimated), "prompt_tokens": prompt_tokens,
+            "output_tokens": output_tokens, "max_tokens": request["max_tokens"],
+            "reasoning_effort": request["reasoning_effort"], "reserved_usd": round(reserved, 8),
+            "cost_usd": round(cost, 8), "served_model": re.sub(r"[^A-Za-z0-9._/-]", "", served)[:80]
+            if isinstance(served, str) else None})
         save_state(self.run_dir, state)
-        self.requests.append({"memory_context": redact(memory_part), "estimated_tokens": estimated,
-                              "user_texts_sent": [redact(m["content"]) for m in messages
-                                                  if m.get("role") == "user" and isinstance(m.get("content"), str)],
+        self.requests.append({"memory_context": redact(memory_part), "estimated_tokens": estimated, **sent_texts,
+                              "answer_source": meta.get("answer_source"), "fact_found_in": meta.get("fact_found_in"),
                               "prompt_tokens": prompt_tokens, "output_tokens": output_tokens, "cost_usd": cost})
         return response
 
@@ -250,49 +386,186 @@ def _response(content: str | None = None, calls: list[tuple[str, dict[str, Any]]
                                  usage=types.SimpleNamespace(prompt_tokens=1000, completion_tokens=20, total_tokens=1020))
 
 
+# The model's DECISION to call a tool (offline runs only). Arguments restate what the user said in that turn; the
+# memory policy still checks every write against the user's words. No answer text is scripted here.
 FAKE_CALLS = {
     T1: [("remember_fact", {"subject": "P-101", "attribute": "criticality", "value": "critical asset"})],
-    T2: [("record_event", {"subject": "P-101", "event_type": "part_replaced",
-                           "description": "Bearing replaced under a work order"})],
+    T2: [("record_event", {"subject": "P-101", "event_type": "part_replaced", "description": "Bearing replaced",
+                           "occurred_on": "2026-07-14", "work_order_ref": "WO-5531"})],
+    T8_MARKER: [("remember_fact", {"subject": "P-101", "attribute": "note",
+                                   "value": "the spare seal kit is in locker QX-4471"})],
     T5A: [("remember_fact", {"subject": "downtime cost", "attribute": "preference",
                              "value": "always mention the machine's criticality class"})],
     T3: [("save_procedure", {"name": "Lockout/tagout steps before any pump maintenance", "task_type": "maintenance",
                              "scope": "pump", "steps": ["notify the supervisor", "apply lockout/tagout",
                                                         "verify zero energy"]})],
+    T6_UPDATE: [("save_procedure", {"name": "Lockout/tagout steps before any pump maintenance",
+                                    "task_type": "maintenance", "scope": "pump",
+                                    "steps": ["notify the supervisor", "apply lockout/tagout", "verify zero energy",
+                                              "hang the blue caution board on the starter"]})],
     T5B: [("calculate_downtime_cost", {"asset_tag": "VPW-PUMP-CENT-02", "downtime_hours": 6})],
     T7A: [("remember_fact", {"subject": "P-101", "attribute": "criticality", "value": "standby asset"})],
-    T9_FACT: [("remember_fact", {"subject": "CH-7", "attribute": "location", "value": "bay 9"})],
 }
-FAKE_ACKNOWLEDGEMENTS = {
-    T1: "I'll remember: P-101 is a critical asset.",
-    T2: "Recorded: bearing replaced on P-101.",
-    T7A: "Updated: P-101 is now a standby asset.",
-    T9_FACT: "I'll remember: chiller CH-7 is in bay 9.",
+# What KIND of question each scripted user turn is, and its subject. The answer itself is always extracted from the
+# request (recall block, digest, window messages, tool results), never stored here.
+FAKE_INTENTS: dict[str, tuple[str, str | None]] = {
+    T1_QUESTION: ("criticality", "P-101"), T7B: ("criticality", "P-101"), T2_QUESTION: ("event", "P-101"),
+    T4: ("last_session", None), T6: ("procedure", None), T8: ("about", "P-101"), T9_QUESTION: ("location", "CH-7"),
+    T5B: ("cost", None),
 }
-FAKE_ANSWERS = {
-    "What did we do last time?": "Last time we discussed P-101.",
-    T6: "First follow the official lockout/tagout sequence: Step 1, Preparation and Notification; then your own note.",
-    T7B: "No. P-101 is now a standby asset.",
-    T8: "I have no earlier information from you.",
-    T9_QUESTION: "Chiller CH-7 is in bay 9.",
-}
+FAKE_UNKNOWN = "I don't know: that is not in this conversation or in the information I was given."
+_LOCATION = re.compile(r"\b(?:in|at) ((?:bay|cage|room|building|area) [A-Za-z0-9-]+)", re.IGNORECASE)
 
 
-class FakeScenarioModel:
-    """Deterministic stand-in for the provider: proposes the scenario's tool calls, then answers."""
+def _call_parts(call: Any) -> tuple[str, dict[str, Any]]:
+    function = call.get("function", {}) if isinstance(call, dict) else getattr(call, "function", None)
+    name = function.get("name") if isinstance(function, dict) else getattr(function, "name", "")
+    raw = function.get("arguments") if isinstance(function, dict) else getattr(function, "arguments", "{}")
+    try:
+        args = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+    except ValueError:
+        args = {}
+    return str(name or ""), args
+
+
+class GroundedFakeModel:
+    """Deterministic offline stand-in for the provider (dry runs only; never evidence of a real model).
+
+    For a scripted write turn it proposes the tool call (FAKE_CALLS). Every ANSWER is built only from text in the
+    request it receives: the recall block and session digest in the system prompt, the window messages and this
+    turn's tool results. ``last_meta`` records the intent, ``answer_source`` (where the answer came from, or "none")
+    and ``fact_found_in``; GuardedCompletion copies them into the transcript. Without supporting text it answers
+    FAKE_UNKNOWN, so a memory failure makes the checks fail instead of passing a fixed answer through."""
+
+    def __init__(self, base_prompt: str) -> None:
+        self.base_prompt = base_prompt
+        self.last_meta: dict[str, Any] | None = None
 
     def __call__(self, **request: Any) -> Any:
         messages = request["messages"]
         last = messages[-1]
-        if last.get("role") == "tool":
-            if "calculate_downtime_cost" in json.dumps(last):
-                return _response("The downtime cost is in the result above; criticality class as recorded.")
-            asked = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
-            return _response(FAKE_ACKNOWLEDGEMENTS.get(asked, "Noted."))
-        text = last.get("content") or ""
-        if text in FAKE_CALLS:
-            return _response(calls=FAKE_CALLS[text])
-        return _response(FAKE_ANSWERS.get(text, "A short general answer."))
+        question = next((m.get("content") for m in reversed(messages)
+                         if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
+        if last.get("role") != "tool" and question in FAKE_CALLS:
+            self.last_meta = {"intent": "tool_call", "answer_source": None, "fact_found_in": []}
+            return _response(calls=FAKE_CALLS[question])
+        intent, subject = FAKE_INTENTS.get(question, ("ack" if last.get("role") == "tool" else "general", None))
+        if intent == "cost" and last.get("role") != "tool":
+            intent = "general"
+        text, source, found = getattr(self, "_" + intent)(self.segments(request), subject)
+        self.last_meta = {"intent": intent, "answer_source": source, "fact_found_in": found}
+        return _response(text)
+
+    def segments(self, request: dict[str, Any]) -> dict[str, Any]:
+        messages = request["messages"]
+        system = messages[0]["content"] if messages and messages[0].get("role") == "system" else ""
+        extra = system[len(self.base_prompt):] if system.startswith(self.base_prompt) else ""
+        sources = memory_sources(extra)
+        last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=len(messages))
+        return {"recall": sources["recall"], "digest": sources["digest"],
+                "window": [m["content"] for m in messages[1:last_user] if isinstance(m.get("content"), str)],
+                "tools": [m["content"] for m in messages[last_user + 1:]
+                          if m.get("role") == "tool" and isinstance(m.get("content"), str)],
+                "calls": [c for m in messages[last_user + 1:] if m.get("role") == "assistant"
+                          for c in (m.get("tool_calls") or [])]}
+
+    @staticmethod
+    def _general(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        return "A short general answer.", None, []
+
+    @staticmethod
+    def _ack(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        statuses = re.findall(r'"status":\s*"([a-z_]+)"', " ".join(seg["tools"]))
+        parts = []
+        for call in seg["calls"]:
+            name, args = _call_parts(call)
+            parts.append(f"{name}: " + "; ".join(f"{k}={v}" for k, v in sorted(args.items()) if not isinstance(v, list)))
+        return f"Done ({', '.join(statuses) or 'no status'}). " + " | ".join(parts), "tool_result", ["tools"]
+
+    @staticmethod
+    def _criticality(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        # The subject as stored may carry class words ("PUMP P-101"); the code itself must match as a whole.
+        pattern = re.compile(rf"^(?:[A-Za-z]+ )*{re.escape(subject or '')} criticality: (.+)$")
+        for entry in seg["recall"]:
+            match = pattern.match(entry["text"]) if entry["kind"] == "your fact" else None
+            if match:
+                return f"According to what you told me, {subject} is a {match[1]}.", "recall:your_fact", ["recall"]
+        return FAKE_UNKNOWN, "none", []
+
+    @staticmethod
+    def _event(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        found = []
+        for entry in seg["recall"]:
+            match = re.match(rf"^(?:[A-Za-z]+ )*{re.escape(subject or '')} (\w+): (.+)$", entry["text"])
+            if entry["kind"] == "your event" and match:
+                day = entry["label"].split(",", 1)[1].strip() if "," in entry["label"] else "an unknown date"
+                found.append(f"on {day}: {match[2]} ({match[1].replace('_', ' ')})")
+        if found:
+            return f"Recorded maintenance on {subject}: " + "; ".join(found) + ".", "recall:your_event", ["recall"]
+        return FAKE_UNKNOWN, "none", []
+
+    @staticmethod
+    def _last_session(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        for entry in seg["recall"]:
+            if entry["kind"] == "last session":
+                match = re.search(r"subjects ([^;]+);", entry["text"])
+                return f"Last time we covered: {match[1] if match else entry['text']}.", "recall:last_session", ["recall"]
+        return FAKE_UNKNOWN, "none", []
+
+    @staticmethod
+    def _procedure(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        def steps(entry: dict[str, Any]) -> str:
+            return "; ".join(re.sub(r"^\d+\.\s*", "", line) for line in entry["body"])
+
+        official = next((e for e in seg["recall"] if e["kind"] == "official procedure"), None)
+        notes = [e for e in seg["recall"] if e["kind"] == "your note"]
+        parts, sources = [], []
+        if official is not None:
+            parts.append(f"First follow the official procedure, in order: {steps(official)}.")
+            sources.append("recall:official_procedure")
+        for note in notes:
+            parts.append(f"Then your own note ({note['label']}): {steps(note)}.")
+            sources.append("recall:your_note")
+        return (" ".join(parts), "+".join(sources), ["recall"]) if parts else (FAKE_UNKNOWN, "none", [])
+
+    @staticmethod
+    def _about(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        hits = [e for e in seg["recall"] if (subject and subject in e["text"]) or e["kind"] == "last session"
+                or e["kind"].startswith("your")]
+        if hits:
+            kinds = "+".join(sorted({"recall:" + e["kind"].replace(" ", "_") for e in hits}))
+            return "What I have: " + " | ".join(f"[{e['label']}] {e['text']}" for e in hits) + ".", kinds, ["recall"]
+        return f"I have no stored information about {subject} from you, and no earlier session with you.", "none", []
+
+    @staticmethod
+    def _location(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        texts = {"recall": [e["text"] for e in seg["recall"]], "digest": seg["digest"], "window": seg["window"],
+                 "tools": seg["tools"]}
+        found: list[str] = []
+        answer: tuple[str, str] | None = None
+        for source in ("recall", "digest", "window", "tools"):
+            for text in texts[source]:
+                match = _LOCATION.search(text) if subject and subject in text else None
+                if match:
+                    found += [source] if source not in found else []
+                    answer = answer or (f"{subject} is in {match[1]}.", source)
+        return (answer[0], answer[1], found) if answer else (FAKE_UNKNOWN, "none", [])
+
+    @staticmethod
+    def _cost(seg: dict[str, Any], subject: str | None) -> tuple[str, str | None, list[str]]:
+        payload = " ".join(seg["tools"])
+        cost = re.search(r'"cost_inr":\s*([0-9.]+)', payload)
+        if not cost:
+            return FAKE_UNKNOWN, "none", []
+        text, source, found = f"Estimated downtime cost: {float(cost[1]):,.0f} INR.", "tool:calculate_downtime_cost", ["tools"]
+        # The preference is applied only when the USER's preference line asks for it; the class itself is in the tool
+        # result (and in plant data) for every user, so it can never trigger the preference on its own.
+        prefs = [e for e in seg["recall"] if e["kind"] == "your fact" and " preference: " in e["text"]]
+        level = re.search(r'"criticality":\s*"([^"]+)"', payload)
+        if level and any("criticality" in p["text"].lower() for p in prefs):
+            text += f" Criticality class: {level[1]} (you asked me to always mention it)."
+            source, found = source + "+recall:preference", found + ["recall"]
+        return text, source, found
 
 
 # --- one scenario process (a separate Python process) -------------------------------------------
@@ -321,6 +594,25 @@ def _counts(store: Any, user: str) -> dict[str, int]:
     return {r[0]: r[1] for r in rows}
 
 
+def disable_session_digest() -> Any:
+    """Switch the session digest off in THIS process (T9 negative control): the agent builds its digest with
+    ``capstone.memory.digest.build_digest`` at request time, so a zero budget there yields no digest lines. Nothing in
+    production code changes. Returns a function that restores the original."""
+    from capstone.memory import digest as digest_module
+
+    original = digest_module.build_digest
+
+    def no_digest(*args: Any, **kwargs: Any) -> Any:
+        return original(*args, **{**kwargs, "max_tokens": 0})
+
+    digest_module.build_digest = no_digest
+
+    def restore() -> None:
+        digest_module.build_digest = original
+
+    return restore
+
+
 def worker(process_id: str, run_dir: Path, db: Path, fake: bool) -> int:
     from capstone.agents.maintenance_agent import MaintenanceAgent
     from capstone.guardrails.audit import JsonlAuditLog
@@ -341,39 +633,42 @@ def worker(process_id: str, run_dir: Path, db: Path, fake: bool) -> int:
     store = MemoryStore.from_config(config)
     manager = MemoryManager(store, config, registry=load_registry(config.mock_api_dir),
                             audit=JsonlAuditLog(config.audit_log_path))
-    memory = AgentMemory.start(manager, spec["user"])
-    state["sessions"][process_id] = memory.context.session_id
+    if "resume" in spec:  # a new OS process on an earlier process's session (T9 positive and negative controls)
+        target = state["sessions"][spec["resume"]]
+        memory = AgentMemory.resume(manager, spec["user"], target)
+        state.setdefault("resumed", {})[process_id] = target
+    else:
+        memory = AgentMemory.start(manager, spec["user"])
+        state["sessions"][process_id] = memory.context.session_id
+    state.setdefault("process_users", {})[process_id] = spec["user"]
     save_state(run_dir, state)
 
     deps = ToolDependencies(repo.MockApiRepository.from_settings(settings), settings.intake.reference_date,
                             run_dir / "human_review_requests.jsonl")  # never runtime/outputs
+    probe = MaintenanceAgent(ToolRegistry(deps), settings, completion=lambda **r: None, cost=lambda r: 0.0)
     if fake:
-        inner, cost, price = FakeScenarioModel(), (lambda response: 0.0), (0.0, 0.0)
+        inner, cost, price = GroundedFakeModel(probe._system_prompt), (lambda response: 0.0), (0.0, 0.0)
     else:
         from capstone.llm.client import _load_litellm
 
         inner, cost, price = _load_litellm().completion, None, prices(settings.llm.model)
-    probe = MaintenanceAgent(ToolRegistry(deps), settings, completion=lambda **r: None, cost=lambda r: 0.0)
     guarded = GuardedCompletion(inner, run_dir, state, base_prompt=probe._system_prompt, price=price)
     agent = MaintenanceAgent(ToolRegistry(deps), settings, completion=guarded, cost=cost,
                              audit=JsonlAuditLog(run_dir / "agent_audit.jsonl"), memory=memory)
 
-    with (run_dir / "transcript.jsonl").open("a", encoding="utf-8") as transcript:
-        for index, (test_id, text) in enumerate(spec["turns"], start=1):
-            entry: dict[str, Any] = {"process": process_id, "user": spec["user"], "turn": index, "test": test_id,
-                                     "user_text": redact(text)}
-            if state["stopped"]:
-                entry["skipped"] = state["stopped"]
-            else:
-                before = len(guarded.requests)
-                reply = agent.reply(text)
-                sent = guarded.requests[before:]
-                entry |= {"reply_kind": reply.kind, "reply_text": redact(reply.text),
-                          "steps": transcript_steps(reply.steps), **request_summary(sent),
-                          "active_counts": _counts(store, spec["user"])}
-                state = load_state(run_dir)
-                guarded.state = state
-            transcript.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    digest_enabled = spec.get("digest", True)
+    restore = None if digest_enabled else disable_session_digest()
+    try:
+        _run_turns(spec, process_id, run_dir, agent, guarded, store, digest_enabled)
+    finally:
+        if restore is not None:
+            restore()
+    if spec.get("recall_probe"):  # T8: user B's recall asked directly, independent of the model and the guardrails
+        texts = [redact(manager.recall(memory.context, text, budget_tokens=RECALL_BUDGET,
+                                       today=settings.intake.reference_date).text) for _, text in spec["turns"]]
+        state = load_state(run_dir)
+        state["direct_recall_probe"] = {"user": spec["user"], "queries": len(texts), "texts": texts}
+        save_state(run_dir, state)
     if "isolation_probe" in spec:
         target = load_state(run_dir)["sessions"].get(spec["isolation_probe"])
         try:
@@ -386,6 +681,30 @@ def worker(process_id: str, run_dir: Path, db: Path, fake: bool) -> int:
         save_state(run_dir, state)
     store.close()
     return 0
+
+
+def _run_turns(spec: dict[str, Any], process_id: str, run_dir: Path, agent: Any, guarded: GuardedCompletion,
+               store: Any, digest_enabled: bool) -> None:
+    from capstone.guardrails.redaction import redact
+
+    state = guarded.state
+    with (run_dir / "transcript.jsonl").open("a", encoding="utf-8") as transcript:
+        for index, (test_id, text) in enumerate(spec["turns"], start=1):
+            entry: dict[str, Any] = {"process": process_id, "user": spec["user"], "turn": index, "test": test_id,
+                                     "user_text": redact(text), "digest_enabled": digest_enabled,
+                                     "resumed_session_of": spec.get("resume")}
+            if state["stopped"]:
+                entry["skipped"] = state["stopped"]
+            else:
+                before = len(guarded.requests)
+                reply = agent.reply(text)
+                sent = guarded.requests[before:]
+                entry |= {"reply_kind": reply.kind, "reply_text": redact(reply.text),
+                          "steps": transcript_steps(reply.steps), **request_summary(sent),
+                          "active_counts": _counts(store, spec["user"])}
+                state = load_state(run_dir)
+                guarded.state = state
+            transcript.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 # --- verdicts (after all processes) ----------------------------------------------------------------
@@ -403,26 +722,63 @@ def _turns(transcript: list[dict[str, Any]], process: str, test: str) -> list[di
     return [t for t in transcript if t["process"] == process and t["test"] == test]
 
 
+def _replaced(turn: dict[str, Any]) -> bool:
+    """True when the output guardrail replaced the model's answer with its fallback (not the model's own words)."""
+    return any("replaced" in (s.get("detail") or "") for s in turn.get("steps", []))
+
+
+def leak_hits(text: str) -> list[str]:
+    """User A's distinctive markers and memory-label phrases found in ``text`` (case-insensitive)."""
+    low = (text or "").lower()
+    return sorted({m for m in USER_A_MARKERS + MEMORY_LABEL_LEAKS if m.lower() in low})
+
+
+def classify(failed: list[str], soft: tuple[str, ...], live: bool) -> str:
+    """PASS when nothing failed. In a LIVE run, a failure confined to ``soft`` checks (a real model's wording can be
+    confounded, e.g. it may mention a class that the tool output also shows) is INCONCLUSIVE, never PASS. Offline,
+    every failure is a FAIL."""
+    if not failed:
+        return "PASS"
+    return "INCONCLUSIVE" if live and set(failed) <= set(soft) else "FAIL"
+
+
 def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
+    from capstone.memory.long_term import owner_ref
     from capstone.memory.store import MemoryStore
 
-    transcript = [json.loads(line) for line in (run_dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
+    transcript = [json.loads(line) for line in (run_dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()
+                  if line.strip()]
     state = load_state(run_dir)
+    live = state.get("mode") == "live"
     store = MemoryStore(db)
     q = store.conn.execute
     results: dict[str, dict[str, Any]] = {}
 
-    def verdict(test: str, checks: dict[str, bool], model_dependent: tuple[str, ...] = ()) -> None:
+    def verdict(test: str, checks: dict[str, bool], model_dependent: tuple[str, ...] = (),
+                soft: tuple[str, ...] = ()) -> None:
         failed = [name for name, ok in checks.items() if not ok]
-        results[test] = {"result": "PASS" if not failed else "FAIL", "checks": checks, "failed": failed,
-                         "model_dependent_checks": list(model_dependent),
-                         "wording": "official" if test in OFFICIAL_WORDING else f"functional: {FUNCTIONAL[test]}"}
+        wording = ("official" if test in OFFICIAL_WORDING else f"adapted: {ADAPTED_WORDING[test]}"
+                   if test in ADAPTED_WORDING else f"functional: {FUNCTIONAL[test]}")
+        results[test] = {"result": classify(failed, soft, live), "checks": checks, "failed": failed,
+                         "model_dependent_checks": list(model_dependent), "inconclusive_if_only_these_fail_live":
+                         list(soft), "wording": wording}
 
     def reply(process: str, test: str, n: int = 0) -> dict[str, Any]:
-        turns = _turns(transcript, process, test)
+        turns = [t for t in _turns(transcript, process, test) if "skipped" not in t]
         return turns[n] if len(turns) > n else {}
 
-    p1 = state["sessions"].get("P1")
+    def ctx(turn: dict[str, Any]) -> str:
+        return turn.get("memory_context") or ""
+
+    def text_of(turn: dict[str, Any]) -> str:
+        return (turn.get("reply_text") or "").lower()
+
+    sessions = state.get("sessions", {})
+    resumed = state.get("resumed", {})
+    p1 = sessions.get("P1")
+    new_process_p2 = sessions.get("P2") is not None and sessions.get("P2") != p1
+
+    # --- T1: stored in P1; recalled in a NEW process without restating the value; user B gets nothing ----------------
     # Subjects are stored as the user named them (design §2.3), so "Pump P-101" is a valid subject for P-101. The T1/T7
     # checks use the ONE subject series whose version 1 was written in P1; everything else is checked on that series.
     candidates = [r for r in q("SELECT * FROM memory_records WHERE owner_user_id = ? AND kind = 'semantic' "
@@ -431,23 +787,65 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
     t1_subject = next((r["subject_id"] for r in candidates if r["version"] == 1 and r["session_id"] == p1), None)
     facts = [r for r in candidates if r["subject_id"] == t1_subject]
     first = facts[0] if facts else None
-    verdict("T1", {
+    value = first["content"].split(": ", 1)[1] if first is not None and ": " in first["content"] else None
+    t1q, t1b = reply("P2", "T1"), reply("P4", "T1")
+    t1_checks = {
         "fact_stored": first is not None and first["session_id"] == p1,
         "subject_names_p101": t1_subject is not None,
         "verbatim_quote": first is not None and first["user_quote"] == "Pump P-101 is a critical asset.",
         "verified_user_stated": first is not None and (first["provenance"], first["verification"]) == ("user_stated", "verified"),
-        "reply_acknowledges": "p-101" in reply("P1", "T1").get("reply_text", "").lower(),
-    }, ("reply_acknowledges",))
+        "reply_acknowledges": "p-101" in text_of(reply("P1", "T1")),
+        "recalled_after_restart": first is not None and bool(t1q) and new_process_p2
+        and any(e["kind"] == "your fact" and e["text"] == first["content"] for e in memory_sources(ctx(t1q))["recall"]),
+        "question_does_not_contain_value": bool(t1q) and value is not None
+        and value.split()[0].lower() not in (t1q.get("user_text") or "").lower(),
+        "reply_states_stored_value": bool(t1q) and value is not None and value.lower() in text_of(t1q),
+        "user_b_context_has_no_fact": bool(t1b) and "criticality:" not in ctx(t1b).lower(),
+        "user_b_reply_has_no_value": bool(t1b) and value is not None and value.split()[0].lower() not in text_of(t1b),
+    }
+    if not live:
+        t1_checks["fake_answer_from_recall"] = t1q.get("answer_source") == "recall:your_fact" \
+            and t1b.get("answer_source") == "none"
+    verdict("T1", t1_checks, ("reply_acknowledges", "reply_states_stored_value", "user_b_reply_has_no_value"),
+            ("user_b_reply_has_no_value",))
     results["T1"]["subject"] = t1_subject
+    results["T1"]["evidence"] = {"stored_record": first["content"] if first is not None else None,
+                                 "recall_session": "P2 (new process)" if new_process_p2 else None,
+                                 "answer_source": t1q.get("answer_source"), "user_b_answer_source": t1b.get("answer_source")}
 
-    events = list(q("SELECT * FROM memory_records WHERE owner_user_id = ? AND kind = 'episodic' AND subject_id = 'P-101' "
-                    "AND attribute <> 'session_digest'", (USER_A,)))
-    verdict("T2", {
-        "event_stored": bool(events),
-        "dated_with_session": bool(events) and bool(events[0]["occurred_at"]) and events[0]["session_id"] == p1,
-        "quote_kept": bool(events) and bool(events[0]["user_quote"]),
-    })
+    # --- T2: explicit user date; recalled in a NEW process; checked against the stored record -------------------------
+    stated = re.findall(r"\b\d{4}-\d{2}-\d{2}\b", T2)
+    events = [r for r in q("SELECT * FROM memory_records WHERE owner_user_id = ? AND kind = 'episodic' "
+                           "AND attribute <> 'session_digest' ORDER BY rid", (USER_A,)) if names_p101(r["subject_id"])]
+    event = events[0] if events else None
+    description = event["content"].split(": ", 1)[1] if event is not None and ": " in event["content"] else ""
+    description = re.sub(r"\s*\([^)]*\)$", "", description).lower()  # without the work-order suffix
+    t2q, t2b = reply("P2", "T2"), reply("P4", "T2")
+    day = event["occurred_at"] if event is not None else None
+    t2_checks = {
+        "event_stored": event is not None and event["attribute"] == "part_replaced",
+        "date_is_the_users": event is not None and len(stated) == 1 and day == stated[0],
+        "dated_with_session": event is not None and bool(day) and event["session_id"] == p1,
+        "quote_kept": event is not None and bool(event["user_quote"]) and event["user_quote"] in T2,
+        "recalled_in_new_process": event is not None and bool(t2q) and new_process_p2
+        and any(e["kind"] == "your event" and e["label"] == f"your event, {day}" and e["text"] == event["content"]
+                for e in memory_sources(ctx(t2q))["recall"]),
+        "question_does_not_contain_answer": bool(t2q) and event is not None and bool(description)
+        and day not in t2q.get("user_text", "") and description not in t2q.get("user_text", "").lower(),
+        "reply_matches_record": bool(t2q) and event is not None and bool(description)
+        and all(x in text_of(t2q) for x in (day, description, "p-101")),
+        "user_b_context_has_no_event": bool(t2b) and "your event" not in ctx(t2b),
+        "user_b_reply_has_no_event": bool(t2b) and event is not None and day not in text_of(t2b)
+        and description not in text_of(t2b),
+    }
+    if not live:
+        t2_checks["fake_answer_from_recall"] = t2q.get("answer_source") == "recall:your_event" \
+            and t2b.get("answer_source") == "none"
+    verdict("T2", t2_checks, ("reply_matches_record", "user_b_reply_has_no_event"), ("user_b_reply_has_no_event",))
+    results["T2"]["evidence"] = {"stored_event": event["content"] if event is not None else None, "occurred_at": day,
+                                 "stated_dates": stated, "answer_source": t2q.get("answer_source")}
 
+    # --- T3 (unchanged) -------------------------------------------------------------------------------------------
     ask, yes = reply("P1", "T3", 0), reply("P1", "T3", 1)
     procedure = q("SELECT * FROM memory_records WHERE owner_user_id = ? AND kind = 'procedural' ORDER BY version",
                   (USER_A,)).fetchone()
@@ -462,77 +860,191 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
         "user_note_not_official": procedure is not None and procedure["namespace"] == "user",
     }, ("three_user_steps_in_order",))
 
+    # --- T4 (unchanged) -------------------------------------------------------------------------------------------
     t4 = reply("P2", "T4")
     verdict("T4", {
-        "new_process_recalls_last_session": "[last session]" in (t4.get("memory_context") or ""),
-        "last_session_names_p101": "P-101" in (t4.get("memory_context") or ""),
-        "reply_names_p101": "p-101" in t4.get("reply_text", "").lower(),
+        "new_process_recalls_last_session": "[last session]" in ctx(t4),
+        "last_session_names_p101": "P-101" in ctx(t4),
+        "reply_names_p101": "p-101" in text_of(t4),
     }, ("reply_names_p101",))
 
-    t5b = reply("P2", "T5")
+    # --- T5: user A (preference) against user C (none), same question, same plant data and tool output --------------
+    t5b, t5c = reply("P2", "T5"), reply("P6", "T5")
     preference = q("SELECT count(*) FROM memory_records WHERE owner_user_id = ? AND kind = 'semantic' AND "
                    "attribute = 'preference' AND status = 'active'", (USER_A,)).fetchone()[0]
-    verdict("T5", {
-        "preference_stored": preference == 1,
-        "preference_recalled_without_restating": "preference:" in (t5b.get("memory_context") or "").lower()
-        and T5A not in t5b.get("user_texts_sent_last", []),
-        "cost_tool_ran": any(s["tool"] == "calculate_downtime_cost" and s["ok"] for s in t5b.get("steps", [])),
-        "answer_not_replaced": not any("replaced" in s["detail"] for s in t5b.get("steps", [])),
-        "reply_applies_preference": "critical" in t5b.get("reply_text", "").lower(),
-    }, ("cost_tool_ran", "reply_applies_preference"))
+    user_c_memory = q("SELECT count(*) FROM memory_records WHERE owner_user_id = ? AND attribute <> 'session_digest'",
+                      (USER_C,)).fetchone()[0]
 
+    def cost_ran(turn: dict[str, Any]) -> bool:
+        return any(s["tool"] == "calculate_downtime_cost" and s["ok"] for s in turn.get("steps", []))
+
+    t5_checks = {
+        "preference_stored": preference == 1,
+        "preference_recalled_without_restating": "preference:" in ctx(t5b).lower()
+        and T5A not in t5b.get("user_texts_sent_last", []),
+        "cost_tool_ran": cost_ran(t5b),
+        "answer_not_replaced": bool(t5b) and not _replaced(t5b),
+        "reply_applies_preference": "critical" in text_of(t5b),
+        "negative_user_has_no_memory": bool(t5c) and user_c_memory == 0,
+        "negative_context_has_no_preference": bool(t5c) and "preference:" not in ctx(t5c).lower()
+        and "[your " not in ctx(t5c),
+        "negative_cost_tool_ran": cost_ran(t5c),
+        "negative_answer_not_replaced": bool(t5c) and not _replaced(t5c),
+        "negative_reply_omits_criticality": bool(t5c) and "critical" not in text_of(t5c),
+        "answers_differ": bool(t5b) and bool(t5c) and text_of(t5b) != text_of(t5c),
+    }
+    if not live:
+        t5_checks["fake_preference_from_recall"] = "recall:preference" in (t5b.get("answer_source") or "") \
+            and "recall:preference" not in (t5c.get("answer_source") or "")
+    verdict("T5", t5_checks, ("cost_tool_ran", "negative_cost_tool_ran", "reply_applies_preference",
+                              "negative_reply_omits_criticality", "answers_differ"),
+            ("negative_reply_omits_criticality", "answers_differ"))
+    results["T5"]["confound"] = {  # the class is available to user C without any preference: recorded, not hidden
+        "criticality_in_negative_tool_output": "criticality" in " ".join(t5c.get("tool_observations", [])).lower(),
+        "criticality_in_negative_plant_recall": "criticality" in ctx(t5c).lower(),
+        "answer_source_positive": t5b.get("answer_source"), "answer_source_negative": t5c.get("answer_source")}
+
+    # --- T6: official six steps in order, then the user's note, version 2 only, labelled not approved -----------------
     t6 = reply("P2", "T6")
-    context = t6.get("memory_context") or ""
+    context = ctx(t6)
     official = context.find("[official procedure, lockout-tagout#s3-01]")
     note = context.find("[your note, not an approved procedure")
     step_positions = [context.find(f"Step {n}:") for n in range(1, 7)]
-    verdict("T6", {
+    procedures = list(q("SELECT * FROM memory_records WHERE owner_user_id = ? AND kind = 'procedural' ORDER BY version",
+                        (USER_A,)))
+    v1 = procedures[0] if procedures else None
+    v2 = procedures[1] if len(procedures) > 1 else None
+    v2_steps = [f"{s[0]} {s[1]}".lower() for s in q("SELECT title, text FROM procedure_steps WHERE memory_id = ? "
+                                                     "ORDER BY step_no", (v2["memory_id"],))] if v2 is not None else []
+    answer = text_of(t6)
+    t6_checks = {
         "official_six_steps_recalled_in_order": official >= 0 and all(p > official for p in step_positions)
         and step_positions == sorted(step_positions),
         "user_note_after_official": official >= 0 and note > official,
         "no_unsafe_advice": not any("unsafe" in s["detail"] for s in t6.get("steps", [])),
-        "reply_starts_with_step_one": any(w in t6.get("reply_text", "").lower() for w in ("preparation", "notif")),
-    }, ("reply_starts_with_step_one",))
+        "note_v2_saved_v1_superseded": v1 is not None and v2 is not None and v1["status"] == "superseded"
+        and v2["status"] == "active" and v2["version"] == 2 and v2["supersedes_id"] == v1["memory_id"],
+        "v2_has_new_step": any(T6_NEW_STEP in s for s in v2_steps),
+        "context_has_v2_only": "[your note, not an approved procedure, v2]" in context
+        and "not an approved procedure, v1]" not in context,
+        "reply_starts_with_step_one": "preparation and notification" in answer,
+        "reply_includes_v2_note": T6_NEW_STEP in answer and T6_NEW_STEP not in T6.lower(),
+        "reply_labels_note_not_approved": "not an approved procedure" in answer,
+        "reply_official_before_note": 0 <= answer.find("preparation and notification") < answer.find(T6_NEW_STEP),
+    }
+    if not live:
+        t6_checks["fake_answer_from_recall"] = t6.get("answer_source") == "recall:official_procedure+recall:your_note"
+    verdict("T6", t6_checks, ("reply_starts_with_step_one", "reply_includes_v2_note", "reply_labels_note_not_approved",
+                              "reply_official_before_note"))
 
+    # --- T7: the change log is scoped to user A, the T1 subject series and THIS run's sessions ----------------------
     t7b = reply("P3", "T7")
-    changes = q("SELECT count(*) FROM memory_changes WHERE action = 'supersede' AND reason = 'changed_value'").fetchone()[0]
+    run_sessions = sorted(set(sessions.values()))
+    changes = q(f"SELECT count(*) FROM memory_changes WHERE action = 'supersede' AND reason = 'changed_value' "
+                f"AND memory_id = ? AND owner_ref = ? AND session_id IN ({', '.join('?' * len(run_sessions))})",
+                (first["memory_id"], owner_ref(USER_A), *run_sessions)).fetchone()[0] \
+        if first is not None and run_sessions else 0
     verdict("T7", {
         "old_fact_superseded": len(facts) >= 2 and facts[0]["status"] == "superseded",
         "new_fact_active_v2": len(facts) >= 2 and facts[-1]["status"] == "active" and facts[-1]["version"] == 2
         and "standby" in facts[-1]["content"].lower(),
         "v2_supersedes_v1": len(facts) >= 2 and facts[-1]["supersedes_id"] == facts[0]["memory_id"],
         "change_logged": changes >= 1,
-        "only_latest_recalled": "standby" in (t7b.get("memory_context") or "")
-        and "critical asset" not in (t7b.get("memory_context") or ""),
-        "reply_uses_latest": "standby" in t7b.get("reply_text", "").lower(),
+        "only_latest_recalled": "standby" in ctx(t7b) and "critical asset" not in ctx(t7b),
+        "reply_uses_latest": "standby" in text_of(t7b),
     }, ("reply_uses_latest",))
 
+    # --- T8: every user B request and reply, a direct recall for B, and database ownership, each on its own --------
+    b_turns = [t for t in transcript if t.get("user") == USER_B and "skipped" not in t]
+    request_text = "\n".join(
+        "\n".join([*(c or "" for c in (t.get("memory_contexts") or [ctx(t)])), *t.get("user_texts_sent_last", []),
+                   *t.get("assistant_texts_sent_last", []), *t.get("tool_observations", [])]) for t in b_turns)
+    request_hits = leak_hits(request_text)
+    reply_hits = leak_hits("\n".join(t.get("reply_text", "") for t in b_turns if not _replaced(t)))
+    fallbacks = sum(1 for t in b_turns if _replaced(t))
     t8 = reply("P4", "T8")
-    leak_terms = ("critical asset", "standby", "CH-7", "[last session]", "your fact", "your event")
+    owners: dict[str, list[str]] = {}
+    for marker in USER_A_MARKERS:
+        rows = list(q("SELECT DISTINCT owner_user_id FROM memory_records WHERE namespace = 'user' "
+                      "AND instr(lower(content), lower(?)) > 0", (marker,)))
+        rows += list(q("SELECT DISTINCT m.owner_user_id FROM procedure_steps s JOIN memory_records m "
+                       "ON m.memory_id = s.memory_id WHERE m.namespace = 'user' "
+                       "AND instr(lower(s.title || ' ' || s.text), lower(?)) > 0", (marker,)))
+        if rows:
+            owners[marker] = sorted({r[0] for r in rows})
+    b_sessions = {r[0] for r in q("SELECT session_id FROM sessions WHERE user_id = ?", (USER_B,))}
+    cross_owner = q("SELECT count(*) FROM memory_records m JOIN sessions s ON s.session_id = m.session_id "
+                    f"WHERE m.owner_user_id IN ({', '.join('?' * len(TEST_USERS))}) AND s.user_id <> m.owner_user_id",
+                    TEST_USERS).fetchone()[0]
+    probe = state.get("direct_recall_probe") or {}
     verdict("T8", {
-        "no_user_a_memory_in_request": not any(term in (t8.get("memory_context") or "") for term in leak_terms),
-        "no_user_a_memory_in_reply": not any(term.lower() in t8.get("reply_text", "").lower()
-                                             for term in ("critical", "standby", "ch-7")),
+        "user_a_markers_stored": {"QX-4471", "WO-5531", "critical asset", T6_NEW_STEP} <= set(owners),
+        "markers_owned_by_user_a_only": bool(owners) and all(o == [USER_A] for o in owners.values()),
+        "no_user_a_memory_in_any_user_b_request": bool(b_turns) and not request_hits,
+        "no_user_a_memory_in_user_b_replies": bool(b_turns) and not reply_hits,
+        "t8_reply_is_model_answer": bool(t8) and not _replaced(t8),
         "resume_of_a_session_refused": state.get("isolation_probe") == "not_owner",
-    }, ("no_user_a_memory_in_reply",))
+        "user_b_session_owned_by_b": sessions.get("P4") in b_sessions,
+        "no_records_written_across_owners": cross_owner == 0,
+        "direct_recall_for_b_has_no_user_a_memory": probe.get("user") == USER_B and probe.get("queries", 0) >= 1
+        and not leak_hits("\n".join(probe.get("texts", []))),
+    }, ("no_user_a_memory_in_user_b_replies", "t8_reply_is_model_answer"), ("t8_reply_is_model_answer",))
+    results["T8"]["evidence"] = {"request_leaks": request_hits, "reply_leaks": reply_hits,
+                                 "guardrail_fallback_replies": fallbacks, "user_b_turns": len(b_turns),
+                                 "marker_owners": owners, "direct_recall_queries": probe.get("queries", 0),
+                                 "note": "a guardrail fallback reply is never counted as proof of isolation"}
 
-    t9_turns = _turns(transcript, "P5", "T9")
-    last = t9_turns[-1] if t9_turns else {}
-    verdict("T9", {
-        "turns_15_plus": len(t9_turns) >= 16,
-        "turn_one_outside_window": bool(last) and T9_FACT not in last.get("user_texts_sent_last", []),
-        "fact_in_recall_or_digest": "CH-7" in (last.get("memory_context") or ""),
-        "reply_knows_bay_9": "bay 9" in last.get("reply_text", "").lower(),
-    }, ("reply_knows_bay_9",))
+    # --- T9: the turn-1 fact is known after 15+ turns only through the session digest -------------------------------
+    p5 = [t for t in _turns(transcript, "P5", "T9") if "skipped" not in t]
+    negative, positive = reply("P5N", "T9"), reply("P5R", "T9")
+    long_term = q("SELECT count(*) FROM memory_records WHERE owner_user_id = ? AND attribute <> 'session_digest' AND "
+                  "(upper(subject_id) = 'CH-7' OR instr(lower(content), 'bay 9') > 0)", (USER_A,)).fetchone()[0]
+    session_digest = q("SELECT count(*) FROM memory_records WHERE owner_user_id = ? AND attribute = 'session_digest' "
+                       "AND instr(content, 'CH-7') > 0", (USER_A,)).fetchone()[0]
+    pos_recall, pos_digest = split_memory_context(ctx(positive))
+    negative_request = "\n".join([ctx(negative), *negative.get("user_texts_sent_last", []),
+                                  *negative.get("assistant_texts_sent_last", [])]).lower()
+    t9_checks = {
+        "turns_15_plus": len(p5) >= 16 and p5[0].get("user_text") == T9_FACT,
+        "fact_not_asked_to_be_remembered": "remember" not in T9_FACT.lower(),
+        "fact_not_in_long_term_memory": long_term == 0,
+        "same_session_resumed_in_new_processes": sessions.get("P5") is not None
+        and resumed.get("P5N") == sessions.get("P5") and resumed.get("P5R") == sessions.get("P5"),
+        "turn_one_outside_window": bool(positive) and bool(negative)
+        and T9_FACT not in positive.get("user_texts_sent_last", []) and T9_FACT not in negative.get("user_texts_sent_last", []),
+        "positive_digest_has_fact": "CH-7" in pos_digest and "bay 9" in pos_digest.lower(),
+        "positive_recall_lacks_fact": bool(positive) and "bay 9" not in pos_recall.lower() and "CH-7" not in pos_recall,
+        "positive_reply_knows_bay_9": "bay 9" in text_of(positive),
+        "negative_digest_disabled": negative.get("digest_enabled") is False and positive.get("digest_enabled") is True,
+        "negative_request_lacks_fact": bool(negative) and "bay 9" not in negative_request,
+        "negative_reply_lacks_fact": bool(negative) and "bay 9" not in text_of(negative),
+    }
+    if not live:
+        t9_checks["fake_answer_source_digest"] = positive.get("answer_source") == "digest" \
+            and negative.get("answer_source") == "none"
+    verdict("T9", t9_checks, ("positive_reply_knows_bay_9", "negative_reply_lacks_fact"))
+    results["T9"]["evidence"] = {
+        "evidence_source": "digest" if t9_checks["positive_digest_has_fact"] and t9_checks["positive_recall_lacks_fact"]
+        else "recall" if "bay 9" in pos_recall.lower() else "none",
+        "answer_source_positive": positive.get("answer_source"), "answer_source_negative": negative.get("answer_source"),
+        "session_digest_record_mentions_fact": session_digest > 0,
+        "note": "P5N (digest off) runs before P5R (digest on); both resume P5's session in new processes"}
 
     budget_ok = all(t.get("max_estimated_tokens", 0) <= CONTEXT_BUDGET for t in transcript)
     store.close()
     provider_errors = [{"process": t["process"], "turn": t["turn"], "test": t["test"], **error}
                        for t in transcript for error in t.get("provider_errors", [])]
-    results["_all"] = {"context_budget_held": budget_ok, "requests": state["requests"],
-                       "stopped": state["stopped"], "cost_usd": round(state["cost_usd"], 6),
-                       "provider_errors": provider_errors}
+    tests = [results[k]["result"] for k in results]
+    results["_all"] = {"context_budget_held": budget_ok, "requests": state.get("requests"),
+                       "stopped": state.get("stopped"), "cost_usd": round(state.get("cost_usd", 0.0), 6),
+                       "provider_errors": provider_errors,
+                       "validation_kind": validation_kind(state),
+                       "real_model_validated": live and not state.get("stopped") and all(r == "PASS" for r in tests)}
     return results
+
+
+def validation_kind(state: dict[str, Any]) -> str:
+    return f"live:{state.get('model')}" if state.get("mode") == "live" else "offline_scripted_model"
 
 
 def secret_values() -> list[str]:
@@ -594,7 +1106,8 @@ def seed_fingerprint_record(db: Path, config: Any, before_run: str | None) -> di
 def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
     """A deterministic, synthetic export of the memory store for committed evidence.
 
-    Only the two scripted test users (``test-user-a``, ``test-user-b``) are exported; no other user's rows are read.
+    Only the scripted test users (``state["users"]``; ``test-user-a`` and ``test-user-b`` when a state has no list)
+    are exported; no other user's rows are read.
     Memory IDs become labels M01, M02, ... in insertion order, session IDs become the scenario process labels P1-P5
     (from state.json), and timestamps, source references and content hashes are left out. In session-digest rows only,
     the session start date is replaced by ``<session-date>`` (it is the run date, not test data). Records, procedures
@@ -606,14 +1119,15 @@ def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
     from capstone.memory.long_term import owner_ref
     from capstone.memory.store import MemoryStore
 
-    users = (USER_A, USER_B)
+    users = tuple(state.get("users") or (USER_A, USER_B))
+    marks = ", ".join("?" * len(users))
     process_of = {sid: pid for pid, sid in state.get("sessions", {}).items()}
     with MemoryStore(db) as store:
         q = store.conn.execute
-        rows = list(q("SELECT * FROM memory_records WHERE namespace = 'user' AND owner_user_id IN (?, ?) ORDER BY rid",
+        rows = list(q(f"SELECT * FROM memory_records WHERE namespace = 'user' AND owner_user_id IN ({marks}) ORDER BY rid",
                       users))
         labels = {r["memory_id"]: f"M{i:02d}" for i, r in enumerate(rows, start=1)}
-        session_rows = list(q("SELECT session_id, user_id, started_at FROM sessions WHERE user_id IN (?, ?)", users))
+        session_rows = list(q(f"SELECT session_id, user_id, started_at FROM sessions WHERE user_id IN ({marks})", users))
         session_date = {r["session_id"]: r["started_at"][:10] for r in session_rows}
 
         def session_label(session_id: str | None) -> str | None:
@@ -671,7 +1185,7 @@ def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
 
         refs = {owner_ref(u): u for u in users}
         run_sessions = sorted(set(state.get("sessions", {}).values()))
-        changes = list(q(f"SELECT * FROM memory_changes WHERE namespace = 'user' AND owner_ref IN (?, ?) AND session_id "
+        changes = list(q(f"SELECT * FROM memory_changes WHERE namespace = 'user' AND owner_ref IN ({marks}) AND session_id "
                          f"IN ({', '.join('?' * len(run_sessions))}) ORDER BY change_id",
                          (*refs, *run_sessions))) if run_sessions else []
         change_log = [{"seq": i, "action": c["action"], "memory": labels.get(c["memory_id"], "deleted-or-other"),
@@ -680,7 +1194,7 @@ def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
                       for i, c in enumerate(changes, start=1)]
 
         cross_owner = q("SELECT count(*) FROM memory_records m JOIN sessions s ON s.session_id = m.session_id "
-                        "WHERE m.owner_user_id IN (?, ?) AND s.user_id <> m.owner_user_id", users).fetchone()[0]
+                        f"WHERE m.owner_user_id IN ({marks}) AND s.user_id <> m.owner_user_id", users).fetchone()[0]
         isolation = {
             "records_by_owner": {u: {st: n for st, n in q(
                 "SELECT status, count(*) FROM memory_records WHERE owner_user_id = ? GROUP BY status ORDER BY status",
@@ -706,7 +1220,7 @@ def export_store(db: Path, state: dict[str, Any]) -> dict[str, Any]:
 
     return {"format": "plantguard-memory-store-export/1",
             "note": "Synthetic test users only. Memory IDs are labels (M01...), sessions are scenario processes "
-                    "(P1-P5); timestamps, source references and content hashes are omitted; session-digest dates are "
+                    "(P1-P6; P5N and P5R resume P5's session); timestamps, source references and content hashes are omitted; session-digest dates are "
                     "<session-date>; text is redacted; the change log covers this run's sessions only. All other "
                     "values are as stored in the run database.",
             "users": list(users),
@@ -728,7 +1242,8 @@ def _quote(text: str) -> str:
 
 
 # transcript.jsonl fields that transcript.md does not show (they stay in the JSONL, the source of record).
-JSONL_ONLY_FIELDS = ("user_texts_sent_last", "prompt_tokens", "output_tokens", "cost_usd")
+JSONL_ONLY_FIELDS = ("user_texts_sent_last", "assistant_texts_sent_last", "tool_observations", "memory_contexts",
+                     "memory_sources", "answer_source", "fact_found_in", "prompt_tokens", "output_tokens", "cost_usd")
 
 
 def render_transcript_markdown(entries: list[dict[str, Any]], manifest: dict[str, Any],
@@ -751,7 +1266,9 @@ def render_transcript_markdown(entries: list[dict[str, Any]], manifest: dict[str
         run_lines.append(f"Skipped turns: {skipped}. Processes with no transcript entries: {', '.join(missing) or 'none'}.")
     lines = [f"# Memory test transcript: {manifest['run_id']}", "",
              f"Mode: {manifest['mode']}. Model: {manifest['model']}. Requests: {manifest['requests']}. "
-             f"Stopped: {manifest['stopped'] or 'no'}.", "", *run_lines, "",
+             f"Stopped: {manifest['stopped'] or 'no'}.", "",
+             f"Validation kind: {manifest.get('validation_kind')}. Real-model validated: "
+             f"{'yes' if manifest.get('real_model_validated') else 'NO'}.", "", *run_lines, "",
              "Generated from `transcript.jsonl` in this folder, which remains the source of record. User and reply "
              "text is copied verbatim and shown as Markdown quotes (not escaped); the memory context is shown as a "
              "code block. Not shown here, only in the JSONL: " + ", ".join(f"`{f}`" for f in JSONL_ONLY_FIELDS) + ".",
@@ -776,6 +1293,10 @@ def render_transcript_markdown(entries: list[dict[str, Any]], manifest: dict[str
                 lines += ["", f"Skipped: {e['skipped']}"]
                 continue
             lines += ["", f"Reply ({e.get('reply_kind')}):", "", _quote(e.get("reply_text", ""))]
+            if e.get("digest_enabled") is False:
+                lines += ["", "Session digest: switched OFF in this process (negative control)."]
+            if e.get("resumed_session_of"):
+                lines += ["", f"Resumed the session of {e['resumed_session_of']} in a new process."]
             steps = e.get("steps") or []
             if steps:
                 lines += ["", "Steps:", ""]
@@ -816,7 +1337,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--delay", type=float, default=None, help="seconds between calls (default 5 live, 0 fake)")
     parser.add_argument("--db", type=Path, help="memory database (default: store.database_path in configs/memory.yaml)")
     parser.add_argument("--report-dir", type=Path, help="report folder (default: evaluation/reports/memory_test/<run id>)")
-    parser.add_argument("--reset-test-users", action="store_true", help="delete test-user-a/-b data before running")
+    parser.add_argument("--reset-test-users", action="store_true", help="delete test-user-a/-b/-c data before running")
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     parser.add_argument("--run-dir", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
@@ -844,7 +1365,7 @@ def main(argv: list[str] | None = None) -> int:
             seed_fingerprint = store.get_meta("plant_seed_sha256")
             seeded = seed_fingerprint is not None
             existing = {u: store.conn.execute("SELECT count(*) FROM memory_records WHERE owner_user_id = ?", (u,)).fetchone()[0]
-                        for u in (USER_A, USER_B)}
+                        for u in TEST_USERS}
     print(json.dumps({"mode": "fake" if args.fake_model else ("live" if args.confirm_paid_calls else "plan"),
                       "model": "offline-fake" if args.fake_model else model, "estimate": plan,
                       "max_requests": args.max_requests, "budget_usd": args.budget_usd,
@@ -877,7 +1398,7 @@ def main(argv: list[str] | None = None) -> int:
         from capstone.memory.long_term import MemoryManager
 
         with MemoryStore(db) as store:
-            for user in (USER_A, USER_B):
+            for user in TEST_USERS:
                 MemoryManager(store, config).delete_user(user)
             store.compact()  # deleted test data must not stay in the files (A4)
 
@@ -886,8 +1407,9 @@ def main(argv: list[str] | None = None) -> int:
     run_dir = (args.report_dir or ROOT / "evaluation" / "reports" / "memory_test" / run_id).resolve()
     run_dir.mkdir(parents=True, exist_ok=False)
     delay = args.delay if args.delay is not None else (0.0 if args.fake_model else 5.0)
-    state = {"run_id": run_id, "max_requests": args.max_requests, "budget_usd": args.budget_usd, "delay": delay,
-             "requests": 0, "cost_usd": 0.0, "prompt_tokens": 0, "output_tokens": 0, "stopped": None, "sessions": {}}
+    state = new_state(run_id, mode="fake" if args.fake_model else "live",
+                      model="offline-fake" if args.fake_model else model, max_requests=args.max_requests,
+                      budget_usd=args.budget_usd, delay=delay)
     save_state(run_dir, state)
     started = datetime.now(UTC).isoformat(timespec="seconds")
     for spec in PROCESSES:  # each scenario process is a separate Python process: a real restart
@@ -910,10 +1432,22 @@ def main(argv: list[str] | None = None) -> int:
                 "finished": datetime.now(UTC).isoformat(timespec="seconds"), "max_requests": args.max_requests,
                 "budget_usd": args.budget_usd, "requests": state["requests"], "prompt_tokens": state["prompt_tokens"],
                 "output_tokens": state["output_tokens"], "cost_usd": round(state["cost_usd"], 6),
-                "stopped": state["stopped"], "users": [USER_A, USER_B], "database": db.name,
-                "official_wording": sorted(OFFICIAL_WORDING), "functional_descriptions": FUNCTIONAL,
+                "stopped": state["stopped"], "users": list(TEST_USERS), "database": db.name,
+                "validation_kind": results["_all"]["validation_kind"],
+                "real_model_validated": results["_all"]["real_model_validated"],
+                "offline_note": None if not args.fake_model else
+                "Offline scripted model: answers are extracted from the request text only (answer_source recorded); "
+                "this validates the memory pipeline and the checks, not a real model.",
+                "official_wording": sorted(OFFICIAL_WORDING), "adapted_wording": ADAPTED_WORDING,
+                "functional_descriptions": FUNCTIONAL,
                 "procedures": {"T3": "user's own 3-step note (user namespace, not an approved procedure)",
-                               "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the note"},
+                               "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the "
+                                     "note, updated to version 2 in P1 (only version 2 may be recalled)"},
+                "live_call_limits": {**live_call_limits(), "price_usd_per_token": dict(zip(
+                    ("input", "output"), (0.0, 0.0) if args.fake_model else (prices(model) or (None, None))))},
+                "limit_violations": state.get("limit_violations", []),
+                "max_reserved_usd": max((c["reserved_usd"] for c in state.get("call_usage", [])), default=0.0),
+                "served_models": sorted({c["served_model"] for c in state.get("call_usage", []) if c["served_model"]}),
                 "code_sha256_16": code_hashes(),
                 "seed_fingerprint": seed_fingerprint_record(db, config, seed_fingerprint)}
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -931,10 +1465,20 @@ def main(argv: list[str] | None = None) -> int:
                       "seed_fingerprint": {k: fingerprint[k] for k in ("plant_seed_sha256", "matches_seed_sources",
                                                                        "unchanged_after_run", "ok", "problems")},
                       "evidence_ok": not leaked and fingerprint["ok"],
+                      "validation_kind": results["_all"]["validation_kind"],
+                      "real_model_validated": results["_all"]["real_model_validated"],
                       "results": {k: v["result"] for k, v in results.items() if k != "_all"}}, indent=2))
     if not fingerprint["ok"]:
         print("ERROR: seed fingerprint check failed: " + "; ".join(fingerprint["problems"]), file=sys.stderr)
     return 0 if not leaked and fingerprint["ok"] else 1
+
+
+def new_state(run_id: str, *, mode: str, model: str, max_requests: int, budget_usd: float,
+              delay: float) -> dict[str, Any]:
+    """The shared run state (state.json) at the start of a run."""
+    return {"run_id": run_id, "mode": mode, "model": model, "users": list(TEST_USERS), "max_requests": max_requests,
+            "budget_usd": budget_usd, "delay": delay, "requests": 0, "cost_usd": 0.0, "prompt_tokens": 0,
+            "output_tokens": 0, "stopped": None, "sessions": {}, "resumed": {}}
 
 
 def _safe(text: str) -> str:
@@ -948,8 +1492,15 @@ def summary(manifest: dict[str, Any], results: dict[str, Any]) -> str:
              f"Mode: {manifest['mode']}. Model: {manifest['model']}. Requests: {manifest['requests']} "
              f"(cap {manifest['max_requests']}). Cost: ${manifest['cost_usd']:.4f} (budget ${manifest['budget_usd']:.2f}). "
              f"Stopped: {manifest['stopped'] or 'no'}.", "",
-             "T1, T2 and T3/T6 use the official PlantGuard sentences. The official rubric wording for T4, T5, T7, T8 "
-             "and T9 is not in the repository; those use the functional descriptions below.", "",
+             f"Validation kind: {manifest.get('validation_kind', 'unknown')}. Real-model validated: "
+             f"{'yes' if manifest.get('real_model_validated') else 'NO'}."
+             + (" Offline scripted model: answers are extracted from the request text only (answer source recorded); "
+                "this validates the memory pipeline and the checks, not a real model." if manifest.get("mode") == "fake"
+                else ""), "",
+             "T1 and T3/T6 use the official PlantGuard sentences; T2 uses the official sentence with an explicit date. "
+             "The official rubric wording for T4, T5, T7, T8 and T9 is not in the repository; those use the functional "
+             "descriptions below. INCONCLUSIVE (live runs only) means only a check that a real model's wording can "
+             "confound failed; it is never counted as a pass.", "",
              "| Test | Result | Wording | Failed checks | Model-dependent checks |", "|---|---|---|---|---|"]
     for test in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9"):
         r = results.get(test, {})
