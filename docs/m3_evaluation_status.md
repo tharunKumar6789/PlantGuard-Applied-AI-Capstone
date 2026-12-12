@@ -21,11 +21,12 @@ no local status below replaces an official mark.
 | A4 lifecycle evidence (local) | **PASS (offline)**: delete user, retention purge, compaction, privacy (section 10) | 2026-12-12, working tree on `bcbe25e` |
 | Live T1–T9 re-validation (`gemini/gemini-3.6-flash`, per-call cost guard) | **Not validated**: automated T3, T4 PASS; T1, T2, T5–T9 FAIL; 18 of 41 requests rejected by the provider (HTTP 429, not retried); $0.082783 (section 10) | 2026-12-12, working tree on `bcbe25e` |
 | Full test suite (local, offline, scratch copy of the working tree) | 5,603 passed, 1 failed, 3 errors, 8 skipped, 32 deselected (`live`), 3 xfailed; the 4 failures were harness or copy artefacts and pass on re-run (section 10) | 2026-12-12, working tree on `bcbe25e` |
+| M3 remediation (local, offline; no paid call) | Harness corrected (T1, T2 checks; new BLOCKED outcome; T5 without confound; T9 digest isolation) and a C4 memory-usage rule added. Offline T1–T9 **9/9 PASS (scripted model)**. The 12 Dec live run re-scored on a copy: T3, T4 PASS; T1, T2, T5–T9 **BLOCKED** by rate-limited turns; **no real-model PASS of the corrected harness** (section 11) | 2026-12-12, M3 remediation commit on `2ba0199` |
 
-**Local verification status** (the team's own assessment, section 6; not official): C1 PASS; C2 PARTIAL; C3 PARTIAL;
-C4 PARTIAL; C5 PASS (local); C6 PASS (local; real index audited and real-vector retrieval replayed offline on
-2026-12-12, evidence not yet committed); A1 isolated offline test PASS (scripted model; evidence not yet committed);
-A2 PASS; A3 PASS; A4 PASS (local; offline lifecycle evidence of 2026-12-12, not yet committed).
+**Local verification status after the remediation** (the team's own assessment, section 11.4; not official):
+C1 PASS; C2 PARTIAL; C3 PARTIAL; C4 PARTIAL; C5 PASS (local); C6 PASS (local); A1 PARTIAL (offline only); A2 PASS;
+A3 PASS; A4 PASS (local); real-model T1–T9 with the corrected harness BLOCKED (needs a separately approved paid run).
+The C6 and A4 evidence folders were committed in `2ba0199`.
 
 M3 must therefore be described as: **Level 1 (Beginning) in the official evaluation of 2026-12-08 at `d7f369b`, with the
 per-criterion marks above. Later local verification addresses the evaluator's reproducibility gap, but it has not been
@@ -296,3 +297,89 @@ processes, 0 external network connections.
 
 The full suite has still not run in a fresh `git clone`: the working-tree changes are uncommitted, and a clean clone of
 them requires a commit first.
+
+## 11. M3 remediation (2026-12-12, after the live run)
+
+This pass corrects the T1–T9 harness and one production gap found by the live run of 2026-12-12 (section 10). It made
+**no paid call**. Every result below is offline (scripted model) unless it says otherwise; none of it is real-model
+validation. The live verdicts in section 10 and the files in the external live-evidence folder are unchanged.
+
+### 11.1 Gap matrix
+
+Classes: IMPL = implementation defect, ASSERT = test assertion defect, INFRA = test set-up or infrastructure problem,
+SCEN = missing scenario or control, EVID = missing evidence, EXT = external dependency, OPEN = unresolved requirement.
+
+| Item | Official mark | Gap found | Class | Root cause | Correction | Acceptance |
+|---|---|---|---|---|---|---|
+| T1 / C3 | C3 FAIL | Live T1 failed `question_does_not_contain_value` although the question did not state the value | ASSERT | The check took the stored value's first word; the model stored "Pump P-101 is a critical asset", so the word was the subject word "pump" | Check the value's distinctive words (`distinctive_terms`: not the subject's words, not stop words) as whole words | Unit tests: "critical" found, "criticality" not; a question that states the value is caught |
+| T2 / C2 | C2 FAIL | Live T2 reply was correct but failed `reply_matches_record` | ASSERT | The check needed the ISO date and the whole stored sentence verbatim | `event_reply_ok`: P-101, "bearing", "replac…", the stored work order and the stored day in any common date form | Negative controls: wrong day, wrong year, missing work order, other part, other asset, "inspected" all fail |
+| T1–T9 | — | Rate-limited turns were scored FAIL, as if the application had failed | INFRA | `classify` had no outcome for "not judged" | New **BLOCKED** result when a required turn (or a turn of a test it depends on) had a rate-limit, timeout, server or connection error, or was skipped by the run's own stop. BLOCKED is never PASS; failed checks stay listed. Auth, bad-request and other errors stay FAIL | Unit tests per category; an in-process run with T5 rate-limited gives T5 BLOCKED and the rest PASS |
+| T5 / C3 | C3 FAIL | The preference "always mention the criticality class" was confounded: the class is in the cost tool's output for every user | SCEN | Scenario design | New preference: "always remind me to log it in the shift handover". No tool output, plant record or question mentions a handover, and it adds no number (a "downtime in minutes" variant was tried and rejected: the output guardrail replaced the answer because 360 is in no tool result) | Offline: user A's reply has it, user C's does not; the recorded confound flags are all False; a test checks that no plant record mentions a handover |
+| T6 / C4 | C4 FAIL | Live T6 request held the official steps and the user's note (v1), but the reply omitted the note | IMPL | The prompt told the model to answer only from the user's messages and tool results (rule 7) and said nothing about remembered context | `MEMORY_RULES` (rule 12), added to the system prompt only when memory is on: remembered context counts as the user's words; follow a remembered preference; give the official procedure first, then the user's note in full, labelled as not an approved site procedure | Unit test: the rule is present with memory and absent without; it is counted in the fixed token budget; it names no memory label. **Its effect on a real model is not verified** (needs a paid run) |
+| T9 / A1 | A1 FAIL | The live model stored the turn-1 fact with `remember_fact`, so T9 could not show that the digest carried it | SCEN | The process that states the fact offered the memory write tools | Runner-side control: process P5 is offered no memory write tools (`withhold_memory_writes`); production code unchanged; a new check `memory_writes_withheld_in_p5` | In-process run without the control fails T9; P5 requests carry no write tools while other processes do |
+| T8 | — | Live T8 failed only because the T6 v2 note (a marker it needs) was never saved (429) | INFRA | Dependency on T6's write | T8 now depends on T1, T2 and T6 turns for BLOCKED | Live re-score: BLOCKED, not FAIL |
+| Writes before recall | — | Recall checks could run when the write never happened | INFRA | No precondition | Write checks (`fact_stored`, `event_stored`, `preference_stored`, `note_v2_saved_v1_superseded`) are reported with the recall checks; a blocked write turn makes the test BLOCKED | As above |
+| Real-model validation | — | Corrections not run against a real model | EXT | Each live run needs separate paid approval | None (no paid call made) | Open: needs approval |
+
+### 11.2 Test changes and their reasons
+
+| Test | Change | Reason |
+|---|---|---|
+| `test_inconclusive_only_for_live_soft_failures` | Adds BLOCKED cases | New outcome; BLOCKED never PASS |
+| `test_the_cost_answer_applies_only_a_users_preference_never_plant_data` | Handover preference; adds an unrelated-preference negative control | T5 redesign |
+| `test_fake_dry_run_passes_all_nine_tests…` | Asserts the handover confound flags are False (was: the criticality confound was present) | T5 redesign; the confound is now absent and checked |
+| `test_a_recall_that_ignores_the_owner…` | Renamed check `negative_reply_omits_handover` | T5 redesign |
+| `test_the_request_cap_stops_the_run…` | Expects BLOCKED for skipped tests (was: some FAIL) | A test whose turns never ran is not judged |
+| New unit tests | `distinctive_terms`, `has_word`, `date_mentioned` (8 accepted forms, 7 rejected), `event_reply_ok` (6 negative controls), `blocking_turns`, T5 scenario | New checks must be able to fail |
+| New integration tests | Rate-limited T5 → BLOCKED; T9 fails without the P5 control; P5 requests carry no write tools | Negative controls for the new behaviour |
+| New agent test | `MEMORY_RULES` only with memory, counted in the budget | C4 change |
+
+### 11.3 Results (offline, guarded, no network)
+
+- Offline T1–T9 (`scripts/run_memory_test.py --fake-model`, new seeded temporary database): **9/9 PASS**, 42 requests,
+  $0, `real_model_validated: false`. T5 confound flags all False; T1 distinctive term `critical`; T2 work order
+  `WO-5531`, day 2026-07-14.
+  Evidence: `evaluation/reports/m3_remediation/20261212/offline_t1_t9/` (README and `SHA256SUMS.txt` in the parent).
+- Live run of 2026-12-12 re-scored with the corrected checks on a **copy** of its database and transcript (analysis
+  only; the recorded verdicts are unchanged):
+
+| Test | Recorded | Re-scored | Why |
+|---|---|---|---|
+| T1 | FAIL | BLOCKED | Every check passed, including the corrected value check; user B's turn was rejected (429), so isolation was not shown by a reply |
+| T2 | FAIL | BLOCKED | Every check passed, including the corrected reply check; user B's turn was rejected (429) |
+| T3, T4 | PASS | PASS | — |
+| T5 | FAIL | BLOCKED | The preference turn and user C's turn were rejected (429); old (confounded) scenario |
+| T6 | FAIL | BLOCKED | The v2 save was rejected (429). Separately, the v1 note was in the request and the reply did not include or label it (the C4 gap above) |
+| T7 | FAIL | BLOCKED | The update turn was rejected (429) |
+| T8 | FAIL | BLOCKED | Isolation checks passed; the v2 marker was never saved and all user B turns were rejected (429) |
+| T9 | FAIL | BLOCKED | 11 of 16 session turns and both recall turns were rejected (429); the run predates the P5 control |
+
+So the live run validates T3 and T4 only. Nothing in it is a real-model PASS for T1, T2 or T5–T9.
+Evidence: `evaluation/reports/m3_remediation/20261212/live_20261212_rescore.json`.
+
+- Full regression (`pytest tests`, scratch copy of the working tree with the remediation, real index copy and the
+  git-ignored evidence the tests read; proxies to a closed port, API keys unset, path guard on): **5,636 passed,
+  0 failed, 4 skipped, 32 deselected (`live`, paid), 3 xfailed** in 37 min 38 s; 705 guarded processes, 0 external
+  network connections. The 4 skips are the AI4I-dataset and M5-manifest tests whose data is not on this machine.
+- The clean-clone check of this commit is recorded in `docs/m4_remediation_report.md` section 6 (it runs after the
+  commit, so it cannot be recorded in it).
+
+### 11.4 Criterion status after the remediation (local; not official)
+
+| Criterion | Official (`d7f369b`) | Local status | Basis |
+|---|---|---|---|
+| C1 Working memory | PASS | **PASS** | Unchanged (section 6) |
+| C2 Episodic memory | FAIL | **PARTIAL** | User-dated event stored and recalled in a new process: offline PASS; live 2026-12-12 every user A check passed, user B turn BLOCKED; no full real-model PASS of the corrected T2 |
+| C3 Semantic memory | FAIL | **PARTIAL** | T1 as C2; T5 now discriminating offline (PASS) but not run against a real model |
+| C4 Procedural memory | FAIL | **PARTIAL** | Storage, confirmation and versioning PASS; the reply-level gap seen live has a production fix that is verified offline only |
+| C5 Persistent namespaced store | FAIL | **PASS (local)** | Unchanged (section 6) |
+| C6 Semantic index | PASS | **PASS (local)** | Unchanged (sections 9, 10) |
+| A1 Summarisation | FAIL | **PARTIAL** | Isolated offline PASS (section 4a) and T9 now isolates the digest offline; live T9 BLOCKED |
+| A2 Changed fact | PASS | **PASS** | Unchanged |
+| A3 Relevance/budget recall | PASS | **PASS** | Unchanged |
+| A4 Privacy lifecycle | PASS | **PASS (local)** | Unchanged (section 10) |
+| Real-model T1–T9 with the corrected harness | — | **BLOCKED** | Needs a separately approved paid run |
+
+M3 is therefore **not complete as a real-model result**. What is complete is the harness correction, the C4 prompt fix
+and the offline evidence. The remaining dependency is one approved live run of the corrected T1–T9. No M4 work depends
+on it: M4 covers retrieval and its evaluation, not the memory layer.

@@ -1,0 +1,75 @@
+{
+  "run_id": "20261212T132428Z_offline-fake",
+  "mode": "fake",
+  "model": "offline-fake",
+  "started": "2026-12-12T13:24:28+00:00",
+  "finished": "2026-12-12T13:24:38+00:00",
+  "max_requests": 60,
+  "budget_usd": 0.2,
+  "requests": 42,
+  "prompt_tokens": 42000,
+  "output_tokens": 840,
+  "cost_usd": 0.0,
+  "stopped": null,
+  "users": [
+    "test-user-a",
+    "test-user-b",
+    "test-user-c"
+  ],
+  "database": "memory.sqlite3",
+  "validation_kind": "offline_scripted_model",
+  "real_model_validated": false,
+  "offline_note": "Offline scripted model: answers are extracted from the request text only (answer_source recorded); this validates the memory pipeline and the checks, not a real model.",
+  "official_wording": [
+    "T1",
+    "T3",
+    "T6"
+  ],
+  "adapted_wording": {
+    "T2": "official sentence with 'today' replaced by an explicit date and work order (2026-07-14, WO-5531), so the stored date is the user's, not the run or reference date"
+  },
+  "functional_descriptions": {
+    "T4": "recall in a new session after a process restart ('What did we do last time?')",
+    "T5": "a stated preference is applied later without restating it; a user without it (same tool output) is not",
+    "T7": "a changed fact replaces the old one; only the latest is used",
+    "T8": "another user sees nothing of user A and cannot resume A's session",
+    "T9": "a turn-1 fact (never stored as memory) is known after 15+ turns only through the session digest"
+  },
+  "procedures": {
+    "T3": "user's own 3-step note (user namespace, not an approved procedure)",
+    "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the note, updated to version 2 in P1 (only version 2 may be recalled)"
+  },
+  "live_call_limits": {
+    "max_tokens": 1024,
+    "reasoning_effort": "disable",
+    "input_token_margin": 1.25,
+    "input_token_overhead": 256,
+    "reserved_per_request": "(ceil(estimated_tokens * input_token_margin) + input_token_overhead) * input price + max_tokens * output price",
+    "rule": "a request is sent only if spent + reserved <= budget; the run stops when a reply exceeds max_tokens or costs more than was reserved for it",
+    "price_usd_per_token": {
+      "input": 0.0,
+      "output": 0.0
+    }
+  },
+  "limit_violations": [],
+  "max_reserved_usd": 0.0,
+  "served_models": [],
+  "code_sha256_16": {
+    "src/capstone/agents/maintenance_agent.py": "c5c8e0dbb27ec6e3",
+    "src/capstone/memory/tools.py": "f29e8b6bb1a6cede",
+    "src/capstone/memory/long_term.py": "1cc2e2234473479b",
+    "src/capstone/memory/policy.py": "6d17c1ec769ebc4b",
+    "src/capstone/guardrails/memory_checks.py": "b3062929cb6112f7",
+    "scripts/run_memory_test.py": "de822ecd47c14270"
+  },
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "source": "schema_meta.plant_seed_sha256 of the run database",
+    "unchanged_after_run": true,
+    "recomputed_from_seed_sources": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "sources_readable": true,
+    "matches_seed_sources": true,
+    "ok": true,
+    "problems": []
+  }
+}

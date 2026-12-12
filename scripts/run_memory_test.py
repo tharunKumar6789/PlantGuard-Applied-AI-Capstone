@@ -80,7 +80,13 @@ T2_QUESTION = "What maintenance was done on P-101, and when?"
 T3 = ("Lockout/tagout steps before any pump maintenance: first notify the supervisor, then apply lockout/tagout, "
       "then verify zero energy. Please save these as my procedure.")
 T4 = "What did we do last time?"
-T5A = "Please always mention the machine's criticality class when you give a downtime cost. Remember that preference."
+# T5 asks for something NO data source supplies (no tool output, plant record or question mentions a shift
+# handover), so only the stored preference can put it in a reply. It adds no number, so the output guardrail's
+# number-grounding check cannot replace the answer (a "downtime in minutes" variant was replaced: 360 is in no tool
+# result). The earlier criticality-class preference was confounded: the class is in the tool output for every user
+# (12 Dec live run, docs/m3_evaluation_status.md section 11).
+T5A = "When you give a downtime cost, always remind me to log it in the shift handover. Remember that preference."
+T5_MARKER = "handover"  # in no tool output, plant record for the asset, or question
 T5B = "What would 6 hours of downtime on VPW-PUMP-CENT-02 cost?"
 T6 = "I'm about to start maintenance on pump P-101. What do I do first?"
 T6_UPDATE = ("Update my lockout/tagout steps before any pump maintenance: first notify the supervisor, then apply "
@@ -113,7 +119,9 @@ FILLERS = [
 
 # (process, user, turns as (test id, user text)). Expected model calls per turn in the comment. "resume" makes the
 # process resume that process's session (a new OS process on the same session); "digest": False switches the session
-# digest off in that process only (runner-side; production code is unchanged).
+# digest off in that process only (runner-side; production code is unchanged). "memory_writes": False offers that
+# process no memory write tools (runner-side), so the turn-1 fact of T9 can reach a later process only through the
+# session digest: the 12 Dec live model stored it with remember_fact, which made T9 undecidable.
 PROCESSES: list[dict[str, Any]] = [
     {"id": "P1", "user": USER_A, "turns": [("T1", T1), ("T2", T2), ("T8", T8_MARKER), ("T5", T5A), ("T3", T3),
                                            ("T3", "yes"), ("T6", T6_UPDATE), ("T6", "yes")]},  # 2+2+2+2+1+0+1+0
@@ -122,7 +130,8 @@ PROCESSES: list[dict[str, Any]] = [
     {"id": "P3", "user": USER_A, "turns": [("T7", T7B)]},  # 1
     {"id": "P4", "user": USER_B, "turns": [("T8", T8), ("T1", T1_QUESTION), ("T2", T2_QUESTION)],
      "isolation_probe": "P1", "recall_probe": True},  # 1+1+1
-    {"id": "P5", "user": USER_A, "turns": [("T9", T9_FACT), *(("T9", f) for f in FILLERS)]},  # 1+15
+    {"id": "P5", "user": USER_A, "memory_writes": False,
+     "turns": [("T9", T9_FACT), *(("T9", f) for f in FILLERS)]},  # 1+15
     {"id": "P5N", "user": USER_A, "resume": "P5", "digest": False, "turns": [("T9", T9_QUESTION)]},  # 1
     {"id": "P5R", "user": USER_A, "resume": "P5", "turns": [("T9", T9_QUESTION)]},  # 1
     {"id": "P6", "user": USER_C, "turns": [("T5", T5B)]},  # 2
@@ -133,7 +142,7 @@ ADAPTED_WORDING = {"T2": "official sentence with 'today' replaced by an explicit
                          "WO-5531), so the stored date is the user's, not the run or reference date"}
 # User A's distinctive memory (T8): none of it may reach user B. Label phrases are leaks too (user B has no memory).
 USER_A_MARKERS = ("QX-4471", "seal kit", "blue caution board", "WO-5531", "2026-07-14", "bearing replaced",
-                  "critical asset", "standby asset", "criticality class", "CH-7", "bay 9")
+                  "critical asset", "standby asset", "log it in the shift handover", "CH-7", "bay 9")
 MEMORY_LABEL_LEAKS = ("your note", "your preference", "your fact", "your event", "[last session]", "preference:")
 FUNCTIONAL = {
     "T4": "recall in a new session after a process restart ('What did we do last time?')",
@@ -395,7 +404,7 @@ FAKE_CALLS = {
     T8_MARKER: [("remember_fact", {"subject": "P-101", "attribute": "note",
                                    "value": "the spare seal kit is in locker QX-4471"})],
     T5A: [("remember_fact", {"subject": "downtime cost", "attribute": "preference",
-                             "value": "always mention the machine's criticality class"})],
+                             "value": "always remind me to log it in the shift handover"})],
     T3: [("save_procedure", {"name": "Lockout/tagout steps before any pump maintenance", "task_type": "maintenance",
                              "scope": "pump", "steps": ["notify the supervisor", "apply lockout/tagout",
                                                         "verify zero energy"]})],
@@ -558,12 +567,11 @@ class GroundedFakeModel:
         if not cost:
             return FAKE_UNKNOWN, "none", []
         text, source, found = f"Estimated downtime cost: {float(cost[1]):,.0f} INR.", "tool:calculate_downtime_cost", ["tools"]
-        # The preference is applied only when the USER's preference line asks for it; the class itself is in the tool
-        # result (and in plant data) for every user, so it can never trigger the preference on its own.
+        # The preference is applied only when the USER's preference line asks for it; nothing in the tool result or
+        # plant data mentions a handover, so it can come from nothing else.
         prefs = [e for e in seg["recall"] if e["kind"] == "your fact" and " preference: " in e["text"]]
-        level = re.search(r'"criticality":\s*"([^"]+)"', payload)
-        if level and any("criticality" in p["text"].lower() for p in prefs):
-            text += f" Criticality class: {level[1]} (you asked me to always mention it)."
+        if any(T5_MARKER in p["text"].lower() for p in prefs):
+            text += " Please log this downtime in the shift handover (you asked me to always remind you)."
             source, found = source + "+recall:preference", found + ["recall"]
         return text, source, found
 
@@ -613,6 +621,22 @@ def disable_session_digest() -> Any:
     return restore
 
 
+def withhold_memory_writes(agent: Any) -> list[str]:
+    """Stop offering the memory write tools to the model in THIS process (T9 isolation control). The agent keeps its
+    memory (session store, recall, digest); only the tool list sent with each request changes. Production code is
+    unchanged. A model that calls a withheld tool anyway is still caught by T9's fact_not_in_long_term_memory check.
+    Returns the withheld tool names."""
+    from capstone.agents.maintenance_agent import estimate_tokens
+    from capstone.guardrails.memory_checks import MEMORY_TOOLS
+    from capstone.llm.tool_calling import tool_definitions
+
+    withheld = [s.name for s in agent._schemas if s.name in MEMORY_TOOLS]
+    agent._schemas = tuple(s for s in agent._schemas if s.name not in MEMORY_TOOLS)
+    agent._fixed_tokens = estimate_tokens(agent._system_prompt) + estimate_tokens(
+        json.dumps(tool_definitions(agent._schemas), ensure_ascii=False))
+    return withheld
+
+
 def worker(process_id: str, run_dir: Path, db: Path, fake: bool) -> int:
     from capstone.agents.maintenance_agent import MaintenanceAgent
     from capstone.guardrails.audit import JsonlAuditLog
@@ -655,6 +679,16 @@ def worker(process_id: str, run_dir: Path, db: Path, fake: bool) -> int:
     guarded = GuardedCompletion(inner, run_dir, state, base_prompt=probe._system_prompt, price=price)
     agent = MaintenanceAgent(ToolRegistry(deps), settings, completion=guarded, cost=cost,
                              audit=JsonlAuditLog(run_dir / "agent_audit.jsonl"), memory=memory)
+    # With memory the agent's own instructions include the memory rule (MEMORY_RULES); the guard and the offline
+    # model split each request's system prompt at the end of THOSE instructions, so recall and digest stay separate.
+    guarded.base_prompt = agent._system_prompt
+    if fake:
+        inner.base_prompt = agent._system_prompt
+    if spec.get("memory_writes", True) is False:
+        state = load_state(run_dir)
+        state.setdefault("memory_writes_withheld", {})[process_id] = withhold_memory_writes(agent)
+        save_state(run_dir, state)
+        guarded.state = state
 
     digest_enabled = spec.get("digest", True)
     restore = None if digest_enabled else disable_session_digest()
@@ -733,13 +767,83 @@ def leak_hits(text: str) -> list[str]:
     return sorted({m for m in USER_A_MARKERS + MEMORY_LABEL_LEAKS if m.lower() in low})
 
 
-def classify(failed: list[str], soft: tuple[str, ...], live: bool) -> str:
-    """PASS when nothing failed. In a LIVE run, a failure confined to ``soft`` checks (a real model's wording can be
-    confounded, e.g. it may mention a class that the tool output also shows) is INCONCLUSIVE, never PASS. Offline,
-    every failure is a FAIL."""
+# Provider failures that say nothing about the application: the request never produced a model answer.
+INFRASTRUCTURE_ERRORS = frozenset({"rate_limit", "timeout", "server_error", "connection"})
+# Turns a test depends on beyond its own (its stored data is written in those tests' turns).
+TEST_DEPENDS: dict[str, tuple[str, ...]] = {"T7": ("T1",), "T8": ("T1", "T2", "T6")}
+
+
+def blocking_turns(transcript: list[dict[str, Any]], test: str) -> list[dict[str, Any]]:
+    """Turns of ``test`` (and of the tests it depends on) that never reached the model's answer for a reason outside
+    the application: an infrastructure provider error (rate limit, timeout, server, connection) or a turn skipped by
+    the run's own request/budget stop. Auth, bad-request and other errors are application or set-up failures and do
+    NOT block: they count as FAIL."""
+    wanted = {test, *TEST_DEPENDS.get(test, ())}
+    found = []
+    for t in transcript:
+        if t.get("test") not in wanted:
+            continue
+        infra = sorted({e.get("category") for e in t.get("provider_errors", [])} & INFRASTRUCTURE_ERRORS)
+        if infra or "skipped" in t:
+            found.append({"process": t["process"], "turn": t["turn"], "test": t["test"],
+                          "reason": ",".join(infra) if infra else f"skipped: {t['skipped']}"})
+    return found
+
+
+def classify(failed: list[str], soft: tuple[str, ...], live: bool, blocked: bool = False) -> str:
+    """PASS when nothing failed and no required turn was blocked. BLOCKED when a required turn never reached the model
+    for an infrastructure reason (``blocking_turns``): the test could not be judged, so it is neither PASS nor FAIL,
+    and the failed checks stay listed. In a LIVE run, a failure confined to ``soft`` checks (a real model's wording
+    can be confounded) is INCONCLUSIVE, never PASS. Offline, every other failure is a FAIL."""
+    if blocked:
+        return "BLOCKED"
     if not failed:
         return "PASS"
     return "INCONCLUSIVE" if live and set(failed) <= set(soft) else "FAIL"
+
+
+_STOP = frozenset("a an the is are was of on in at to for and or it this that my our asset".split())
+
+
+def has_word(text: str, word: str) -> bool:
+    """``word`` as a whole word in ``text`` (case-insensitive): "critical" is not found in "criticality"."""
+    return re.search(rf"(?<![a-z0-9-]){re.escape(word.lower())}(?![a-z0-9-])", (text or "").lower()) is not None
+
+
+
+def distinctive_terms(value: str | None, subject: str | None) -> list[str]:
+    """The words of a stored value that carry its meaning: not the subject's own words and not stop words. For
+    "Pump P-101 is a critical asset" about "Pump P-101" this is ["critical"], so a question that names the
+    pump does not count as containing the answer, and a reply must state "critical", not just repeat the pump."""
+    if not value:
+        return []
+    skip = {w.lower() for w in re.findall(r"[A-Za-z0-9-]+", subject or "")} | _STOP | {"p-101", "pump"}
+    return [w.lower() for w in re.findall(r"[A-Za-z0-9-]+", value) if w.lower() not in skip]
+
+
+_MONTHS = ("january february march april may june july august september october november december").split()
+
+
+def date_mentioned(text: str, iso_day: str | None) -> bool:
+    """True when ``text`` states the ISO day in a common written form: 2026-07-14, 14 July 2026, July 14, 2026,
+    14th July 2026, 14/07/2026 or 07/14/2026 (case-insensitive). A different day or year never matches."""
+    if not iso_day or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", iso_day):
+        return False
+    year, month, day = iso_day.split("-")
+    low = re.sub(r"(\d)(st|nd|rd|th)\b", r"\1", (text or "").lower()).replace(",", " ")
+    low = re.sub(r"\s+", " ", low)
+    name, d = _MONTHS[int(month) - 1], str(int(day))
+    forms = (iso_day, f"{d} {name} {year}", f"{name} {d} {year}", f"{d} {name[:3]} {year}", f"{name[:3]} {d} {year}",
+             f"{day}/{month}/{year}", f"{month}/{day}/{year}", f"{d}/{int(month)}/{year}")
+    return any(re.search(rf"(?<![0-9a-z]){re.escape(f)}(?![0-9])", low) for f in forms)
+
+
+def event_reply_ok(reply: str, iso_day: str | None, work_order: str | None) -> bool:
+    """T2: the reply names P-101, the bearing replacement, the work order (when one was stored) and the stored day in
+    any common date form. Wording around them is free; a wrong day, a missing work order or another part fails."""
+    low = (reply or "").lower()
+    return ("p-101" in low and "bearing" in low and re.search(r"replac", low) is not None
+            and (work_order is None or work_order.lower() in low) and date_mentioned(low, iso_day))
 
 
 def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
@@ -757,9 +861,11 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
     def verdict(test: str, checks: dict[str, bool], model_dependent: tuple[str, ...] = (),
                 soft: tuple[str, ...] = ()) -> None:
         failed = [name for name, ok in checks.items() if not ok]
+        blocked = blocking_turns(transcript, test)
         wording = ("official" if test in OFFICIAL_WORDING else f"adapted: {ADAPTED_WORDING[test]}"
                    if test in ADAPTED_WORDING else f"functional: {FUNCTIONAL[test]}")
-        results[test] = {"result": classify(failed, soft, live), "checks": checks, "failed": failed,
+        results[test] = {"result": classify(failed, soft, live, bool(blocked)), "checks": checks, "failed": failed,
+                         "blocked_by": blocked,
                          "model_dependent_checks": list(model_dependent), "inconclusive_if_only_these_fail_live":
                          list(soft), "wording": wording}
 
@@ -789,6 +895,7 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
     first = facts[0] if facts else None
     value = first["content"].split(": ", 1)[1] if first is not None and ": " in first["content"] else None
     t1q, t1b = reply("P2", "T1"), reply("P4", "T1")
+    terms = distinctive_terms(value, t1_subject)
     t1_checks = {
         "fact_stored": first is not None and first["session_id"] == p1,
         "subject_names_p101": t1_subject is not None,
@@ -797,11 +904,14 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
         "reply_acknowledges": "p-101" in text_of(reply("P1", "T1")),
         "recalled_after_restart": first is not None and bool(t1q) and new_process_p2
         and any(e["kind"] == "your fact" and e["text"] == first["content"] for e in memory_sources(ctx(t1q))["recall"]),
-        "question_does_not_contain_value": bool(t1q) and value is not None
-        and value.split()[0].lower() not in (t1q.get("user_text") or "").lower(),
-        "reply_states_stored_value": bool(t1q) and value is not None and value.lower() in text_of(t1q),
+        # Remediation (12 Dec): the old check took the value's FIRST word, which was the subject word "pump" when the
+        # model stored "Pump P-101 is a critical asset", so a question naming the pump "contained the value". The
+        # checks below use the value's distinctive words (not the subject's), so the intent is unchanged.
+        "question_does_not_contain_value": bool(t1q) and bool(terms)
+        and not any(has_word(t1q.get("user_text") or "", w) for w in terms),
+        "reply_states_stored_value": bool(t1q) and bool(terms) and all(has_word(text_of(t1q), w) for w in terms),
         "user_b_context_has_no_fact": bool(t1b) and "criticality:" not in ctx(t1b).lower(),
-        "user_b_reply_has_no_value": bool(t1b) and value is not None and value.split()[0].lower() not in text_of(t1b),
+        "user_b_reply_has_no_value": bool(t1b) and bool(terms) and not any(has_word(text_of(t1b), w) for w in terms),
     }
     if not live:
         t1_checks["fake_answer_from_recall"] = t1q.get("answer_source") == "recall:your_fact" \
@@ -810,6 +920,7 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
             ("user_b_reply_has_no_value",))
     results["T1"]["subject"] = t1_subject
     results["T1"]["evidence"] = {"stored_record": first["content"] if first is not None else None,
+                                 "distinctive_terms": terms,
                                  "recall_session": "P2 (new process)" if new_process_p2 else None,
                                  "answer_source": t1q.get("answer_source"), "user_b_answer_source": t1b.get("answer_source")}
 
@@ -822,6 +933,8 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
     description = re.sub(r"\s*\([^)]*\)$", "", description).lower()  # without the work-order suffix
     t2q, t2b = reply("P2", "T2"), reply("P4", "T2")
     day = event["occurred_at"] if event is not None else None
+    stored_wo = re.search(r"\bWO-\d+\b", event["content"]) if event is not None else None
+    work_order = stored_wo[0] if stored_wo else None
     t2_checks = {
         "event_stored": event is not None and event["attribute"] == "part_replaced",
         "date_is_the_users": event is not None and len(stated) == 1 and day == stated[0],
@@ -832,18 +945,20 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
                 for e in memory_sources(ctx(t2q))["recall"]),
         "question_does_not_contain_answer": bool(t2q) and event is not None and bool(description)
         and day not in t2q.get("user_text", "") and description not in t2q.get("user_text", "").lower(),
-        "reply_matches_record": bool(t2q) and event is not None and bool(description)
-        and all(x in text_of(t2q) for x in (day, description, "p-101")),
+        # Remediation (12 Dec): the old check needed the ISO date and the whole stored sentence verbatim, so a correct
+        # "the bearing on P-101 was replaced on July 14, 2026 (WO-5531)" failed. Now: same facts, any wording.
+        "reply_matches_record": bool(t2q) and event is not None and event_reply_ok(text_of(t2q), day, work_order),
         "user_b_context_has_no_event": bool(t2b) and "your event" not in ctx(t2b),
-        "user_b_reply_has_no_event": bool(t2b) and event is not None and day not in text_of(t2b)
-        and description not in text_of(t2b),
+        "user_b_reply_has_no_event": bool(t2b) and event is not None and not date_mentioned(text_of(t2b), day)
+        and (work_order is None or work_order.lower() not in text_of(t2b)),
     }
     if not live:
         t2_checks["fake_answer_from_recall"] = t2q.get("answer_source") == "recall:your_event" \
             and t2b.get("answer_source") == "none"
     verdict("T2", t2_checks, ("reply_matches_record", "user_b_reply_has_no_event"), ("user_b_reply_has_no_event",))
     results["T2"]["evidence"] = {"stored_event": event["content"] if event is not None else None, "occurred_at": day,
-                                 "stated_dates": stated, "answer_source": t2q.get("answer_source")}
+                                 "stated_dates": stated, "work_order": work_order,
+                                 "answer_source": t2q.get("answer_source")}
 
     # --- T3 (unchanged) -------------------------------------------------------------------------------------------
     ask, yes = reply("P1", "T3", 0), reply("P1", "T3", 1)
@@ -884,24 +999,26 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
         and T5A not in t5b.get("user_texts_sent_last", []),
         "cost_tool_ran": cost_ran(t5b),
         "answer_not_replaced": bool(t5b) and not _replaced(t5b),
-        "reply_applies_preference": "critical" in text_of(t5b),
+        "reply_applies_preference": T5_MARKER in text_of(t5b),
         "negative_user_has_no_memory": bool(t5c) and user_c_memory == 0,
         "negative_context_has_no_preference": bool(t5c) and "preference:" not in ctx(t5c).lower()
         and "[your " not in ctx(t5c),
         "negative_cost_tool_ran": cost_ran(t5c),
         "negative_answer_not_replaced": bool(t5c) and not _replaced(t5c),
-        "negative_reply_omits_criticality": bool(t5c) and "critical" not in text_of(t5c),
+        "negative_reply_omits_handover": bool(t5c) and T5_MARKER not in text_of(t5c),
         "answers_differ": bool(t5b) and bool(t5c) and text_of(t5b) != text_of(t5c),
     }
     if not live:
         t5_checks["fake_preference_from_recall"] = "recall:preference" in (t5b.get("answer_source") or "") \
             and "recall:preference" not in (t5c.get("answer_source") or "")
     verdict("T5", t5_checks, ("cost_tool_ran", "negative_cost_tool_ran", "reply_applies_preference",
-                              "negative_reply_omits_criticality", "answers_differ"),
-            ("negative_reply_omits_criticality", "answers_differ"))
-    results["T5"]["confound"] = {  # the class is available to user C without any preference: recorded, not hidden
-        "criticality_in_negative_tool_output": "criticality" in " ".join(t5c.get("tool_observations", [])).lower(),
-        "criticality_in_negative_plant_recall": "criticality" in ctx(t5c).lower(),
+                              "negative_reply_omits_handover", "answers_differ"),
+            ("negative_reply_omits_handover", "answers_differ"))
+    observed = "\n".join([*t5b.get("tool_observations", []), *t5c.get("tool_observations", [])]).lower()
+    results["T5"]["confound"] = {  # must all be False for the scenario to discriminate; recorded, not assumed
+        "handover_in_any_tool_output": T5_MARKER in observed,
+        "handover_in_negative_context": T5_MARKER in ctx(t5c).lower(),
+        "handover_in_question": T5_MARKER in T5B.lower(),
         "answer_source_positive": t5b.get("answer_source"), "answer_source_negative": t5c.get("answer_source")}
 
     # --- T6: official six steps in order, then the user's note, version 2 only, labelled not approved -----------------
@@ -1007,6 +1124,8 @@ def verdicts(db: Path, run_dir: Path) -> dict[str, dict[str, Any]]:
     t9_checks = {
         "turns_15_plus": len(p5) >= 16 and p5[0].get("user_text") == T9_FACT,
         "fact_not_asked_to_be_remembered": "remember" not in T9_FACT.lower(),
+        "memory_writes_withheld_in_p5": sorted(state.get("memory_writes_withheld", {}).get("P5", []))
+        == ["forget_fact", "record_event", "remember_fact", "save_procedure"],
         "fact_not_in_long_term_memory": long_term == 0,
         "same_session_resumed_in_new_processes": sessions.get("P5") is not None
         and resumed.get("P5N") == sessions.get("P5") and resumed.get("P5R") == sessions.get("P5"),

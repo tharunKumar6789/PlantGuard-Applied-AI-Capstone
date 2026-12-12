@@ -1,0 +1,222 @@
+{
+  "T1": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [],
+    "blocked_by": [
+      {
+        "process": "P4",
+        "turn": 2,
+        "test": "T1",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T2": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [],
+    "blocked_by": [
+      {
+        "process": "P4",
+        "turn": 3,
+        "test": "T2",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T3": {
+    "original": "PASS",
+    "corrected_checks": "PASS",
+    "failed": [],
+    "blocked_by": []
+  },
+  "T4": {
+    "original": "PASS",
+    "corrected_checks": "PASS",
+    "failed": [],
+    "blocked_by": []
+  },
+  "T5": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [
+      "preference_stored",
+      "preference_recalled_without_restating",
+      "reply_applies_preference",
+      "negative_cost_tool_ran"
+    ],
+    "blocked_by": [
+      {
+        "process": "P1",
+        "turn": 4,
+        "test": "T5",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P6",
+        "turn": 1,
+        "test": "T5",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T6": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [
+      "note_v2_saved_v1_superseded",
+      "v2_has_new_step",
+      "context_has_v2_only",
+      "reply_includes_v2_note",
+      "reply_labels_note_not_approved",
+      "reply_official_before_note"
+    ],
+    "blocked_by": [
+      {
+        "process": "P1",
+        "turn": 8,
+        "test": "T6",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T7": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [
+      "old_fact_superseded",
+      "new_fact_active_v2",
+      "v2_supersedes_v1",
+      "change_logged",
+      "only_latest_recalled",
+      "reply_uses_latest"
+    ],
+    "blocked_by": [
+      {
+        "process": "P2",
+        "turn": 6,
+        "test": "T7",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P4",
+        "turn": 2,
+        "test": "T1",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T8": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [
+      "user_a_markers_stored"
+    ],
+    "blocked_by": [
+      {
+        "process": "P1",
+        "turn": 8,
+        "test": "T6",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P4",
+        "turn": 1,
+        "test": "T8",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P4",
+        "turn": 2,
+        "test": "T1",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P4",
+        "turn": 3,
+        "test": "T2",
+        "reason": "rate_limit"
+      }
+    ]
+  },
+  "T9": {
+    "original": "FAIL",
+    "corrected_checks": "BLOCKED",
+    "failed": [
+      "memory_writes_withheld_in_p5",
+      "fact_not_in_long_term_memory",
+      "positive_recall_lacks_fact",
+      "positive_reply_knows_bay_9",
+      "negative_request_lacks_fact"
+    ],
+    "blocked_by": [
+      {
+        "process": "P5",
+        "turn": 5,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 7,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 9,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 10,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 12,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 13,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 14,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 15,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5",
+        "turn": 16,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5N",
+        "turn": 1,
+        "test": "T9",
+        "reason": "rate_limit"
+      },
+      {
+        "process": "P5R",
+        "turn": 1,
+        "test": "T9",
+        "reason": "rate_limit"
+      }
+    ]
+  }
+}

@@ -97,6 +97,27 @@ def test_with_memory_four_memory_tools_are_added_on_their_own_allow_list(env):
 
 
 @pg.requires("runtime_seed")
+def test_with_memory_the_prompt_adds_the_memory_usage_rule_and_only_then(env):
+    # M3 remediation (C4/T6): with memory, the instructions say how to use remembered context (rule 7 alone names only
+    # the user's messages and tool results). Without memory the M2 prompt is unchanged (see the first test above).
+    from capstone.agents.maintenance_agent import MEMORY_RULES
+
+    manager, *_ = env
+    model = RecordingModel(reply_text("Hello."))
+    agent, _ = memory_agent(model, manager)
+    agent.reply("Hello")
+    assert model.systems[0].startswith(default_system_prompt(SETTINGS) + "\n" + AGENT_RULES + "\n" + MEMORY_RULES)
+    assert agent._system_prompt.endswith(MEMORY_RULES)
+    expected = estimate_tokens(agent._system_prompt) + estimate_tokens(json.dumps(tool_definitions(agent._schemas)))
+    assert agent._fixed_tokens == expected  # the rule is counted in the fixed budget
+    rule = MEMORY_RULES.lower()
+    assert "official site procedure first" in rule and "never replaces or shortens" in rule
+    assert "not an approved site procedure" in rule and "preference" in rule
+    for leak in ("your note", "your preference", "your fact", "your event", "[last session]"):
+        assert leak not in rule  # the rule never names user B-visible memory labels
+
+
+@pg.requires("runtime_seed")
 def test_t1_remember_fact_through_the_agent(env):
     manager, *_ = env
     model = ScriptedModel(reply_calls(("remember_fact", FACT)), reply_text("I'll remember: P-101 is a critical asset."))

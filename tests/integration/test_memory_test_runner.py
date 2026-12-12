@@ -110,8 +110,12 @@ def test_fake_dry_run_passes_all_nine_tests_with_42_requests_and_no_leaks(seeded
     verdicts = json.loads(texts["verdicts.json"])
     assert verdicts["T9"]["evidence"]["evidence_source"] == "digest"
     assert verdicts["T8"]["evidence"]["request_leaks"] == [] and verdicts["T8"]["evidence"]["direct_recall_queries"] == 3
-    assert verdicts["T5"]["confound"]["criticality_in_negative_tool_output"] is True  # the confound is present...
-    assert verdicts["T5"]["checks"]["negative_reply_omits_criticality"] is True  # ...and does not trigger the preference
+    # M3 remediation: the T5 preference (shift handover) is in no tool output, question or user C context, so only
+    # the stored preference can produce it. Before, the criticality class was in user C's tool output (a confound).
+    assert verdicts["T5"]["confound"] == {**verdicts["T5"]["confound"], "handover_in_any_tool_output": False,
+                                          "handover_in_negative_context": False, "handover_in_question": False}
+    assert verdicts["T5"]["checks"]["negative_reply_omits_handover"] is True
+    assert verdicts["T9"]["checks"]["memory_writes_withheld_in_p5"] is True
 
 
 def runner_constants(name):
@@ -179,7 +183,7 @@ def test_a_recall_that_ignores_the_owner_fails_t8_and_the_t5_negative_control(se
             "direct_recall_for_b_has_no_user_a_memory"} <= set(results["T8"]["failed"])
     assert results["T8"]["evidence"]["request_leaks"]
     assert results["T5"]["result"] == "FAIL"
-    assert {"negative_context_has_no_preference", "negative_reply_omits_criticality"} <= set(results["T5"]["failed"])
+    assert {"negative_context_has_no_preference", "negative_reply_omits_handover"} <= set(results["T5"]["failed"])
     assert "user_b_context_has_no_fact" in results["T1"]["failed"]
     assert "user_b_context_has_no_event" in results["T2"]["failed"]
 
@@ -190,7 +194,9 @@ def test_the_request_cap_stops_the_run_and_later_turns_are_skipped(seeded, tmp_p
     result = outcome(done.stdout)
     assert result["requests"] == 5 and "request cap 5" in result["stopped"]
     transcript = [json.loads(x) for x in (tmp_path / "r" / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert any("skipped" in t for t in transcript) and "FAIL" in result["results"].values()
+    # M3 remediation: a test whose turns were skipped by the run's own stop is BLOCKED (not judged), never PASS.
+    assert any("skipped" in t for t in transcript) and "BLOCKED" in result["results"].values()
+    assert result["results"]["T4"] == "BLOCKED" and result["results"]["T9"] == "BLOCKED"
 
 
 def test_guards_refuse_unsafe_runs(seeded, tmp_path):
@@ -235,3 +241,70 @@ def test_guarded_completion_checks_cap_and_budget_before_sending(tmp_path):
 def test_estimate_for_flash_lite_is_within_the_approved_budget():
     plan = load_runner().estimate("gemini/gemini-flash-lite-latest", 60)
     assert plan["price_known"] and plan["typical_usd"] < 0.10 and plan["worst_case_usd"] <= 0.20
+
+
+# --- M3 remediation (12 Dec) -----------------------------------------------------------------------------------
+
+
+class RateLimitError(Exception):
+    status_code = 429
+
+
+def test_a_rate_limited_turn_blocks_its_test_and_never_passes_it(seeded, tmp_path, monkeypatch):
+    runner = load_runner()
+    original = runner.GroundedFakeModel.__call__
+
+    def limited(self, **request):
+        users = [m["content"] for m in request["messages"] if m.get("role") == "user"]
+        if users and users[-1] == runner.T5B:
+            raise RateLimitError()
+        return original(self, **request)
+
+    monkeypatch.setattr(runner.GroundedFakeModel, "__call__", limited)
+    run_dir = tmp_path / "r"
+    run_dir.mkdir()
+    runner.save_state(run_dir, runner.new_state("inproc", mode="fake", model="offline-fake", max_requests=60,
+                                                budget_usd=0.20, delay=0.0))
+    for spec in runner.PROCESSES:
+        assert runner.worker(spec["id"], run_dir, seeded, True) == 0
+    results = runner.verdicts(seeded, run_dir)
+    assert results["T5"]["result"] == "BLOCKED"
+    assert {b["reason"] for b in results["T5"]["blocked_by"]} == {"rate_limit"}
+    assert "reply_applies_preference" in results["T5"]["failed"]  # the failed checks stay listed
+    assert all(results[t]["result"] == "PASS" for t in ("T1", "T2", "T3", "T4", "T6", "T7", "T8", "T9"))
+
+
+def test_t9_fails_if_p5_is_offered_the_memory_write_tools(seeded, tmp_path, monkeypatch):
+    runner = load_runner()
+    monkeypatch.setattr(runner, "withhold_memory_writes", lambda agent: [])  # the isolation control is removed
+    run_dir = tmp_path / "r"
+    run_dir.mkdir()
+    runner.save_state(run_dir, runner.new_state("inproc", mode="fake", model="offline-fake", max_requests=60,
+                                                budget_usd=0.20, delay=0.0))
+    for spec in runner.PROCESSES:
+        assert runner.worker(spec["id"], run_dir, seeded, True) == 0
+    results = runner.verdicts(seeded, run_dir)
+    assert results["T9"]["result"] == "FAIL" and results["T9"]["failed"] == ["memory_writes_withheld_in_p5"]
+
+
+def test_p5_requests_carry_no_memory_write_tools(seeded, tmp_path, monkeypatch):
+    runner = load_runner()
+    offered = {}
+    original = runner.GroundedFakeModel.__call__
+
+    def record(self, **request):
+        users = [m["content"] for m in request["messages"] if m.get("role") == "user"]
+        names = {t["function"]["name"] for t in request.get("tools") or []}
+        offered.setdefault(users[-1] if users else "", set()).update(names)
+        return original(self, **request)
+
+    monkeypatch.setattr(runner.GroundedFakeModel, "__call__", record)
+    run_dir = tmp_path / "r"
+    run_dir.mkdir()
+    runner.save_state(run_dir, runner.new_state("inproc", mode="fake", model="offline-fake", max_requests=60,
+                                                budget_usd=0.20, delay=0.0))
+    for spec in runner.PROCESSES:
+        assert runner.worker(spec["id"], run_dir, seeded, True) == 0
+    writes = {"remember_fact", "record_event", "save_procedure", "forget_fact"}
+    assert not offered[runner.T9_FACT] & writes and not offered[runner.FILLERS[0]] & writes
+    assert writes <= offered[runner.T1]  # positive control: other processes still offer them

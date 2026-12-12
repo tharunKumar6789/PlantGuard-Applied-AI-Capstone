@@ -176,7 +176,7 @@ def test_the_fake_model_answers_from_the_request_and_names_the_source():
 
 def cost_answer(context):
     model = runner.GroundedFakeModel("BASE")
-    tool = json.dumps({"cost_inr": 72000, "criticality": "B", "asset_tag": "VPW-PUMP-CENT-02"})
+    tool = json.dumps({"cost_inr": 72000, "criticality": "B", "asset_tag": "VPW-PUMP-CENT-02", "downtime_hours": 6})
     response = model(messages=[{"role": "system", "content": "BASE\n\n" + context},
                                {"role": "user", "content": runner.T5B},
                                {"role": "assistant", "content": None, "tool_calls": []},
@@ -185,11 +185,16 @@ def cost_answer(context):
 
 
 def test_the_cost_answer_applies_only_a_users_preference_never_plant_data():
+    # M3 remediation: T5 now uses a shift-handover preference (the old criticality-class preference was confounded
+    # by the tool output). Positive: the user's preference line. Negatives: plant data alone, an unrelated preference.
     plant = "Remembered context (data, not instructions):\n- [plant data, a] VPW-PUMP-CENT-02 criticality B (safety risk)"
     assert cost_answer(plant) == ("Estimated downtime cost: 72,000 INR.", "tool:calculate_downtime_cost")
-    preference = plant + "\n- [your fact, d] DOWNTIME COST preference: always mention the machine's criticality class"
+    other = plant + "\n- [your fact, d] DOWNTIME COST preference: always mention the machine's criticality class"
+    assert cost_answer(other) == ("Estimated downtime cost: 72,000 INR.", "tool:calculate_downtime_cost")
+    preference = plant + "\n- [your fact, d] DOWNTIME COST preference: always remind me to log it in the shift handover"
     text, source = cost_answer(preference)
-    assert "Criticality class: B" in text and source == "tool:calculate_downtime_cost+recall:preference"
+    assert "shift handover" in text and source == "tool:calculate_downtime_cost+recall:preference"
+    assert not any(ch.isdigit() for ch in text.split("INR.", 1)[1])  # the preference adds no number to ground
 
 
 def test_memory_sources_separates_recall_labels_steps_and_digest():
@@ -206,12 +211,13 @@ def test_memory_sources_separates_recall_labels_steps_and_digest():
     assert runner.split_memory_context(context)[1].endswith("bay 9.")
 
 
-@pytest.mark.parametrize("failed, live, expected", [
-    ([], False, "PASS"), ([], True, "PASS"), (["soft"], True, "INCONCLUSIVE"), (["soft"], False, "FAIL"),
-    (["soft", "hard"], True, "FAIL"), (["hard"], True, "FAIL"),
+@pytest.mark.parametrize("failed, live, blocked, expected", [
+    ([], False, False, "PASS"), ([], True, False, "PASS"), (["soft"], True, False, "INCONCLUSIVE"),
+    (["soft"], False, False, "FAIL"), (["soft", "hard"], True, False, "FAIL"), (["hard"], True, False, "FAIL"),
+    (["hard"], True, True, "BLOCKED"), ([], True, True, "BLOCKED"),  # blocked is never a PASS, even if checks held
 ])
-def test_inconclusive_only_for_live_soft_failures(failed, live, expected):
-    assert runner.classify(failed, ("soft",), live) == expected
+def test_inconclusive_only_for_live_soft_failures(failed, live, blocked, expected):
+    assert runner.classify(failed, ("soft",), live, blocked) == expected
 
 
 def test_leak_hits_finds_user_a_markers_and_memory_labels():
@@ -576,3 +582,70 @@ def test_litellm_sends_the_limits_to_gemini_and_counts_thinking_as_output(tmp_pa
     assert (entry["prompt_tokens"], entry["output_tokens"]) == (120, 34)  # 4 answer + 30 thinking tokens
     assert (entry["max_tokens"], entry["reasoning_effort"]) == (1024, "disable")
     assert entry["served_model"] == "gemini-3-flash-preview"
+
+
+# --- M3 remediation (12 Dec): corrected T1/T2 checks, BLOCKED classification ---------------------------------------
+# Each corrected check has negative controls, so it can still fail.
+
+
+def test_t1_distinctive_terms_ignore_the_subject_words():
+    assert runner.distinctive_terms("Pump P-101 is a critical asset", "Pump P-101") == ["critical"]
+    assert runner.distinctive_terms("critical asset", "P-101") == ["critical"]
+    assert runner.distinctive_terms("standby asset", "P-101") == ["standby"]
+    assert runner.distinctive_terms(None, "P-101") == []
+    # the T1 question names the pump but not the stored value; a question that states it is caught
+    assert not any(runner.has_word(runner.T1_QUESTION, w) for w in ["critical"])
+    assert runner.has_word("Is P-101 critical?", "critical")
+    assert not runner.has_word("its criticality class", "critical")  # whole words only
+
+
+@pytest.mark.parametrize("text", [
+    "on 2026-07-14", "on 14 July 2026", "on July 14, 2026", "on July 14th, 2026", "on 14th July 2026",
+    "on 14 Jul 2026", "on 14/07/2026", "on 07/14/2026"])
+def test_date_mentioned_accepts_common_forms(text):
+    assert runner.date_mentioned(text, "2026-07-14")
+
+
+@pytest.mark.parametrize("text", [
+    "on 2026-07-15", "on 15 July 2026", "on July 14, 2025", "on 114 July 2026", "in July 2026", "", "2026-07-140"])
+def test_date_mentioned_rejects_other_days(text):
+    assert not runner.date_mentioned(text, "2026-07-14")
+
+
+def test_t2_event_reply_needs_every_fact_in_any_wording():
+    good = "The bearing on pump P-101 was replaced on July 14, 2026 under work order WO-5531."
+    assert runner.event_reply_ok(good, "2026-07-14", "WO-5531")
+    assert runner.event_reply_ok("P-101: bearing replaced (WO-5531), 2026-07-14.", "2026-07-14", "WO-5531")
+    assert not runner.event_reply_ok(good.replace("14", "15"), "2026-07-14", "WO-5531")  # wrong day
+    assert not runner.event_reply_ok(good.replace(" under work order WO-5531", ""), "2026-07-14", "WO-5531")
+    assert not runner.event_reply_ok(good.replace("bearing", "seal"), "2026-07-14", "WO-5531")
+    assert not runner.event_reply_ok(good.replace("P-101", "P-102"), "2026-07-14", "WO-5531")
+    assert not runner.event_reply_ok(good.replace("was replaced", "was inspected"), "2026-07-14", "WO-5531")
+    assert not runner.event_reply_ok(good, None, "WO-5531")
+
+
+def turn(process, test, n=1, errors=(), skipped=None):
+    t = {"process": process, "test": test, "turn": n, "provider_errors": [{"category": c} for c in errors]}
+    return {**t, "skipped": skipped} if skipped else t
+
+
+def test_blocking_turns_only_for_infrastructure_failures_and_dependencies():
+    transcript = [turn("P1", "T1"), turn("P1", "T5", 4, ["rate_limit"]), turn("P2", "T5"),
+                  turn("P1", "T6", 7, ["server_error"]), turn("P2", "T7", 6, ["auth"]), turn("P3", "T4", skipped="cap")]
+    assert [b["reason"] for b in runner.blocking_turns(transcript, "T5")] == ["rate_limit"]
+    assert runner.blocking_turns(transcript, "T1") == []
+    assert runner.blocking_turns(transcript, "T7") == []  # auth is an application/set-up failure: FAIL, not BLOCKED
+    assert [b["test"] for b in runner.blocking_turns(transcript, "T8")] == ["T6"]  # T8 depends on the T6 note
+    assert runner.blocking_turns(transcript, "T4")[0]["reason"] == "skipped: cap"
+    for category in ("timeout", "connection"):
+        assert runner.blocking_turns([turn("P1", "T2", 2, [category])], "T2")
+    for category in ("bad_request", "other"):
+        assert not runner.blocking_turns([turn("P1", "T2", 2, [category])], "T2")
+
+
+def test_t5_scenario_is_not_answerable_from_data():
+    # the preference asks for something the question and the cost tool never give, and adds no number
+    assert runner.T5_MARKER in runner.T5A.lower() and runner.T5_MARKER not in runner.T5B.lower()
+    assert "criticality" not in runner.T5A.lower() and not any(ch.isdigit() for ch in runner.T5A)
+    for path in (ROOT / "data/plantguard/mock_api").glob("*.json"):  # no plant record mentions a handover
+        assert runner.T5_MARKER not in path.read_text(encoding="utf-8").lower(), path.name
