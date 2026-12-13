@@ -20,3 +20,6 @@ evaluation/reports/m3_clean_clone/20261212/** -text
 # AI4I 2020 (CC BY 4.0), tracked since 2026-12-13: keep the original bytes (CRLF) so the SHA-256 recorded in
 # data/external/README.md and DATA_PACKAGE_SHA256SUMS.txt stays valid on every platform.
 data/external/ai4i2020/*.csv -text
+# paid-run evidence of 2026-12-13, kept byte for byte (written with CRLF on Windows)
+evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/** -text
+evaluation/reports/llm_judge/run_20261213/** -text
