@@ -1,0 +1,54 @@
+{
+  "run_id": "20261211T154455Z_offline-fake",
+  "mode": "fake",
+  "model": "offline-fake",
+  "started": "2026-12-11T15:44:55+00:00",
+  "finished": "2026-12-11T15:45:01+00:00",
+  "max_requests": 60,
+  "budget_usd": 0.2,
+  "requests": 33,
+  "prompt_tokens": 33000,
+  "output_tokens": 660,
+  "cost_usd": 0.0,
+  "stopped": null,
+  "users": [
+    "test-user-a",
+    "test-user-b"
+  ],
+  "database": "memory.sqlite3",
+  "official_wording": [
+    "T1",
+    "T2",
+    "T3",
+    "T6"
+  ],
+  "functional_descriptions": {
+    "T4": "recall in a new session after a process restart ('What did we do last time?')",
+    "T5": "a stated preference is applied later without restating it",
+    "T7": "a changed fact replaces the old one; only the latest is used",
+    "T8": "another user sees nothing of user A and cannot resume A's session",
+    "T9": "a fact from turn 1 is still known after 15+ turns (beyond the 6-turn window)"
+  },
+  "procedures": {
+    "T3": "user's own 3-step note (user namespace, not an approved procedure)",
+    "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the note"
+  },
+  "code_sha256_16": {
+    "src/capstone/agents/maintenance_agent.py": "4b9f677ab160a198",
+    "src/capstone/memory/tools.py": "f29e8b6bb1a6cede",
+    "src/capstone/memory/long_term.py": "1cc2e2234473479b",
+    "src/capstone/memory/policy.py": "6d17c1ec769ebc4b",
+    "src/capstone/guardrails/memory_checks.py": "b3062929cb6112f7",
+    "scripts/run_memory_test.py": "0a564ce4ae79e62b"
+  },
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "source": "schema_meta.plant_seed_sha256 of the run database",
+    "unchanged_after_run": true,
+    "recomputed_from_seed_sources": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "sources_readable": true,
+    "matches_seed_sources": true,
+    "ok": true,
+    "problems": []
+  }
+}

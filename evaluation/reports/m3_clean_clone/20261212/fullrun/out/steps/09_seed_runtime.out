@@ -1,0 +1,4 @@
+seeded:    14 tables
+from:      [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo\data\plantguard\mock_api
+to:        [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo\runtime\mock_api
+manifest:  [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo\runtime\mock_api\seed_manifest.json (SHA-256 of every file; seed files verified unchanged)

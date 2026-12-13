@@ -1,0 +1,17 @@
+Obtaining file:///[REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3fullrun/work/repo
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: applied-ai-capstone-starter
+  Building editable for applied-ai-capstone-starter (pyproject.toml): started
+  Building editable for applied-ai-capstone-starter (pyproject.toml): finished with status 'done'
+  Created wheel for applied-ai-capstone-starter: filename=applied_ai_capstone_starter-0.1.0-0.editable-py3-none-any.whl size=1745 sha256=38ee3e68d39d466d298d553dad9ddee8e5bec7bd5836495de98ee6648183fec1
+  Stored in directory: [REDACTED_PATH]\AppData\Local\Temp\pip-ephem-wheel-cache-w_fu26d_\wheels\7c\6a\ce\cf9df42239e915f9ac06e64e76dd2fc7b4571ccb97d90c6fa1
+Successfully built applied-ai-capstone-starter
+Installing collected packages: applied-ai-capstone-starter
+Successfully installed applied-ai-capstone-starter-0.1.0

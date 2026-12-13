@@ -1,0 +1,8 @@
+absent: .env
+absent: runtime/qdrant
+present: runtime/mock_api
+present: runtime/memory
+absent: .venv
+present: data/processed/plantguard/chunks.jsonl
+present: data/processed/plantguard/ingestion_report.json
+present: data/plantguard/eval/golden_set.json

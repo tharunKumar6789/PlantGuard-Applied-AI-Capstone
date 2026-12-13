@@ -1,0 +1,2 @@
+python -I [REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\scripts\\verify_m3_clean_clone.py --commit bcbe25e9e17d30c91a417dcc82083da4f5cc612e --work [REDACTED_PATH]\\AppData\\Local\\Temp\\claude\\s\\658832532397\\scratchpad\\M3fullrun\\work --base-python [REDACTED_PATH]\\AppData\\Local\\Programs\\Python\\Python313\\python.exe 
+Python 3.13.14

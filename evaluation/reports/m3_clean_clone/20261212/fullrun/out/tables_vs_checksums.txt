@@ -1,0 +1,14 @@
+data/plantguard/mock_api/asset_classes.json: OK
+data/plantguard/mock_api/asset_criticality.json: OK
+data/plantguard/mock_api/assets.json: OK
+data/plantguard/mock_api/criticality_matrix.json: OK
+data/plantguard/mock_api/inventory.json: OK
+data/plantguard/mock_api/part_suppliers.json: OK
+data/plantguard/mock_api/purchase_orders.json: OK
+data/plantguard/mock_api/suppliers.json: OK
+data/plantguard/mock_api/technician_calendar.json: OK
+data/plantguard/mock_api/technicians.json: OK
+data/plantguard/mock_api/telemetry.json: OK
+data/plantguard/mock_api/telemetry_pressure.json: OK
+data/plantguard/mock_api/work_order_details.json: OK
+data/plantguard/mock_api/work_orders.json: OK

@@ -1,0 +1,764 @@
+{
+  "note": "Option A clean-clone verification of bcbe25e (2026-12-11): separate clone, fresh venv outside the repository. Complete output folder except the SQLite databases, plus the three scripts used (tooling/).",
+  "hash_rules": "sha256_raw = bytes as produced on Windows (mostly CRLF); sha256_lf = the same bytes with CRLF converted to LF, which is what Git stores (.gitattributes text=auto eol=lf). Files without a 'modified' entry are byte-identical copies of the source. For files with a 'modified' entry, sha256_raw/sha256_lf are of the original file (kept in the owner's archive outside the repository) and committed_sha256_raw/committed_sha256_lf are of the redacted file in this folder.",
+  "files": [
+    {
+      "path": "check_results.json",
+      "bytes": 6514,
+      "sha256_raw": "a340bbafc7110f2fb9559b4342b009ada6624a37bf9cb9d2c6bb8a7a1c9ae71e",
+      "sha256_lf": "386e76eab4e9cb57f56e525fef32e20fe9364c38829059a0a4a416aff8709e76",
+      "source": "M3cloneA/out/check_results.json"
+    },
+    {
+      "path": "clone_head.txt",
+      "bytes": 41,
+      "sha256_raw": "c05badd2a1ab7516209cbb1eeea26b92e5a6c0f37014cc787fed643057ea0f74",
+      "sha256_lf": "c05badd2a1ab7516209cbb1eeea26b92e5a6c0f37014cc787fed643057ea0f74",
+      "source": "M3cloneA/out/clone_head.txt"
+    },
+    {
+      "path": "clone_presence.txt",
+      "bytes": 148,
+      "sha256_raw": "0e006a9ec3bbf3ff1abee3b3070dd68d3dff43ffa208f90bf8b2e80a687e98dd",
+      "sha256_lf": "0e006a9ec3bbf3ff1abee3b3070dd68d3dff43ffa208f90bf8b2e80a687e98dd",
+      "source": "M3cloneA/out/clone_presence.txt"
+    },
+    {
+      "path": "clone_status_after.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/clone_status_after.txt"
+    },
+    {
+      "path": "clone_status_initial.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/clone_status_initial.txt"
+    },
+    {
+      "path": "clone_toplevel.txt",
+      "bytes": 274,
+      "sha256_raw": "4891f57f9491aa0f40c46e8ec197c197f6d22314480e8362f0c36d4cbb36cbc9",
+      "sha256_lf": "4891f57f9491aa0f40c46e8ec197c197f6d22314480e8362f0c36d4cbb36cbc9",
+      "source": "M3cloneA/out/clone_toplevel.txt"
+    },
+    {
+      "path": "commands.log",
+      "bytes": 9656,
+      "sha256_raw": "1b5a485743aa5b898ef2b118b6b75c338d6b999573568def4af438007248d74a",
+      "sha256_lf": "1b5a485743aa5b898ef2b118b6b75c338d6b999573568def4af438007248d74a",
+      "source": "M3cloneA/out/commands.log",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (45) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 9656,
+      "committed_sha256_raw": "ce97db45e4b9becf77aa6c75627b6d7b85aebb95b419a453bed8dc470b98c93b",
+      "committed_sha256_lf": "ce97db45e4b9becf77aa6c75627b6d7b85aebb95b419a453bed8dc470b98c93b"
+    },
+    {
+      "path": "guard_imports.jsonl",
+      "bytes": 65168,
+      "sha256_raw": "a1d37380e745dafc3f5d48c9c74baf2b88d8ca1153a3637af97869a3b40bbcc7",
+      "sha256_lf": "cb37ffe3d844be955cba57aef560890489a852ebe12177a0a748df61e9f35cf2",
+      "source": "M3cloneA/out/guard_imports.jsonl",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (394) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 64409,
+      "committed_sha256_raw": "cdd6ff1155369f9b2d95042fb031b8398b2ae8e998a0a9828a6682d5f4bf1d32",
+      "committed_sha256_lf": "81e2da8e3083db21e8ff3d2f25f9adc282d7c9ccef8c5d2ff783c5f3ca35e9ab"
+    },
+    {
+      "path": "memory_junit.xml",
+      "bytes": 35615,
+      "sha256_raw": "c666082a24e2132145c6da101b7f1b5b59cb6695f41495430f2fd2f199608b31",
+      "sha256_lf": "c666082a24e2132145c6da101b7f1b5b59cb6695f41495430f2fd2f199608b31",
+      "source": "M3cloneA/out/memory_junit.xml",
+      "modified": "testsuite hostname attribute value replaced by REDACTED (1 occurrence); sha256_raw/sha256_lf above are of the original file; synthetic key-shaped test value replaced by [REDACTED_SYNTHETIC_KEY] (1); local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12)",
+      "committed_bytes": 35593,
+      "committed_sha256_raw": "3db1d8ea85fb3e233e78f8cacbacb10ddfe941cf3ed5b9138b586d11fd961a06",
+      "committed_sha256_lf": "3db1d8ea85fb3e233e78f8cacbacb10ddfe941cf3ed5b9138b586d11fd961a06"
+    },
+    {
+      "path": "orig_staged_before.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/orig_staged_before.txt"
+    },
+    {
+      "path": "orig_status_before.txt",
+      "bytes": 954,
+      "sha256_raw": "337fcaf25462868f3c390fc6aa80b97f2f5251e80138d9263f804f89c2c3c1a5",
+      "sha256_lf": "337fcaf25462868f3c390fc6aa80b97f2f5251e80138d9263f804f89c2c3c1a5",
+      "source": "M3cloneA/out/orig_status_before.txt"
+    },
+    {
+      "path": "orig_unstaged_before.sha",
+      "bytes": 68,
+      "sha256_raw": "9b4f2a641afd19005c5b94e2e09f0dbec792c6f8a9ddcee969120ff693b87c92",
+      "sha256_lf": "9b4f2a641afd19005c5b94e2e09f0dbec792c6f8a9ddcee969120ff693b87c92",
+      "source": "M3cloneA/out/orig_unstaged_before.sha"
+    },
+    {
+      "path": "original_after.txt",
+      "bytes": 171,
+      "sha256_raw": "fe0722173642d74312be88805d79cac33844bb60fd23fb2437456f231866355e",
+      "sha256_lf": "fe0722173642d74312be88805d79cac33844bb60fd23fb2437456f231866355e",
+      "source": "M3cloneA/out/original_after.txt"
+    },
+    {
+      "path": "pins_vs_installed.diff",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/pins_vs_installed.diff"
+    },
+    {
+      "path": "pip_freeze.txt",
+      "bytes": 1937,
+      "sha256_raw": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21",
+      "sha256_lf": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21",
+      "source": "M3cloneA/out/pip_freeze.txt"
+    },
+    {
+      "path": "python_version.txt",
+      "bytes": 16,
+      "sha256_raw": "f133aa4c375d22e9226cb4ee8a71740d78c77f15c82b7842a0b93e594eed1884",
+      "sha256_lf": "c4a684e859efa868ffdfb4967e90ffd847a0fc1f293e16ed50ea18af8e3b95f6",
+      "source": "M3cloneA/out/python_version.txt"
+    },
+    {
+      "path": "requirement_pins.txt",
+      "bytes": 1937,
+      "sha256_raw": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21",
+      "sha256_lf": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21",
+      "source": "M3cloneA/out/requirement_pins.txt"
+    },
+    {
+      "path": "run1/admin_audit.jsonl",
+      "bytes": 177,
+      "sha256_raw": "ac997a581c77aa5193f29aa072d3e522e5cd73790df0665aca5852cf08036f3f",
+      "sha256_lf": "188248722d103d94de430a37a25e0ca27a60acb2b6bc2ac4295d7e097387fae7",
+      "source": "M3cloneA/out/run1/admin_audit.jsonl"
+    },
+    {
+      "path": "run1/report/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "9a9359b00f88a9b2fef0df7f2866a5df8a8cb035e4cb5b6e27ba1da49a8dc194",
+      "sha256_lf": "9f1815379817b6b7c7f3264c7b8e5c3ab34554d6f05953024011671709925335",
+      "source": "M3cloneA/out/run1/report/agent_audit.jsonl"
+    },
+    {
+      "path": "run1/report/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "b39a4ee380afac61ac1cfba5807f9177d0ad4860e6212d305ff792c9d1c3690b",
+      "sha256_lf": "1901636e60c6ed383907df2c65c2ca3b85514f294d2099df25ff39f2c12d5515",
+      "source": "M3cloneA/out/run1/report/inspect.json"
+    },
+    {
+      "path": "run1/report/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "5f727296cb62574f5edf9230a5a72428f2afd75ad6f8851a23a62a6ca07bea36",
+      "sha256_lf": "c30c8bb408b24587c72ebb76d18b5e827f29682a3a46660cbe41f9140b225480",
+      "source": "M3cloneA/out/run1/report/manifest.json"
+    },
+    {
+      "path": "run1/report/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "9356dea485c88ea4910188c69ede9fb3b3e4c6d870468e399c5c930b7c0ddf72",
+      "sha256_lf": "ad921a31af4687fe15fcb98b714d4b82726c00b41d1e4af42f73ba10edd55f66",
+      "source": "M3cloneA/out/run1/report/memory_audit.jsonl"
+    },
+    {
+      "path": "run1/report/state.json",
+      "bytes": 572,
+      "sha256_raw": "9654a8a0e4f42111ecc7dedc54fc306ae64d8faa67d40e14fc28483ea3cf5243",
+      "sha256_lf": "f714d742e136193e3c49553817794619377eba1782e28d931a372a93a619313a",
+      "source": "M3cloneA/out/run1/report/state.json"
+    },
+    {
+      "path": "run1/report/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367",
+      "sha256_lf": "37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e",
+      "source": "M3cloneA/out/run1/report/store_export.json"
+    },
+    {
+      "path": "run1/report/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "233419326ccafb49bedfcbac3dc85781300964891f247825bfa00ccdd2610e36",
+      "sha256_lf": "6863c0b96a8a7e3c8450c31e456e8b6885d8b9883f91c60d733e53da0e3e288e",
+      "source": "M3cloneA/out/run1/report/summary.md"
+    },
+    {
+      "path": "run1/report/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa",
+      "sha256_lf": "637a0d2c42f7add2e2bad4f2108e9e6fba12a1d3acb280c93a0d88dc0fef66f3",
+      "source": "M3cloneA/out/run1/report/transcript.jsonl"
+    },
+    {
+      "path": "run1/report/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "d782c06b16dd9f1166b673c25b897c55fedd6afb76b9af976c54af8cf9b64f82",
+      "sha256_lf": "cc91fb1a8a9c52b5cec7524ea651598b81d5108d3ffd2bdb51d8b0239dcadc93",
+      "source": "M3cloneA/out/run1/report/transcript.md"
+    },
+    {
+      "path": "run1/report/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3",
+      "sha256_lf": "24db197116ddde5dce02801c867cd4d64676e5983cbcc051324d014ac515b57c",
+      "source": "M3cloneA/out/run1/report/verdicts.json"
+    },
+    {
+      "path": "run1/report_reset/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "f98855a96b729af946a0f06afb2171a943bb80d50484d77ca0e57bedffcbade1",
+      "sha256_lf": "1481d9e72491e0def9e47546abef1d99613adf975b5f3fc6583605aa8fcc05a3",
+      "source": "M3cloneA/out/run1/report_reset/agent_audit.jsonl"
+    },
+    {
+      "path": "run1/report_reset/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "876cbe158849a8a7dfc982b9eaa26aab480f743ba74aa9a5e9d2e3106da318a0",
+      "sha256_lf": "2054608f6d4c1690694db2275fc5caff4c77df1d5a3e8bf8fa4dc4d0da1b5739",
+      "source": "M3cloneA/out/run1/report_reset/inspect.json"
+    },
+    {
+      "path": "run1/report_reset/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "cee59aca4a400c93acf2dfc56e86ed1f6930b82d578af90e676a237f043fe862",
+      "sha256_lf": "5962b3afda2b1d86a147c2683621df5c87c897880471646b993321552131b4bd",
+      "source": "M3cloneA/out/run1/report_reset/manifest.json"
+    },
+    {
+      "path": "run1/report_reset/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "91bfac9170f14f9bf0bd1078985169e8702d28624340126d8a59622870241026",
+      "sha256_lf": "01ac1ee2479e9a0469fed929d89f12e1b13e433c8119de888dcd6a6e852f1b27",
+      "source": "M3cloneA/out/run1/report_reset/memory_audit.jsonl"
+    },
+    {
+      "path": "run1/report_reset/state.json",
+      "bytes": 573,
+      "sha256_raw": "bf84760fefe17bc605fb6ea5d62d282f906e45bb2ecc6b0f4af33df4714dea54",
+      "sha256_lf": "1779591f8547417cd10fa067966d998956a79a47672d68c404c62d91b9ba5727",
+      "source": "M3cloneA/out/run1/report_reset/state.json"
+    },
+    {
+      "path": "run1/report_reset/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367",
+      "sha256_lf": "37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e",
+      "source": "M3cloneA/out/run1/report_reset/store_export.json"
+    },
+    {
+      "path": "run1/report_reset/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "fbfe46c8775fc4d56bb3b550309b0c6230a27bd81d1bed5b86b1e91aefdaf2f5",
+      "sha256_lf": "ae144447238e27b47e4a0bbd14bce650990b6d2b9d1dae8cac2e59413d8a1fc5",
+      "source": "M3cloneA/out/run1/report_reset/summary.md"
+    },
+    {
+      "path": "run1/report_reset/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa",
+      "sha256_lf": "637a0d2c42f7add2e2bad4f2108e9e6fba12a1d3acb280c93a0d88dc0fef66f3",
+      "source": "M3cloneA/out/run1/report_reset/transcript.jsonl"
+    },
+    {
+      "path": "run1/report_reset/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "72aa435200a0722eb8363e45b55e18a83154a49e32ad42951484af5235186c82",
+      "sha256_lf": "31813376d00847329214b1590b80178c4c7372dae9af941156596dfb0d319de1",
+      "source": "M3cloneA/out/run1/report_reset/transcript.md"
+    },
+    {
+      "path": "run1/report_reset/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3",
+      "sha256_lf": "24db197116ddde5dce02801c867cd4d64676e5983cbcc051324d014ac515b57c",
+      "source": "M3cloneA/out/run1/report_reset/verdicts.json"
+    },
+    {
+      "path": "run2/admin_audit.jsonl",
+      "bytes": 177,
+      "sha256_raw": "5d94d2dee0d83a5c5bb826ff981174767d9e1385d3a983d94bbd7ed636fbee3f",
+      "sha256_lf": "61e79e9ba47b3acb0dc6f5f8bd14d04843aa32a7fb28f6a086dbf7dfac1fca2e",
+      "source": "M3cloneA/out/run2/admin_audit.jsonl"
+    },
+    {
+      "path": "run2/report/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "40883151fe0ad76b44ad3ec9e4f0f06194023ee3577b1c68392942d9f6ddebde",
+      "sha256_lf": "5fb6a0e9d9cdc0e215875cc8feaae41817e7a9aa726ed1fd858c6076483f4703",
+      "source": "M3cloneA/out/run2/report/agent_audit.jsonl"
+    },
+    {
+      "path": "run2/report/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "b39a4ee380afac61ac1cfba5807f9177d0ad4860e6212d305ff792c9d1c3690b",
+      "sha256_lf": "1901636e60c6ed383907df2c65c2ca3b85514f294d2099df25ff39f2c12d5515",
+      "source": "M3cloneA/out/run2/report/inspect.json"
+    },
+    {
+      "path": "run2/report/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "b3348d62ea965ea20939edc3f1c06d203ce1ae6b56ca5a293531ff0dc508ae66",
+      "sha256_lf": "36389e2835e8adf1a6b70f9149499873f8a35d0eec26b95c75218dec0276a8ab",
+      "source": "M3cloneA/out/run2/report/manifest.json"
+    },
+    {
+      "path": "run2/report/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "bb6619a5764a4fc48e72e36aedef882ed6f97896bc57862d008b61cdbba94386",
+      "sha256_lf": "c49d05a77c1b90a0b3534fe8346a7b1e9137fd2aa080919c6970f23a082626da",
+      "source": "M3cloneA/out/run2/report/memory_audit.jsonl"
+    },
+    {
+      "path": "run2/report/state.json",
+      "bytes": 573,
+      "sha256_raw": "7c156ac2b74547d3598abddb31f080bf6e48f3ae73c0cc78275773d89606790d",
+      "sha256_lf": "e79c7ab9cf6118859ec14e165fa0dc83de84f1efdd68ae132494c04b9c2f35ad",
+      "source": "M3cloneA/out/run2/report/state.json"
+    },
+    {
+      "path": "run2/report/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367",
+      "sha256_lf": "37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e",
+      "source": "M3cloneA/out/run2/report/store_export.json"
+    },
+    {
+      "path": "run2/report/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "a8584509d90e39df278f488239dee5ca0e65f11c76fdae41f4b9abf88569aa92",
+      "sha256_lf": "845f01d92af94c6b628d5537d9796b96363210ccf247a2b825339c5fa719b0c8",
+      "source": "M3cloneA/out/run2/report/summary.md"
+    },
+    {
+      "path": "run2/report/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa",
+      "sha256_lf": "637a0d2c42f7add2e2bad4f2108e9e6fba12a1d3acb280c93a0d88dc0fef66f3",
+      "source": "M3cloneA/out/run2/report/transcript.jsonl"
+    },
+    {
+      "path": "run2/report/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "2bc8954e7971d2ac3b91df6e3efbfe962e1f0ded3bf50a4a173d1e17af447213",
+      "sha256_lf": "927fe6ea0778ece4ca0a69c85061d8f310db9a96b1ce11dd8815526bec9a8cf5",
+      "source": "M3cloneA/out/run2/report/transcript.md"
+    },
+    {
+      "path": "run2/report/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3",
+      "sha256_lf": "24db197116ddde5dce02801c867cd4d64676e5983cbcc051324d014ac515b57c",
+      "source": "M3cloneA/out/run2/report/verdicts.json"
+    },
+    {
+      "path": "steps/01_clone.err",
+      "bytes": 100,
+      "sha256_raw": "cdcbc7ebdf1a70561508f836c760d09adce1656b6c4030e40252508bb30484c6",
+      "sha256_lf": "cdcbc7ebdf1a70561508f836c760d09adce1656b6c4030e40252508bb30484c6",
+      "source": "M3cloneA/out/steps/01_clone.err",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 100,
+      "committed_sha256_raw": "1909599907ec7d7f774fb3e3e4876b788b4493086ad272b30897275d732d72ae",
+      "committed_sha256_lf": "1909599907ec7d7f774fb3e3e4876b788b4493086ad272b30897275d732d72ae"
+    },
+    {
+      "path": "steps/01_clone.out",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/01_clone.out"
+    },
+    {
+      "path": "steps/02_checkout.err",
+      "bytes": 85,
+      "sha256_raw": "fb12fd3e47070a93946fd841543c80ef319412f41b932773c162aca65ff2791e",
+      "sha256_lf": "fb12fd3e47070a93946fd841543c80ef319412f41b932773c162aca65ff2791e",
+      "source": "M3cloneA/out/steps/02_checkout.err"
+    },
+    {
+      "path": "steps/02_checkout.out",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/02_checkout.out"
+    },
+    {
+      "path": "steps/03_venv.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/03_venv.err"
+    },
+    {
+      "path": "steps/03_venv.out",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/03_venv.out"
+    },
+    {
+      "path": "steps/04_pip_upgrade_none.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/04_pip_upgrade_none.err"
+    },
+    {
+      "path": "steps/04_pip_upgrade_none.out",
+      "bytes": 136,
+      "sha256_raw": "bdbc62db018917dad81d799eef99071d71e4b846d258a6a308ae24a774094b95",
+      "sha256_lf": "08fb3253169f52cd6b43a49f648b79fb4d854f6224b90721adde4dbcf1b032d2",
+      "source": "M3cloneA/out/steps/04_pip_upgrade_none.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 136,
+      "committed_sha256_raw": "640440affdf50e8ac0570f3219e4d139915b6e1f172e3a5e385ee8d6477efc45",
+      "committed_sha256_lf": "3cf475ed5c46d9c0fef530c0139fd5dccb2ba9e78c371641e7b9a97cb3a7cc98"
+    },
+    {
+      "path": "steps/05_pip_install_requirements.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/05_pip_install_requirements.err"
+    },
+    {
+      "path": "steps/05_pip_install_requirements.out",
+      "bytes": 32965,
+      "sha256_raw": "165f9c1faed37438e30db8e8aad500b47646838601c57fbbf6625dce2291e038",
+      "sha256_lf": "b3802868a7079de9e736ffef118029e0cf5793c4b3fe735ad76abe028d46581f",
+      "source": "M3cloneA/out/steps/05_pip_install_requirements.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (107) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 32965,
+      "committed_sha256_raw": "1e27c613994b312ef1ad6ba1bd3ac3cbadafb6a726a3b23413d4dbb1c12ef96d",
+      "committed_sha256_lf": "4a8dad8479f5a3593c64ddc964ba3e563f174d57778c75db6cc007167dcb6ee5"
+    },
+    {
+      "path": "steps/06_pip_install_project.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/06_pip_install_project.err"
+    },
+    {
+      "path": "steps/06_pip_install_project.out",
+      "bytes": 1378,
+      "sha256_raw": "e95ff48bf34b7b39b4fb9fb791a1c6ea2cdd89b433beaa610053eb2cb529a09d",
+      "sha256_lf": "47d275869f19ba9b10e4c7907578cb13804f89ccc46d9da1547c9ff1be0c58fe",
+      "source": "M3cloneA/out/steps/06_pip_install_project.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (2) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 1378,
+      "committed_sha256_raw": "e888c1f2604c6ffa673f9439c59254600bda2efa4aeb3ff1eb86349973246d1f",
+      "committed_sha256_lf": "730f3e43407540c56e2805b51b1215a5a788edd1f65c485a70ccee9d3f99d7c7"
+    },
+    {
+      "path": "steps/07_pip_check.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/07_pip_check.err"
+    },
+    {
+      "path": "steps/07_pip_check.out",
+      "bytes": 31,
+      "sha256_raw": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "sha256_lf": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "source": "M3cloneA/out/steps/07_pip_check.out"
+    },
+    {
+      "path": "steps/08_import_isolation.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/08_import_isolation.err"
+    },
+    {
+      "path": "steps/08_import_isolation.out",
+      "bytes": 290,
+      "sha256_raw": "31f91d173b8933f73f9d94d6a7b2afc36c6f82355eb980940710428789e86120",
+      "sha256_lf": "95e9519197172039693fd9dc5185439f4bf7a7369f381d005cb4836bfeead358",
+      "source": "M3cloneA/out/steps/08_import_isolation.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (2) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 290,
+      "committed_sha256_raw": "04379935886dfb4b1e85e3b0655f7323211c494209f80a29075af060738e39a1",
+      "committed_sha256_lf": "77b1cbfc3bfe9c3982656f1dfda81c9493f7232b81658154892a7eb269636957"
+    },
+    {
+      "path": "steps/09_seed_runtime.err",
+      "bytes": 192,
+      "sha256_raw": "1c42540863ae696debd5e390be71521bb138becdd7bf4ea0faa9de9827ee3eb7",
+      "sha256_lf": "46bca8a6f28d6693b0d87f0f4c63d9cb00b7e6a72186cfdfff53e9edf32f75f6",
+      "source": "M3cloneA/out/steps/09_seed_runtime.err",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 192,
+      "committed_sha256_raw": "307b8e80c629286752e420884e5cb3fec0d2f8621f388bceadf0ed0b3925997c",
+      "committed_sha256_lf": "f4ce7635304e536aeda80ba74554cf159c4441a1c708d5966101741ea903195b"
+    },
+    {
+      "path": "steps/09_seed_runtime.out",
+      "bytes": 437,
+      "sha256_raw": "8d9fb5d5c45f4135da0e5f1bae14e39de648ff53121d320d5f803f57019ab212",
+      "sha256_lf": "efa56ccd7bb68cff29692b878c3aa898a7631d5c334f237601766738c50c295c",
+      "source": "M3cloneA/out/steps/09_seed_runtime.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (3) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 437,
+      "committed_sha256_raw": "4320a0edccfff9e039d28eefe8ef466cf389fe4608391b4903288ff2e259e0a3",
+      "committed_sha256_lf": "defbefc40b1b45b56586bdfd9a6c471d3c60d167588c58f1f730b2501b6a68a7"
+    },
+    {
+      "path": "steps/10_seed_runtime_check.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/10_seed_runtime_check.err"
+    },
+    {
+      "path": "steps/10_seed_runtime_check.out",
+      "bytes": 127,
+      "sha256_raw": "52436783f2d41b2a0dd921c4b145d49c1959464ffb3f07a25f01f86991000914",
+      "sha256_lf": "ad4513aea6dd756930033027292407837677e526bf15d8c5bafb68e9ed52499d",
+      "source": "M3cloneA/out/steps/10_seed_runtime_check.out"
+    },
+    {
+      "path": "steps/11_memory_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/11_memory_init.err"
+    },
+    {
+      "path": "steps/11_memory_init.out",
+      "bytes": 64,
+      "sha256_raw": "9340636cef2aa6c8f514cf75ba70a0471976f49b1d06e8c29306bff6747ce23c",
+      "sha256_lf": "762d8558f577abd92b343d73f935a00fa54e42a28cbff61fe3ff21e8ba86c579",
+      "source": "M3cloneA/out/steps/11_memory_init.out"
+    },
+    {
+      "path": "steps/12_memory_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/12_memory_seed.err"
+    },
+    {
+      "path": "steps/12_memory_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91",
+      "sha256_lf": "132b94ebffad4ac9e3bf84604ed7e6b6adbce12baae3efe634d04271240b46dd",
+      "source": "M3cloneA/out/steps/12_memory_seed.out"
+    },
+    {
+      "path": "steps/13_fingerprint.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/13_fingerprint.err"
+    },
+    {
+      "path": "steps/13_fingerprint.out",
+      "bytes": 290,
+      "sha256_raw": "e01524694e48224d402e2a6e289784fffb72a89cb6edb1860c4c0ffbaadb0e6c",
+      "sha256_lf": "4e6414d89dcb4227f4a34a93e471929b9932baf3232535daf3b0fbaf3dd807ba",
+      "source": "M3cloneA/out/steps/13_fingerprint.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 290,
+      "committed_sha256_raw": "d47cc9ddca730890af5842ce8b518b3aff60a8d04f8bc6c23083df9b570c3e4d",
+      "committed_sha256_lf": "48bdceaea1fb7203392903eca258804ecba509afc8a1fbf87332876dbd46aca3"
+    },
+    {
+      "path": "steps/14_pytest_memory.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/14_pytest_memory.err"
+    },
+    {
+      "path": "steps/14_pytest_memory.out",
+      "bytes": 371,
+      "sha256_raw": "20177b3f34c958983050f6a794322216bfc258991ba5b61551e8b89134655b9b",
+      "sha256_lf": "329e29f739b8ebb22c647700230cfbff62f83aabd12b2e6b69a5d9fdb0bba4c9",
+      "source": "M3cloneA/out/steps/14_pytest_memory.out"
+    },
+    {
+      "path": "steps/15_run1_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/15_run1_init.err"
+    },
+    {
+      "path": "steps/15_run1_init.out",
+      "bytes": 53,
+      "sha256_raw": "694034fe8be2aee082ea7e3bf46c44fc3b342986a71b8f544f4dc74d4f60b879",
+      "sha256_lf": "9a2ff2965d5b52b103ee703c44fdb7b7904f7607d7f9b04793afc57e93ac1510",
+      "source": "M3cloneA/out/steps/15_run1_init.out"
+    },
+    {
+      "path": "steps/16_run1_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/16_run1_seed.err"
+    },
+    {
+      "path": "steps/16_run1_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91",
+      "sha256_lf": "132b94ebffad4ac9e3bf84604ed7e6b6adbce12baae3efe634d04271240b46dd",
+      "source": "M3cloneA/out/steps/16_run1_seed.out"
+    },
+    {
+      "path": "steps/17_run1_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/17_run1_t1t9.err"
+    },
+    {
+      "path": "steps/17_run1_t1t9.out",
+      "bytes": 1997,
+      "sha256_raw": "5a077beea594ec047f39a7cece396dccddf215310a92e3ab8a4b9c381324fa3d",
+      "sha256_lf": "0466d4b186f40e4ae24c522d0a22975043ec2260d864a099535ffb69b430a2fe",
+      "source": "M3cloneA/out/steps/17_run1_t1t9.out"
+    },
+    {
+      "path": "steps/18_run2_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/18_run2_init.err"
+    },
+    {
+      "path": "steps/18_run2_init.out",
+      "bytes": 53,
+      "sha256_raw": "694034fe8be2aee082ea7e3bf46c44fc3b342986a71b8f544f4dc74d4f60b879",
+      "sha256_lf": "9a2ff2965d5b52b103ee703c44fdb7b7904f7607d7f9b04793afc57e93ac1510",
+      "source": "M3cloneA/out/steps/18_run2_init.out"
+    },
+    {
+      "path": "steps/19_run2_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/19_run2_seed.err"
+    },
+    {
+      "path": "steps/19_run2_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91",
+      "sha256_lf": "132b94ebffad4ac9e3bf84604ed7e6b6adbce12baae3efe634d04271240b46dd",
+      "source": "M3cloneA/out/steps/19_run2_seed.out"
+    },
+    {
+      "path": "steps/20_run2_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/20_run2_t1t9.err"
+    },
+    {
+      "path": "steps/20_run2_t1t9.out",
+      "bytes": 1997,
+      "sha256_raw": "5a077beea594ec047f39a7cece396dccddf215310a92e3ab8a4b9c381324fa3d",
+      "sha256_lf": "0466d4b186f40e4ae24c522d0a22975043ec2260d864a099535ffb69b430a2fe",
+      "source": "M3cloneA/out/steps/20_run2_t1t9.out"
+    },
+    {
+      "path": "steps/21_reset_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/21_reset_t1t9.err"
+    },
+    {
+      "path": "steps/21_reset_t1t9.out",
+      "bytes": 2004,
+      "sha256_raw": "259cd6fd2a89bfff6496f9ee81be8d22d24f640dff8e342b6f777911d617d48e",
+      "sha256_lf": "2efc2017f38e9e9c938fed4bb73bb19893032c7479d9eb0baf5d741a50249b30",
+      "source": "M3cloneA/out/steps/21_reset_t1t9.out"
+    },
+    {
+      "path": "steps/22_checks.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256_lf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "M3cloneA/out/steps/22_checks.err"
+    },
+    {
+      "path": "steps/22_checks.out",
+      "bytes": 3464,
+      "sha256_raw": "c2493c77c99c91b1f5512ed539f693ea2d604badd44813741a0746fa5bbda531",
+      "sha256_lf": "85e2f59bf7e14127768e5a14cb1978c97623db139f298a4a1b0d0876a12a7480",
+      "source": "M3cloneA/out/steps/22_checks.out"
+    },
+    {
+      "path": "steps/tables_vs_checksums.out",
+      "bytes": 677,
+      "sha256_raw": "f44fdad1fec90ba1703525e8dfcfd14f11ac54bd745282dbf917036a568d8891",
+      "sha256_lf": "f44fdad1fec90ba1703525e8dfcfd14f11ac54bd745282dbf917036a568d8891",
+      "source": "M3cloneA/out/steps/tables_vs_checksums.out"
+    },
+    {
+      "path": "tooling/check_m3_clone.py",
+      "bytes": 8540,
+      "sha256_raw": "f18b40b7e883396c4f77e8c5eeef8a4dd8b6afc39dd4abe6db381a71cb087a15",
+      "sha256_lf": "502ca27db5547586ddd8660860d94cae60c2480ed20f5447bbe439be33d76b45",
+      "source": "M3cc_tools/check_m3_clone.py"
+    },
+    {
+      "path": "tooling/guard/sitecustomize.py",
+      "bytes": 2274,
+      "sha256_raw": "ff35022ddfccb240db26a3c3a13d996271717420e1c713569c336d085d1cfd64",
+      "sha256_lf": "ff35022ddfccb240db26a3c3a13d996271717420e1c713569c336d085d1cfd64",
+      "source": "M3cc_tools/guard/sitecustomize.py",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (1) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 2274,
+      "committed_sha256_raw": "e2d461f33cec5cddf24f19b9ccd89e3d2e9de3a9c2451662d73ba1a4bb6eab54",
+      "committed_sha256_lf": "e2d461f33cec5cddf24f19b9ccd89e3d2e9de3a9c2451662d73ba1a4bb6eab54"
+    },
+    {
+      "path": "tooling/run_option.sh",
+      "bytes": 7477,
+      "sha256_raw": "87ceffc1e9e4e62dd819da89d1bd70be935f1b85086c7f69d11db26a2dfa89d7",
+      "sha256_lf": "87ceffc1e9e4e62dd819da89d1bd70be935f1b85086c7f69d11db26a2dfa89d7",
+      "source": "M3cc_tools/run_option.sh",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (3) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 7477,
+      "committed_sha256_raw": "bf6113144fe3f61b67b7e3f858f897c720c2f6257d3a749c251323b10f9659d2",
+      "committed_sha256_lf": "bf6113144fe3f61b67b7e3f858f897c720c2f6257d3a749c251323b10f9659d2"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "run1/memory.sqlite3",
+      "bytes": 798720,
+      "sha256_raw": "a72482a2bf61b1aa92282b42ba33ce78ff4309866a572e8a626af2f6d28e28a8",
+      "reason": "SQLite test database (test users only); kept in the archive outside the repository"
+    },
+    {
+      "path": "run2/memory.sqlite3",
+      "bytes": 815104,
+      "sha256_raw": "fb705452e979dd50034037299f9dbe9bf15963d82e275ee6d1cb74fa9cc0fc83",
+      "reason": "SQLite test database (test users only); kept in the archive outside the repository"
+    }
+  ],
+  "redaction": {
+    "date": "2026-12-12",
+    "rules": [
+      "local user-profile paths (<drive>:\\Users\\<name>, /<drive>/Users/<name>, plain and JSON-escaped, and pytest's per-user temp folder pytest-of-<name>) -> [REDACTED_PATH]",
+      "synthetic key-shaped test values -> [REDACTED_SYNTHETIC_KEY]",
+      "machine hostname -> [REDACTED_HOST] (the JUnit hostname attribute was already REDACTED on 2026-12-11)"
+    ],
+    "totals": {
+      "user_path": 562,
+      "synthetic_key": 1
+    },
+    "files_modified": 13
+  }
+}

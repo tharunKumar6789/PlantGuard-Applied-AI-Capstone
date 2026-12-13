@@ -383,3 +383,52 @@ Evidence: `evaluation/reports/m3_remediation/20261212/live_20261212_rescore.json
 M3 is therefore **not complete as a real-model result**. What is complete is the harness correction, the C4 prompt fix
 and the offline evidence. The remaining dependency is one approved live run of the corrected T1–T9. No M4 work depends
 on it: M4 covers retrieval and its evaluation, not the memory layer.
+
+## 12. Completion pass (2026-12-12, local, offline; no paid call)
+
+### 12.1 C4: the user's note is always in the reply
+
+Live runs on 2026-12-11 and 2026-12-12 showed that the model sometimes leaves the user's saved procedure note out of
+its reply, even with the prompt rule (section 11). The prompt alone is not reliable, so the agent now enforces it in
+code (`src/capstone/agents/maintenance_agent.py`, `_with_user_notes`):
+
+- the lines of the user's own procedure notes recalled for this question (redacted, not flagged) are kept per turn;
+- after the output guardrails, if the answer was not replaced and a recalled note step is missing from it, the missing
+  steps are appended after the answer, exactly as recalled, under the header "Your own saved note (your note, not an
+  approved site procedure; the official site procedure governs):";
+- the step is recorded in the trace (`memory: user note appended (n)`) and in the audit log
+  (`memory_user_note_appended`);
+- nothing is added when the answer already contains every step, when the answer was replaced by a guardrail, or when
+  there is no memory. Another user's note is never recalled, so it can never be appended.
+
+This is not test-specific: it applies to every reply with a recalled user note. Tests:
+`tests/unit/test_memory_user_note_reply.py`. Offline T1–T9 on a fresh database: **9/9 PASS (scripted model)**. The
+scripted model already repeats the note, so the appendix does not fire there; the unit tests cover the case where it
+fires.
+
+### 12.2 A1 evidence committed
+
+The isolated A1 digest check of section 4a and the rest of `evaluation/reports/m3_clean_clone/` (Option A, Option B
+finding, the 2026-12-12 full-run re-verification, C6 and A1 checks; local user-profile paths already redacted) are
+committed in this pass. `20261212/SHA256SUMS.txt` verifies (154 entries).
+
+### 12.3 Status
+
+Unchanged from section 11.4: C2, C3, C4 and A1 stay **PARTIAL** because the corrected T1–T9 has not run against a real
+model. The code is complete; the evidence is offline. Overall status: `docs/final_status_20261212.md`.
+
+### 12.4 Prepared paid run (not executed; needs the owner's approval)
+
+| Item | Value |
+|---|---|
+| Model | `gemini/gemini-flash-lite-latest` (the model of the 2026-12-11 9/9 live run) |
+| Requests | ≈42 (counted offline on the corrected harness); hard limit `--max-requests 60` |
+| Cost estimate | ≈$0.06 (2026-12-11: 33 requests, $0.045738; 2026-12-12 on another model: 41 requests, $0.082783) |
+| Cap | `--budget-usd 0.20` (the per-call worst-case reservation stops the run before the cap) |
+| Delay | `--delay 5` seconds between calls |
+| Outputs | `evaluation/reports/memory_test/<run id>/` and a fresh `--db` |
+| Retry | none; a provider error ends the run as BLOCKED |
+
+Command (only after approval): `LLM_MODEL=gemini/gemini-flash-lite-latest python scripts/run_memory_test.py
+--confirm-paid-calls --max-requests 60 --budget-usd 0.20 --delay 5 --db <fresh db> --report-dir <new folder>`, after
+`python scripts/memory_admin.py --db <fresh db> init` and `seed`.

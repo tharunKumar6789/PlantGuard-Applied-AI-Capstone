@@ -1,0 +1,22 @@
+[2026-12-12 09:37:10] STEP 01_clone: git clone --no-local --no-hardlinks [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3c6/work/repo
+[2026-12-12 09:37:14] STEP 01_clone exit=0 seconds=3
+[2026-12-12 09:37:14] STEP 02_checkout: git -C [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3c6/work/repo checkout --detach bcbe25e9e17d30c91a417dcc82083da4f5cc612e
+[2026-12-12 09:37:14] STEP 02_checkout exit=0 seconds=0
+[2026-12-12 09:37:16] STEP 03_import_isolation: [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3fullrun/work/venv/Scripts/python.exe -X utf8 -c 
+import os, sys, capstone, capstone.settings as s
+clone = os.path.normcase(os.getcwd())
+print('capstone', capstone.__file__); print('PROJECT_ROOT', s.PROJECT_ROOT); print('keys', s.api_key_status())
+assert os.path.normcase(str(s.PROJECT_ROOT)) == clone
+assert os.path.normcase(capstone.__file__).startswith(os.path.join(clone, 'src') + os.sep)
+assert all(v != 'SET' for v in s.api_key_status().values())
+assert not os.path.exists(os.path.join(clone, '.env'))
+bad = [p for p in sys.path if 'M3fullrun' in p and p.endswith('src') or 'PlantGuard-restore' in p]
+print('protected paths on sys.path:', bad); assert not bad
+[2026-12-12 09:37:17] STEP 03_import_isolation exit=0 seconds=1
+[2026-12-12 09:37:17] STEP 04_ingest_check: [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3fullrun/work/venv/Scripts/python.exe -X utf8 scripts/ingest_corpus.py --check
+[2026-12-12 09:37:21] STEP 04_ingest_check exit=0 seconds=4
+[2026-12-12 09:37:21] STEP 05_pytest_c6: [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3fullrun/work/venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --basetemp=[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\out\pytest_tmp --junitxml=[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\out\c6_junit.xml tests/integration/test_index_on_corpus.py tests/integration/test_hybrid_retrieval_on_corpus.py tests/integration/test_corpus_ingestion.py tests/unit/test_rag_index.py tests/unit/test_rag_retrieval.py tests/unit/test_rag_embeddings.py tests/unit/test_rag_chunking.py tests/unit/test_rag_ingestion.py
+[2026-12-12 09:38:53] STEP 05_pytest_c6 exit=1 seconds=92
+[2026-12-12 09:38:53] STEP 06_probe: [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3fullrun/work/venv/Scripts/python.exe -X utf8 [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\tools\c6_probe.py [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\out\probe
+[2026-12-12 09:39:01] STEP 06_probe exit=0 seconds=8
+[2026-12-12 09:39:01] end; failed steps=1

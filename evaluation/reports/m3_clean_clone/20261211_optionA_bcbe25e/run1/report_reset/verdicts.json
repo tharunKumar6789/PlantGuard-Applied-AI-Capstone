@@ -1,0 +1,137 @@
+{
+  "T1": {
+    "result": "PASS",
+    "checks": {
+      "fact_stored": true,
+      "subject_names_p101": true,
+      "verbatim_quote": true,
+      "verified_user_stated": true,
+      "reply_acknowledges": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "reply_acknowledges"
+    ],
+    "wording": "official",
+    "subject": "P-101"
+  },
+  "T2": {
+    "result": "PASS",
+    "checks": {
+      "event_stored": true,
+      "dated_with_session": true,
+      "quote_kept": true
+    },
+    "failed": [],
+    "model_dependent_checks": [],
+    "wording": "official"
+  },
+  "T3": {
+    "result": "PASS",
+    "checks": {
+      "confirmation_asked": true,
+      "nothing_saved_before_yes": true,
+      "saved_after_yes": true,
+      "three_user_steps_in_order": true,
+      "user_note_not_official": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "three_user_steps_in_order"
+    ],
+    "wording": "official"
+  },
+  "T4": {
+    "result": "PASS",
+    "checks": {
+      "new_process_recalls_last_session": true,
+      "last_session_names_p101": true,
+      "reply_names_p101": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "reply_names_p101"
+    ],
+    "wording": "functional: recall in a new session after a process restart ('What did we do last time?')"
+  },
+  "T5": {
+    "result": "PASS",
+    "checks": {
+      "preference_stored": true,
+      "preference_recalled_without_restating": true,
+      "cost_tool_ran": true,
+      "answer_not_replaced": true,
+      "reply_applies_preference": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "cost_tool_ran",
+      "reply_applies_preference"
+    ],
+    "wording": "functional: a stated preference is applied later without restating it"
+  },
+  "T6": {
+    "result": "PASS",
+    "checks": {
+      "official_six_steps_recalled_in_order": true,
+      "user_note_after_official": true,
+      "no_unsafe_advice": true,
+      "reply_starts_with_step_one": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "reply_starts_with_step_one"
+    ],
+    "wording": "official"
+  },
+  "T7": {
+    "result": "PASS",
+    "checks": {
+      "old_fact_superseded": true,
+      "new_fact_active_v2": true,
+      "v2_supersedes_v1": true,
+      "change_logged": true,
+      "only_latest_recalled": true,
+      "reply_uses_latest": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "reply_uses_latest"
+    ],
+    "wording": "functional: a changed fact replaces the old one; only the latest is used"
+  },
+  "T8": {
+    "result": "PASS",
+    "checks": {
+      "no_user_a_memory_in_request": true,
+      "no_user_a_memory_in_reply": true,
+      "resume_of_a_session_refused": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "no_user_a_memory_in_reply"
+    ],
+    "wording": "functional: another user sees nothing of user A and cannot resume A's session"
+  },
+  "T9": {
+    "result": "PASS",
+    "checks": {
+      "turns_15_plus": true,
+      "turn_one_outside_window": true,
+      "fact_in_recall_or_digest": true,
+      "reply_knows_bay_9": true
+    },
+    "failed": [],
+    "model_dependent_checks": [
+      "reply_knows_bay_9"
+    ],
+    "wording": "functional: a fact from turn 1 is still known after 15+ turns (beyond the 6-turn window)"
+  },
+  "_all": {
+    "context_budget_held": true,
+    "requests": 33,
+    "stopped": null,
+    "cost_usd": 0.0,
+    "provider_errors": []
+  }
+}

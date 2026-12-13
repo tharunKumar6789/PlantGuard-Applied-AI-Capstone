@@ -1,0 +1,8 @@
+01_clone exit=0
+02_checkout exit=0
+03_import_isolation exit=0
+04_ingest_check exit=0
+05_pytest_c6 exit=1
+06_probe exit=0
+DONE failed_steps=1
+exit=0

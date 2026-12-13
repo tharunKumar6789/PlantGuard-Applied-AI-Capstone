@@ -1,0 +1,865 @@
+{
+  "ok": true,
+  "checks": {
+    "capstone_imported_from_clone": {
+      "ok": true,
+      "detail": "[REDACTED_PATH]\\AppData\\Local\\Temp\\claude\\s\\658832532397\\scratchpad\\M3c6\\work\\repo\\src\\capstone\\__init__.py"
+    },
+    "project_root_is_clone": {
+      "ok": true,
+      "detail": "[REDACTED_PATH]\\AppData\\Local\\Temp\\claude\\s\\658832532397\\scratchpad\\M3c6\\work\\repo"
+    },
+    "config_points_into_clone": {
+      "ok": true,
+      "detail": "[REDACTED_PATH]\\AppData\\Local\\Temp\\claude\\s\\658832532397\\scratchpad\\M3c6\\work\\repo\\data\\processed\\plantguard\\chunks.jsonl"
+    },
+    "chunk_count_135": {
+      "ok": true,
+      "detail": 135
+    },
+    "chunk_ids_unique": {
+      "ok": true,
+      "detail": "135 unique of 135"
+    },
+    "chunk_ids_prefixed_by_doc_id": {
+      "ok": true,
+      "detail": ""
+    },
+    "source_ids_present": {
+      "ok": true,
+      "detail": [
+        "alarm-response",
+        "lockout-tagout",
+        "maintenance-planning",
+        "manual-air-comp",
+        "manual-chiller",
+        "manual-cnc-mill",
+        "manual-conv-belt",
+        "manual-hyd-press",
+        "manual-ind-oven",
+        "manual-pump-cent",
+        "manual-robot-weld",
+        "permit-to-work",
+        "spares-procurement"
+      ]
+    },
+    "source_files_exist_in_clone": {
+      "ok": true,
+      "detail": "all present"
+    },
+    "titles_and_categories_present": {
+      "ok": true,
+      "detail": ""
+    },
+    "page_references_present": {
+      "ok": true,
+      "detail": "135/135"
+    },
+    "asset_metadata_present": {
+      "ok": true,
+      "detail": "85 asset-specific chunks over 8 classes; applies_to {'general': 50, 'asset_class': 85}"
+    },
+    "ingestion_report_clean": {
+      "ok": true,
+      "detail": ""
+    },
+    "index_points_135": {
+      "ok": true,
+      "detail": {
+        "collection": "plantguard_corpus",
+        "created": true,
+        "points": 135,
+        "embedded": 135,
+        "reused": 0,
+        "removed": 0,
+        "requests": 2,
+        "input_tokens": 0,
+        "cost_usd": 0.0
+      }
+    },
+    "vectors_768_dimensions": {
+      "ok": true,
+      "detail": [
+        768
+      ]
+    },
+    "point_ids_derived_from_chunk_ids": {
+      "ok": true,
+      "detail": ""
+    },
+    "point_ids_stable_across_builds": {
+      "ok": true,
+      "detail": ""
+    },
+    "payload_fields_present": {
+      "ok": true,
+      "detail": [
+        "applies_to",
+        "asset_code",
+        "asset_tags",
+        "category",
+        "chunk_id",
+        "corpus_sha256",
+        "doc_id",
+        "doc_ref",
+        "embedding_dim",
+        "embedding_model",
+        "page_end",
+        "page_start",
+        "source_id",
+        "source_path",
+        "text",
+        "title"
+      ]
+    },
+    "payloads_match_chunks": {
+      "ok": true,
+      "detail": "0 mismatches"
+    },
+    "fake_embedder_only": {
+      "ok": true,
+      "detail": [
+        "fake/hashed-bag-of-words"
+      ]
+    },
+    "hybrid_top3::lockout-tagout": {
+      "ok": true,
+      "detail": "rank 2"
+    },
+    "hits_carry_source_refs::lockout-tagout": {
+      "ok": true,
+      "detail": ""
+    },
+    "hybrid_top3::manual-pump-cent": {
+      "ok": true,
+      "detail": "rank 1"
+    },
+    "hits_carry_source_refs::manual-pump-cent": {
+      "ok": true,
+      "detail": ""
+    },
+    "asset_filter_only_class_or_general::PUMP-CENT": {
+      "ok": true,
+      "detail": [
+        [
+          null,
+          "general"
+        ]
+      ]
+    },
+    "hybrid_top3::manual-hyd-press": {
+      "ok": true,
+      "detail": "rank 1"
+    },
+    "hits_carry_source_refs::manual-hyd-press": {
+      "ok": true,
+      "detail": ""
+    },
+    "asset_filter_only_class_or_general::HYD-PRESS": {
+      "ok": true,
+      "detail": [
+        [
+          "HYD-PRESS",
+          "asset_class"
+        ],
+        [
+          null,
+          "general"
+        ]
+      ]
+    },
+    "hybrid_top3::manual-chiller": {
+      "ok": true,
+      "detail": "rank 1"
+    },
+    "hits_carry_source_refs::manual-chiller": {
+      "ok": true,
+      "detail": ""
+    },
+    "asset_filter_only_class_or_general::CHILLER": {
+      "ok": true,
+      "detail": [
+        [
+          "CHILLER",
+          "asset_class"
+        ],
+        [
+          null,
+          "general"
+        ]
+      ]
+    },
+    "hybrid_top3::permit-to-work": {
+      "ok": true,
+      "detail": "rank 1"
+    },
+    "hits_carry_source_refs::permit-to-work": {
+      "ok": true,
+      "detail": ""
+    },
+    "hybrid_top3::spares-procurement": {
+      "ok": true,
+      "detail": "rank 1"
+    },
+    "hits_carry_source_refs::spares-procurement": {
+      "ok": true,
+      "detail": ""
+    },
+    "hybrid_uses_dense_and_lexical": {
+      "ok": true,
+      "detail": [
+        "dense",
+        "lexical"
+      ]
+    },
+    "no_litellm_model_or_embedding_calls": {
+      "ok": true,
+      "detail": {}
+    }
+  },
+  "results": {
+    "corpus": {
+      "chunks": 135,
+      "documents": 13,
+      "corpus_sha256": "31507f076bc030b08f1341b1c66f7aae6659231cd73b581e388bfe085969afb3",
+      "chunks_with_doc_ref": 135,
+      "report_counts": {
+        "index_entries": 13,
+        "documents": 13,
+        "chunks": 135,
+        "errors": 0,
+        "warnings": 0,
+        "duplicate_chunks_dropped": 0,
+        "chunks_by_document": {
+          "lockout-tagout": 12,
+          "permit-to-work": 13,
+          "maintenance-planning": 8,
+          "spares-procurement": 8,
+          "alarm-response": 9,
+          "manual-cnc-mill": 11,
+          "manual-hyd-press": 11,
+          "manual-conv-belt": 11,
+          "manual-air-comp": 9,
+          "manual-ind-oven": 10,
+          "manual-pump-cent": 11,
+          "manual-robot-weld": 11,
+          "manual-chiller": 11
+        }
+      },
+      "report_metadata_coverage": {
+        "doc_ref": 135,
+        "section_heading": 122,
+        "asset_code": 85,
+        "page_start": 135,
+        "heading_path": 122,
+        "asset_tags": 85,
+        "asset_codes_mentioned": 54,
+        "asset_tags_mentioned": 0
+      },
+      "report_issues": [],
+      "report_duplicates": []
+    },
+    "retrieval": [
+      {
+        "question": "What are the lockout/tagout steps before pump maintenance?",
+        "expected_source": "lockout-tagout",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "manual-pump-cent",
+            "chunk_id": "manual-pump-cent#s3-01",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "pages": [
+              2,
+              2
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "lockout-tagout",
+            "chunk_id": "lockout-tagout#s6-01",
+            "doc_ref": "VPW-SOP-ME-014",
+            "pages": [
+              7,
+              7
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "lockout-tagout",
+            "chunk_id": "lockout-tagout#s6-02",
+            "doc_ref": "VPW-SOP-ME-014",
+            "pages": [
+              7,
+              8
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "lockout-tagout",
+            "chunk_id": "lockout-tagout#s0-01",
+            "doc_ref": "VPW-SOP-ME-014",
+            "pages": [
+              1,
+              1
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "lockout-tagout",
+            "chunk_id": "lockout-tagout#s3-01",
+            "doc_ref": "VPW-SOP-ME-014",
+            "pages": [
+              4,
+              4
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": null,
+        "dense_top5": [
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.3115
+          },
+          {
+            "source_id": "manual-pump-cent",
+            "citation": "Centrifugal Process Pump (PUMP-CENT) Equipment Manual and SOP (SOP-MNT-PUMP-CENT-042), 5. PREVENTIVE MAINTENANCE SCHEDULE, p. 4",
+            "score": 0.2931
+          },
+          {
+            "source_id": "maintenance-planning",
+            "citation": "Preventive Maintenance Planning Standard (VPW-SOP-MNT-008), 5.0 PLANNING HORIZON, p. 6",
+            "score": 0.2868
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.2752
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 6.0 GROUP LOCKOUT PROCEDURE, p. 7",
+            "score": 0.2599
+          }
+        ],
+        "asset_filter": null,
+        "asset_filtered_sources": [],
+        "hybrid_expected_rank": 2,
+        "dense_expected_rank": 1
+      },
+      {
+        "question": "How do I replace the bearing on the centrifugal pump?",
+        "expected_source": "manual-pump-cent",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "manual-pump-cent",
+            "chunk_id": "manual-pump-cent#s5-01",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "pages": [
+              4,
+              4
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "manual-pump-cent",
+            "chunk_id": "manual-pump-cent#s7-01",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "pages": [
+              6,
+              6
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "lockout-tagout",
+            "chunk_id": "lockout-tagout#s5-02",
+            "doc_ref": "VPW-SOP-ME-014",
+            "pages": [
+              6,
+              6
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "permit-to-work",
+            "chunk_id": "permit-to-work#s2-01",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "pages": [
+              3,
+              3
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "maintenance-planning",
+            "chunk_id": "maintenance-planning#s5-01",
+            "doc_ref": "VPW-SOP-MNT-008",
+            "pages": [
+              6,
+              6
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": "PUMP-CENT",
+        "dense_top5": [
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.4401
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 2.0 DESIGNATED PERMIT ROLES, p. 3",
+            "score": 0.4353
+          },
+          {
+            "source_id": "maintenance-planning",
+            "citation": "Preventive Maintenance Planning Standard (VPW-SOP-MNT-008), 5.0 PLANNING HORIZON, p. 6",
+            "score": 0.4305
+          },
+          {
+            "source_id": "alarm-response",
+            "citation": "Alarm Response and Escalation Procedure (VPW-SOP-EM-412), 5. SHIFT-HANDOVER PROTOCOL FOR OPEN ALARMS, p. 6",
+            "score": 0.4244
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 4.0 STORED-ENERGY VERIFICATION PROTOCOLS, p. 5",
+            "score": 0.3549
+          }
+        ],
+        "asset_filter": "PUMP-CENT",
+        "asset_filtered_sources": [
+          [
+            null,
+            "general"
+          ]
+        ],
+        "hybrid_expected_rank": 1,
+        "dense_expected_rank": null
+      },
+      {
+        "question": "The hydraulic press ram drifts down when it is stopped. What should I check?",
+        "expected_source": "manual-hyd-press",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "manual-hyd-press",
+            "chunk_id": "manual-hyd-press#s1-01",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "pages": [
+              2,
+              2
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "manual-hyd-press",
+            "chunk_id": "manual-hyd-press#s0-01",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "pages": [
+              1,
+              1
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "manual-hyd-press",
+            "chunk_id": "manual-hyd-press#s7-01",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "pages": [
+              8,
+              8
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "manual-hyd-press",
+            "chunk_id": "manual-hyd-press#s4-01",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "pages": [
+              5,
+              5
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "manual-hyd-press",
+            "chunk_id": "manual-hyd-press#s4-02",
+            "doc_ref": "VPW-SOP-HYD-0400-REV04",
+            "pages": [
+              5,
+              5
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": "HYD-PRESS",
+        "dense_top5": [
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.2563
+          },
+          {
+            "source_id": "manual-hyd-press",
+            "citation": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP (VPW-SOP-HYD-0400-REV04), 1. SCOPE AND GENERAL SPECIFICATIONS, p. 2",
+            "score": 0.2458
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 5.0 ATMOSPHERIC TESTING REQUIREMENTS AND RE-TEST INTERVALS, p. 7",
+            "score": 0.2354
+          },
+          {
+            "source_id": "manual-hyd-press",
+            "citation": "400-Tonne Hydraulic Press (HYD-PRESS) Equipment Manual and SOP (VPW-SOP-HYD-0400-REV04), 7. SAFETY-CRITICAL CORRECTIVE ACTIONS AND LOCKOUT MANDATES, p. 8",
+            "score": 0.2328
+          },
+          {
+            "source_id": "alarm-response",
+            "citation": "Alarm Response and Escalation Procedure (VPW-SOP-EM-412), 5. SHIFT-HANDOVER PROTOCOL FOR OPEN ALARMS, p. 6",
+            "score": 0.2172
+          }
+        ],
+        "asset_filter": "HYD-PRESS",
+        "asset_filtered_sources": [
+          [
+            "HYD-PRESS",
+            "asset_class"
+          ],
+          [
+            null,
+            "general"
+          ]
+        ],
+        "hybrid_expected_rank": 1,
+        "dense_expected_rank": 2
+      },
+      {
+        "question": "The chiller shows a low refrigerant pressure alarm. What does it mean?",
+        "expected_source": "manual-chiller",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "manual-chiller",
+            "chunk_id": "manual-chiller#s4-01",
+            "doc_ref": "VPW-SOP-CH-014",
+            "pages": [
+              5,
+              5
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "manual-chiller",
+            "chunk_id": "manual-chiller#s3-01",
+            "doc_ref": "VPW-SOP-CH-014",
+            "pages": [
+              4,
+              4
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "manual-chiller",
+            "chunk_id": "manual-chiller#s9-01",
+            "doc_ref": "VPW-SOP-CH-014",
+            "pages": [
+              10,
+              10
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "manual-air-comp",
+            "chunk_id": "manual-air-comp#s2-01",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "pages": [
+              3,
+              3
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "alarm-response",
+            "chunk_id": "alarm-response#s5-01",
+            "doc_ref": "VPW-SOP-EM-412",
+            "pages": [
+              6,
+              6
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": null,
+        "dense_top5": [
+          {
+            "source_id": "manual-chiller",
+            "citation": "Water-Cooled Process Chiller (CHILLER) Equipment Manual and SOP (VPW-SOP-CH-014), 4. NORMAL OPERATING RANGES AND ALARM SETPOINTS, p. 5",
+            "score": 0.2739
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.2697
+          },
+          {
+            "source_id": "alarm-response",
+            "citation": "Alarm Response and Escalation Procedure (VPW-SOP-EM-412), 5. SHIFT-HANDOVER PROTOCOL FOR OPEN ALARMS, p. 6",
+            "score": 0.2681
+          },
+          {
+            "source_id": "maintenance-planning",
+            "citation": "Preventive Maintenance Planning Standard (VPW-SOP-MNT-008), 5.0 PLANNING HORIZON, p. 6",
+            "score": 0.2649
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.2523
+          }
+        ],
+        "asset_filter": "CHILLER",
+        "asset_filtered_sources": [
+          [
+            "CHILLER",
+            "asset_class"
+          ],
+          [
+            null,
+            "general"
+          ]
+        ],
+        "hybrid_expected_rank": 1,
+        "dense_expected_rank": 1
+      },
+      {
+        "question": "What does a permit to work need before hot work starts?",
+        "expected_source": "permit-to-work",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "permit-to-work",
+            "chunk_id": "permit-to-work#s5-02",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "pages": [
+              7,
+              7
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "permit-to-work",
+            "chunk_id": "permit-to-work#s6-01",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "pages": [
+              8,
+              8
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "manual-pump-cent",
+            "chunk_id": "manual-pump-cent#s9-01",
+            "doc_ref": "SOP-MNT-PUMP-CENT-042",
+            "pages": [
+              8,
+              8
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "permit-to-work",
+            "chunk_id": "permit-to-work#s4-01",
+            "doc_ref": "VPW-SOP-ENG-PTW-004",
+            "pages": [
+              6,
+              6
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "manual-chiller",
+            "chunk_id": "manual-chiller#s9-01",
+            "doc_ref": "VPW-SOP-CH-014",
+            "pages": [
+              10,
+              10
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": null,
+        "dense_top5": [
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 6.0 AUTOMATIC VOIDANCE OF PERMITS, p. 8",
+            "score": 0.2694
+          },
+          {
+            "source_id": "maintenance-planning",
+            "citation": "Preventive Maintenance Planning Standard (VPW-SOP-MNT-008), 3.0 SHIFT PATTERNS AND TRADE-QUALIFIED WORK ORDER ASSIGNMENT > 3.1 Operating Shift Structure, p. 4",
+            "score": 0.2527
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 5.0 ATMOSPHERIC TESTING REQUIREMENTS AND RE-TEST INTERVALS, p. 7",
+            "score": 0.2443
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 4.0 PERMIT VALIDITY PERIOD AND SHIFT EXTENSIONS, p. 6",
+            "score": 0.2253
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 1.0 PURPOSE AND SCOPE, p. 2",
+            "score": 0.2251
+          }
+        ],
+        "asset_filter": null,
+        "asset_filtered_sources": [],
+        "hybrid_expected_rank": 1,
+        "dense_expected_rank": 1
+      },
+      {
+        "question": "How are spare parts reordered and who approves the purchase?",
+        "expected_source": "spares-procurement",
+        "hybrid_top5": [
+          {
+            "rank": 1,
+            "source_id": "spares-procurement",
+            "chunk_id": "spares-procurement#s5-01",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "pages": [
+              6,
+              6
+            ]
+          },
+          {
+            "rank": 2,
+            "source_id": "spares-procurement",
+            "chunk_id": "spares-procurement#s1-01",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "pages": [
+              2,
+              2
+            ]
+          },
+          {
+            "rank": 3,
+            "source_id": "spares-procurement",
+            "chunk_id": "spares-procurement#s0-01",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "pages": [
+              1,
+              1
+            ]
+          },
+          {
+            "rank": 4,
+            "source_id": "manual-air-comp",
+            "chunk_id": "manual-air-comp#s5-01",
+            "doc_ref": "VPW-SOP-AIR-COMP-042",
+            "pages": [
+              6,
+              6
+            ]
+          },
+          {
+            "rank": 5,
+            "source_id": "spares-procurement",
+            "chunk_id": "spares-procurement#s3-01",
+            "doc_ref": "VPW-SOP-MNT-042",
+            "pages": [
+              4,
+              4
+            ]
+          }
+        ],
+        "hybrid_methods": [
+          "dense",
+          "lexical"
+        ],
+        "detected_asset": null,
+        "dense_top5": [
+          {
+            "source_id": "spares-procurement",
+            "citation": "Spare Parts and Procurement Policy (VPW-SOP-MNT-042), 5.0 PURCHASE AUTHORISATION THRESHOLDS AND AUTOMATION, p. 6",
+            "score": 0.3661
+          },
+          {
+            "source_id": "spares-procurement",
+            "citation": "Spare Parts and Procurement Policy (VPW-SOP-MNT-042), 1.0 PURPOSE AND SCOPE, p. 2",
+            "score": 0.3266
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.3266
+          },
+          {
+            "source_id": "permit-to-work",
+            "citation": "Permit to Work and Safety-Critical Task Standard (VPW-SOP-ENG-PTW-004), 6.0 AUTOMATIC VOIDANCE OF PERMITS, p. 8",
+            "score": 0.3071
+          },
+          {
+            "source_id": "lockout-tagout",
+            "citation": "Lockout/Tagout and Energy Isolation Standard (VPW-SOP-ME-014), 5.0 LOCK APPLICATION AND REMOVAL RULES, p. 6",
+            "score": 0.3071
+          }
+        ],
+        "asset_filter": null,
+        "asset_filtered_sources": [],
+        "hybrid_expected_rank": 1,
+        "dense_expected_rank": 1
+      }
+    ],
+    "litellm_call_attempts": {}
+  },
+  "build_results": {
+    "qdrant_a": {
+      "collection": "plantguard_corpus",
+      "created": true,
+      "points": 135,
+      "embedded": 135,
+      "reused": 0,
+      "removed": 0,
+      "requests": 2,
+      "input_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "qdrant_b": {
+      "collection": "plantguard_corpus",
+      "created": true,
+      "points": 135,
+      "embedded": 135,
+      "reused": 0,
+      "removed": 0,
+      "requests": 2,
+      "input_tokens": 0,
+      "cost_usd": 0.0
+    }
+  }
+}

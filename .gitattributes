@@ -14,3 +14,6 @@ data/plantguard/manifest.json -text
 data/processed/plantguard/*.jsonl -text
 data/processed/plantguard/*.json -text
 DATA_PACKAGE_SHA256SUMS.txt -text
+# M3 clean-clone evidence of 2026-12-12: keep the exact bytes (mostly CRLF) so the raw SHA-256 values in its
+# SHA256SUMS.txt and REDACTION_MANIFEST.json stay valid on every platform.
+evaluation/reports/m3_clean_clone/20261212/** -text

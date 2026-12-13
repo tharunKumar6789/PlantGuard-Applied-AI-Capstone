@@ -1,0 +1,71 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+..........F............................................................. [ 86%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+_____________ test_real_litellm_request_body_and_response_parsing _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000223FCB36BE0>
+
+    def test_real_litellm_request_body_and_response_parsing(monkeypatch):
+        """Runs the installed LiteLLM end to end with only the HTTP post replaced: no network."""
+        import httpx
+        import litellm
+        from litellm.llms.custom_httpx.http_handler import HTTPHandler
+    
+        monkeypatch.setenv("GEMINI_API_KEY", FAKE_KEY)
+        seen = {}
+    
+        def fake_post(self, url, data=None, json=None, params=None, headers=None, **kwargs):
+            import json as json_module
+            seen["url"], seen["headers"] = url, dict(headers or {})
+            seen["body"] = json if json is not None else json_module.loads(data)
+            count = len(seen["body"]["requests"])
+            return httpx.Response(200, json={"embeddings": [{"values": [0.5] * 768} for _ in range(count)]},
+                                  request=httpx.Request("POST", url))
+    
+        monkeypatch.setattr(HTTPHandler, "post", fake_post)
+        client = LiteLLMEmbedder(EmbeddingConfig(), embedding=litellm.embedding)
+>       vectors = client.embed_documents(["Lockout steps", "Pump seal"])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_rag_embeddings.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\capstone\rag\embeddings.py:313: in embed_documents
+    return self._embed(texts, self.config.document_task_type)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\rag\embeddings.py:301: in _embed
+    response = self._send(embedding, kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.rag.embeddings.LiteLLMEmbedder object at 0x00000223FCED08C0>
+embedding = <function embedding at 0x00000223854F14E0>
+kwargs = {'model': 'gemini/gemini-embedding-001', 'input': ['Lockout steps', 'Pump seal'], 'dimensions': 768, 'timeout': 60, ...}
+
+    def _send(self, embedding: EmbeddingFn, kwargs: dict[str, Any]) -> Any:
+        """One request with pacing and bounded retries for temporary failures."""
+        for attempt in range(self.config.max_retries + 1):
+            if self.max_requests is not None and self.attempts >= self.max_requests:
+                raise EmbeddingError(f"request cap reached ({self.max_requests} requests this run); "
+                                     "nothing more was sent", kind="budget")
+            if self._last_start is not None:
+                self._wait(self.config.min_seconds_between_requests - (self._clock() - self._last_start))
+            self._last_start = self._clock()
+            self.attempts += 1
+            try:
+                return embedding(**kwargs)
+            except Exception as error:  # provider, network or auth failure: never partial results
+                failure = classify_error(error)
+            if not failure.retryable or attempt == self.config.max_retries:
+>               raise failure
+E               capstone.rag.embeddings.EmbeddingError: embedding request failed (APIConnectionError, HTTP 500): litellm.APIConnectionError: GeminiException - HTTPSConnectionPool(host='openaipublic.blob.core.windows.net', port=443): Max retries exceeded with url: /encodings/cl100k_base.tiktoken (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=9): Fa -> temporary provider or network error
+
+src\capstone\rag\embeddings.py:279: EmbeddingError
+---------------------------- Captured stdout call -----------------------------
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+1 failed, 333 passed in 86.00s (0:01:26)

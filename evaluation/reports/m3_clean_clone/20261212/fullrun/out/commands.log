@@ -1,0 +1,64 @@
+[2026-12-12 09:00:13] start: source [REDACTED_PATH]\PlantGuard-restore\applied-ai-capstone-starter at bcbe25e9e17d30c91a417dcc82083da4f5cc612e; commit bcbe25e9e17d30c91a417dcc82083da4f5cc612e
+[2026-12-12 09:00:13] STEP 01_clone: git clone --no-local --no-hardlinks [REDACTED_PATH]\PlantGuard-restore\applied-ai-capstone-starter [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo
+[2026-12-12 09:00:17] STEP 01_clone exit=0 seconds=4
+[2026-12-12 09:00:17] STEP 02_checkout: git -C [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo checkout --detach bcbe25e9e17d30c91a417dcc82083da4f5cc612e
+[2026-12-12 09:00:17] STEP 02_checkout exit=0 seconds=0
+[2026-12-12 09:00:18] STEP 03_venv: [REDACTED_PATH]\AppData\Local\Programs\Python\Python313\python.exe -m venv [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv
+[2026-12-12 09:00:36] STEP 03_venv exit=0 seconds=18
+[2026-12-12 09:00:36] STEP 04_pip_version: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -m pip --version
+[2026-12-12 09:00:36] STEP 04_pip_version exit=0 seconds=1
+[2026-12-12 09:00:36] STEP 05_pip_install_requirements: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -m pip install --disable-pip-version-check -r [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo\requirements.txt
+[2026-12-12 09:07:09] STEP 05_pip_install_requirements exit=0 seconds=392
+[2026-12-12 09:07:09] STEP 06_pip_install_project: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-deps -e [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo
+[2026-12-12 09:07:33] STEP 06_pip_install_project exit=0 seconds=24
+[2026-12-12 09:07:33] STEP 07_pip_check: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -m pip check
+[2026-12-12 09:07:36] STEP 07_pip_check exit=0 seconds=3
+[2026-12-12 09:07:38] STEP 08_import_isolation: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 -c "
+import os, sys, capstone, capstone.settings as s
+clone, source = (os.path.normcase(os.path.abspath(p)) for p in sys.argv[1:3])
+print(\"capstone\", capstone.__file__); print(\"PROJECT_ROOT\", s.PROJECT_ROOT); print(\"keys\", s.api_key_status())
+assert os.path.normcase(str(s.PROJECT_ROOT)) == clone, (s.PROJECT_ROOT, clone)
+assert os.path.normcase(capstone.__file__).startswith(os.path.join(clone, \"src\") + os.sep)
+assert all(v != \"SET\" for v in s.api_key_status().values())
+assert not os.path.exists(os.path.join(clone, \".env\"))
+src = os.path.join(source, \"src\")
+assert not any(os.path.normcase(os.path.abspath(p or \".\")) == src for p in sys.path), \"source src on sys.path\"
+print(\"source src on sys.path: False\")
+" [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\repo [REDACTED_PATH]\PlantGuard-restore\applied-ai-capstone-starter
+[2026-12-12 09:07:40] STEP 08_import_isolation exit=0 seconds=2
+[2026-12-12 09:07:40] STEP 09_seed_runtime: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/seed_runtime.py
+[2026-12-12 09:07:42] STEP 09_seed_runtime exit=0 seconds=2
+[2026-12-12 09:07:42] STEP 10_seed_runtime_check: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/seed_runtime.py --check
+[2026-12-12 09:07:43] STEP 10_seed_runtime_check exit=0 seconds=1
+[2026-12-12 09:07:43] STEP 11_memory_init: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py init
+[2026-12-12 09:07:45] STEP 11_memory_init exit=0 seconds=2
+[2026-12-12 09:07:45] STEP 12_memory_seed: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py seed
+[2026-12-12 09:07:47] STEP 12_memory_seed exit=0 seconds=2
+[2026-12-12 09:07:47] STEP 13_fingerprint: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 -c "
+import sys
+from capstone.memory.store import load_memory_config, MemoryStore
+from capstone.memory.seed import sources_sha256
+c = load_memory_config(); r = sources_sha256(c.mock_api_dir, c.loto_markdown)
+with MemoryStore(c.database_path) as st:
+    s = st.get_meta(\"plant_seed_sha256\"); n = st.conn.execute(\"select count(*) from memory_records\").fetchone()[0]
+print(\"recomputed\", r); print(\"stored\", s); print(\"records\", n)
+assert r == s == sys.argv[1] and n == int(sys.argv[2]), (r, s, n)
+" f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57 429
+[2026-12-12 09:07:49] STEP 13_fingerprint exit=0 seconds=2
+[2026-12-12 09:07:49] STEP 14_pytest_memory: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --junitxml=[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\memory_junit.xml tests\integration\test_agent_demo_clean_clone.py tests\integration\test_memory_agent_restart.py tests\integration\test_memory_evidence_outputs.py tests\integration\test_memory_live.py tests\integration\test_memory_p101_cross_process.py tests\integration\test_memory_restart.py tests\integration\test_memory_test_runner.py tests\unit\test_memory_agent.py tests\unit\test_memory_digest.py tests\unit\test_memory_evidence_export.py tests\unit\test_memory_long_term.py tests\unit\test_memory_phase4c_fixes.py tests\unit\test_memory_policy.py tests\unit\test_memory_runner_checks.py tests\unit\test_memory_seed.py tests\unit\test_memory_session.py tests\unit\test_memory_store.py tests\unit\test_memory_t5_t7_fixes.py tests\unit\test_memory_tools.py
+[2026-12-12 09:14:09] STEP 14_pytest_memory exit=0 seconds=380
+[2026-12-12 09:14:09] STEP 15_run1_init: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\admin_audit.jsonl init
+[2026-12-12 09:14:10] STEP 15_run1_init exit=0 seconds=1
+[2026-12-12 09:14:10] STEP 16_run1_seed: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\admin_audit.jsonl seed
+[2026-12-12 09:14:10] STEP 16_run1_seed exit=0 seconds=1
+[2026-12-12 09:14:10] STEP 17_run1_t1t9: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/run_memory_test.py --fake-model --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\report
+[2026-12-12 09:14:28] STEP 17_run1_t1t9 exit=0 seconds=18
+[2026-12-12 09:14:28] STEP 18_run2_init: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\admin_audit.jsonl init
+[2026-12-12 09:14:29] STEP 18_run2_init exit=0 seconds=1
+[2026-12-12 09:14:29] STEP 19_run2_seed: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\admin_audit.jsonl seed
+[2026-12-12 09:14:30] STEP 19_run2_seed exit=0 seconds=1
+[2026-12-12 09:14:30] STEP 20_run2_t1t9: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/run_memory_test.py --fake-model --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run2\report
+[2026-12-12 09:14:43] STEP 20_run2_t1t9 exit=0 seconds=13
+[2026-12-12 09:14:43] STEP 21_reset_t1t9: [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\venv\Scripts\python.exe -X utf8 scripts/run_memory_test.py --fake-model --reset-test-users --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3fullrun\work\out\run1\report_reset
+[2026-12-12 09:14:58] STEP 21_reset_t1t9 exit=0 seconds=15
+[2026-12-12 09:14:59] end: PASS; failed steps=[]

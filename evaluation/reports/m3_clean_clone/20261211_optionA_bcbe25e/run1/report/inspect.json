@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "namespace": "plant",
+      "kind": "episodic",
+      "status": "active",
+      "n": 400
+    },
+    {
+      "namespace": "plant",
+      "kind": "procedural",
+      "status": "active",
+      "n": 1
+    },
+    {
+      "namespace": "plant",
+      "kind": "semantic",
+      "status": "active",
+      "n": 28
+    },
+    {
+      "namespace": "user",
+      "kind": "episodic",
+      "status": "active",
+      "n": 6
+    },
+    {
+      "namespace": "user",
+      "kind": "procedural",
+      "status": "active",
+      "n": 1
+    },
+    {
+      "namespace": "user",
+      "kind": "semantic",
+      "status": "active",
+      "n": 3
+    },
+    {
+      "namespace": "user",
+      "kind": "semantic",
+      "status": "superseded",
+      "n": 1
+    }
+  ],
+  "users": 2,
+  "sessions": 5,
+  "session_messages": 68,
+  "procedure_steps": 9,
+  "procedure_triggers": 5,
+  "memory_changes": 441
+}

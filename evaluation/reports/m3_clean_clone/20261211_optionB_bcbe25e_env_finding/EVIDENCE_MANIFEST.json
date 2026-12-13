@@ -1,0 +1,497 @@
+{
+  "note": "Option B (original .venv with path guard) -- limited subset documenting the .env isolation finding. NOT an isolated clean-clone pass. The other files of the run are listed under 'excluded' and kept in the archive outside the repository.",
+  "hash_rules": "sha256_raw = bytes as produced on Windows (mostly CRLF); sha256_lf = the same bytes with CRLF converted to LF, which is what Git stores (.gitattributes text=auto eol=lf). Files without a 'modified' entry are byte-identical copies of the source. For files with a 'modified' entry, sha256_raw/sha256_lf are of the original file (kept in the owner's archive outside the repository) and committed_sha256_raw/committed_sha256_lf are of the redacted file in this folder.",
+  "files": [
+    {
+      "path": "guard_imports.jsonl",
+      "bytes": 63959,
+      "sha256_raw": "4b5647110259e860922f99535249967b997d05aaa52d93c8cb9906af151f1c18",
+      "sha256_lf": "5b7277b88e3612f13ccd5325a03ca651462ff3e69389bd90e192d1e30806f5ea",
+      "source": "M3cloneB/out/guard_imports.jsonl",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (410) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 63168,
+      "committed_sha256_raw": "1ffa0c8148dd36a9737e451aaaeba23f1674548ae7fbad1c40f3e69b23d1e894",
+      "committed_sha256_lf": "ce4e3bba6d1d8a4fb5ae04a4033037168854ff26033a65d83732149f9e70646b"
+    },
+    {
+      "path": "check_results_v1_original.json",
+      "bytes": 7572,
+      "sha256_raw": "ebec9cb77221c5c26604271207a62e735534d22328ad8c93cceb0f8330934e1e",
+      "sha256_lf": "890f59eb19658bda05403a3a7a4a58b6be74c3046c1cb871ef4719f7cc080781",
+      "source": "M3cloneB/out/check_results_v1_original.json",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (5) (2026-12-12); sha256_raw/sha256_lf above are of the original file; local user-profile paths replaced by [REDACTED_PATH] (5, second pass for double-escaped JSON paths) (2026-12-12)",
+      "committed_bytes": 7532,
+      "committed_sha256_raw": "e1d4e0a7520e44c71a31255098b2b5b8dba0d1c2a7c492580ac98116cde6d891",
+      "committed_sha256_lf": "9e34c5d665a1ad408706ea0da0f0edd4eea6e95218ea7a5733bbb28f42468e63"
+    },
+    {
+      "path": "check_results.json",
+      "bytes": 7445,
+      "sha256_raw": "aa75ee76a3f9b8a282798e9c76d7fceef6136480c0c2d6851af1a5d3be146ae9",
+      "sha256_lf": "f599b67c7f4749eeab5aa5c53872759dd92998c0064f8d8566b9b127182479c3",
+      "source": "M3cloneB/out/check_results.json",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (5) (2026-12-12); sha256_raw/sha256_lf above are of the original file; local user-profile paths replaced by [REDACTED_PATH] (5, second pass for double-escaped JSON paths) (2026-12-12)",
+      "committed_bytes": 7405,
+      "committed_sha256_raw": "b9ddf5ade153d7d6fdea11c3135fb51ea49bcb26dd85e554fd84991654d53b43",
+      "committed_sha256_lf": "6b13eefafa9bef7a8beea4d6b18ac70e77ab0f90d7c8645db397c56dc5230444"
+    },
+    {
+      "path": "steps/17_checks.out",
+      "bytes": 3817,
+      "sha256_raw": "073313bc2ba5bfd5f23c115db0ab7a6cc6377b842f8213f556b1e4369d20ecf8",
+      "sha256_lf": "36e3f2bb99ce9074a1e4dddf9a7cc281014914071c87fbdda327ca2e9a329ac1",
+      "source": "M3cloneB/out/steps/17_checks.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (5) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 3807,
+      "committed_sha256_raw": "936a4709a9122bc65b789634f3636382c34c695afe307d3198a3f6c2182416a7",
+      "committed_sha256_lf": "dc02533de9688262fc5b7c606253e4ef757799c5aac018d5b3de16bfb886c59f"
+    },
+    {
+      "path": "steps/03_import_isolation.out",
+      "bytes": 290,
+      "sha256_raw": "de55553a04a861ca3438910ee2e5699507ec7fca18f6437254211465547f32b4",
+      "sha256_lf": "933b3fad41041536a0c4c92f49e4fc825229286cb876259e756400dd9d2bca90",
+      "source": "M3cloneB/out/steps/03_import_isolation.out",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (2) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 290,
+      "committed_sha256_raw": "83119d23d9c0b48955c7c8dd1e9a2b111ae95ab6042b49b4cfdffa5f8b6b7cf3",
+      "committed_sha256_lf": "3c0093b8c4160b0e8013e010a88e2e7c3e91ae9a2ab82e2fa44a4c8b27861485"
+    },
+    {
+      "path": "steps/09_pytest_memory.out",
+      "bytes": 371,
+      "sha256_raw": "f743e48062f943c01098b4b05b1a8579e75e7903c1751ab3445f1a8b203864ea",
+      "sha256_lf": "329898bb0afd29afe145233324bfc311149748b98eb9b81c76ddee6a407b0ba7",
+      "source": "M3cloneB/out/steps/09_pytest_memory.out"
+    },
+    {
+      "path": "commands.log",
+      "bytes": 8039,
+      "sha256_raw": "7496194897556223dc6d997d80ac0686a2d0eb191c08be738a5aaee5c8672fbe",
+      "sha256_lf": "7496194897556223dc6d997d80ac0686a2d0eb191c08be738a5aaee5c8672fbe",
+      "source": "M3cloneB/out/commands.log",
+      "modified": "local user-profile paths replaced by [REDACTED_PATH] (37) (2026-12-12); sha256_raw/sha256_lf above are of the original file",
+      "committed_bytes": 8039,
+      "committed_sha256_raw": "46365c55d21c8bdd7cd81a4c7eda3bf082602fb9e9e0f1c57b90ba3994664570",
+      "committed_sha256_lf": "46365c55d21c8bdd7cd81a4c7eda3bf082602fb9e9e0f1c57b90ba3994664570"
+    },
+    {
+      "path": "original_after.txt",
+      "bytes": 171,
+      "sha256_raw": "fe0722173642d74312be88805d79cac33844bb60fd23fb2437456f231866355e",
+      "sha256_lf": "fe0722173642d74312be88805d79cac33844bb60fd23fb2437456f231866355e",
+      "source": "M3cloneB/out/original_after.txt"
+    },
+    {
+      "path": "clone_head.txt",
+      "bytes": 41,
+      "sha256_raw": "c05badd2a1ab7516209cbb1eeea26b92e5a6c0f37014cc787fed643057ea0f74",
+      "sha256_lf": "c05badd2a1ab7516209cbb1eeea26b92e5a6c0f37014cc787fed643057ea0f74",
+      "source": "M3cloneB/out/clone_head.txt"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "clone_presence.txt",
+      "bytes": 148,
+      "sha256_raw": "0e006a9ec3bbf3ff1abee3b3070dd68d3dff43ffa208f90bf8b2e80a687e98dd"
+    },
+    {
+      "path": "clone_status_after.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "clone_status_initial.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "clone_toplevel.txt",
+      "bytes": 274,
+      "sha256_raw": "4891f57f9491aa0f40c46e8ec197c197f6d22314480e8362f0c36d4cbb36cbc9"
+    },
+    {
+      "path": "memory_junit.xml",
+      "bytes": 35615,
+      "sha256_raw": "58184e65a5ae722d43770c446196b5e1d6f3d83705cbed1acef362b34277ba8f"
+    },
+    {
+      "path": "orig_staged_before.txt",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "orig_status_before.txt",
+      "bytes": 954,
+      "sha256_raw": "337fcaf25462868f3c390fc6aa80b97f2f5251e80138d9263f804f89c2c3c1a5"
+    },
+    {
+      "path": "orig_unstaged_before.sha",
+      "bytes": 68,
+      "sha256_raw": "9b4f2a641afd19005c5b94e2e09f0dbec792c6f8a9ddcee969120ff693b87c92"
+    },
+    {
+      "path": "pins_vs_installed.diff",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "pip_freeze.txt",
+      "bytes": 1937,
+      "sha256_raw": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21"
+    },
+    {
+      "path": "python_version.txt",
+      "bytes": 16,
+      "sha256_raw": "f133aa4c375d22e9226cb4ee8a71740d78c77f15c82b7842a0b93e594eed1884"
+    },
+    {
+      "path": "requirement_pins.txt",
+      "bytes": 1937,
+      "sha256_raw": "6491f5b792dfd9ae64af83a749b9f9cdc34cafecbb1294d9a070f955c6577f21"
+    },
+    {
+      "path": "run1/admin_audit.jsonl",
+      "bytes": 177,
+      "sha256_raw": "f4a9ee0d6449409c93769b002b1f5f3d1fce15029bf0b49407168d4f6225d69c"
+    },
+    {
+      "path": "run1/memory.sqlite3",
+      "bytes": 798720,
+      "sha256_raw": "03670d062e47bdcd7bc2d99a19d46031b9362533288c558cc95919cec84c1234"
+    },
+    {
+      "path": "run1/report/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "b516c3ca983385cc916be9d526b3adc956b353da4498f4f06a11aca7055c45a2"
+    },
+    {
+      "path": "run1/report/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "b39a4ee380afac61ac1cfba5807f9177d0ad4860e6212d305ff792c9d1c3690b"
+    },
+    {
+      "path": "run1/report/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "3397393e9df8df4a2e1e7f92e1b4ff254b4b61f0c8709e74dd7dec5405e889dd"
+    },
+    {
+      "path": "run1/report/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "71a6f5612ba2bdfb1cb079983186fc70fed6132337edad9b87ff29e9599160d8"
+    },
+    {
+      "path": "run1/report/state.json",
+      "bytes": 573,
+      "sha256_raw": "1adbafa2c0fb84f7137b61d1c0c7372bf33a5baddc0d14658cb1faf35df133ce"
+    },
+    {
+      "path": "run1/report/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367"
+    },
+    {
+      "path": "run1/report/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "56d05c5d08cf41e5b5a67a810be559961533a8b89777242435cf1716360c9827"
+    },
+    {
+      "path": "run1/report/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa"
+    },
+    {
+      "path": "run1/report/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "6347cad96538e34edfffa90e489b6905f5f7f49fd35fdb1210ef0520285416d5"
+    },
+    {
+      "path": "run1/report/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3"
+    },
+    {
+      "path": "run1/report_reset/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "44ed3d85ad289f01174725e1193f1313b1c98cd1b04878aafe5bef8b1528bcf4"
+    },
+    {
+      "path": "run1/report_reset/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "876cbe158849a8a7dfc982b9eaa26aab480f743ba74aa9a5e9d2e3106da318a0"
+    },
+    {
+      "path": "run1/report_reset/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "a2f8dce4c0c5572ffaf18e0f600f8d79caca246d7ce9bf0a39a0c1c2e4d30374"
+    },
+    {
+      "path": "run1/report_reset/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "7938a718db9a3e4bfc0209ebf9ef94eaf407144ae481f2cc176169a3eeca126b"
+    },
+    {
+      "path": "run1/report_reset/state.json",
+      "bytes": 573,
+      "sha256_raw": "db763f383e1b952f654d11e00d41e79c3ce22fa4df957d0eebe468ea39136d89"
+    },
+    {
+      "path": "run1/report_reset/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367"
+    },
+    {
+      "path": "run1/report_reset/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "e49b4b085caea600d2fb662c18fb38e6bb86d44df88696cb4f0d2a2203eb918d"
+    },
+    {
+      "path": "run1/report_reset/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa"
+    },
+    {
+      "path": "run1/report_reset/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "7bf83f7e922d1bf65351628d862c3204a94cf5352511ca2edd4a361ca016e3cb"
+    },
+    {
+      "path": "run1/report_reset/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3"
+    },
+    {
+      "path": "run2/admin_audit.jsonl",
+      "bytes": 177,
+      "sha256_raw": "395800590ab1985f0b5e26905889c5089a2571f3e8f5d09d3e511b138442ec6f"
+    },
+    {
+      "path": "run2/memory.sqlite3",
+      "bytes": 815104,
+      "sha256_raw": "461d9791d44f4709227277791e9144d4d2e0275d17d5251b95196a2f3c9cc4df"
+    },
+    {
+      "path": "run2/report/agent_audit.jsonl",
+      "bytes": 19138,
+      "sha256_raw": "9c0695698693d641ff2c07083b7c20f5350aab61a292670d485aad95bb9b7121"
+    },
+    {
+      "path": "run2/report/inspect.json",
+      "bytes": 978,
+      "sha256_raw": "b39a4ee380afac61ac1cfba5807f9177d0ad4860e6212d305ff792c9d1c3690b"
+    },
+    {
+      "path": "run2/report/manifest.json",
+      "bytes": 1985,
+      "sha256_raw": "661cfa4f5546e65e70e26c3b82fd18ed75c9614f343747c9c731e6521a4e5a9b"
+    },
+    {
+      "path": "run2/report/memory_audit.jsonl",
+      "bytes": 13159,
+      "sha256_raw": "dc6f1fe88d2bba762ebe13e99b05194004881ac4f4d8d8dd7426d26f6cf463ac"
+    },
+    {
+      "path": "run2/report/state.json",
+      "bytes": 573,
+      "sha256_raw": "2cae4cf1a3c514f8f76d6453bedf79657c04fb8e07ac41fd16763a35a72be683"
+    },
+    {
+      "path": "run2/report/store_export.json",
+      "bytes": 14114,
+      "sha256_raw": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367"
+    },
+    {
+      "path": "run2/report/summary.md",
+      "bytes": 1728,
+      "sha256_raw": "a622a95c72b84b1611a702260d148543b60f9d2bd67d26a5abba901f21ff952a"
+    },
+    {
+      "path": "run2/report/transcript.jsonl",
+      "bytes": 34369,
+      "sha256_raw": "57f45010a15e33283a6dc82abc3d43baf5ab01888337ca90613151611f3f78fa"
+    },
+    {
+      "path": "run2/report/transcript.md",
+      "bytes": 27932,
+      "sha256_raw": "4bb2bae18c8e7642768c42226cd6e835b5de953d21dc67203845edb735a71f1a"
+    },
+    {
+      "path": "run2/report/verdicts.json",
+      "bytes": 3566,
+      "sha256_raw": "f05ecdea44c747f422bb3146028a72021e04bc7346838df26ad8bc9b3fc286e3"
+    },
+    {
+      "path": "steps/01_clone.err",
+      "bytes": 100,
+      "sha256_raw": "54e3a391d168a0e5aa4ff43c01b229bcad332fe8e3f920a5b88a6e274059324a"
+    },
+    {
+      "path": "steps/01_clone.out",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/02_checkout.err",
+      "bytes": 85,
+      "sha256_raw": "fb12fd3e47070a93946fd841543c80ef319412f41b932773c162aca65ff2791e"
+    },
+    {
+      "path": "steps/02_checkout.out",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/03_import_isolation.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/04_seed_runtime.err",
+      "bytes": 192,
+      "sha256_raw": "1f46e1959b4b3d0508af3c1b0577fa390aa76536d8c7a2c40373e4154b54a571"
+    },
+    {
+      "path": "steps/04_seed_runtime.out",
+      "bytes": 437,
+      "sha256_raw": "144a219a337d785cf9d97ce6681bd0fb47549b1920f3a28d5e70cd891661e179"
+    },
+    {
+      "path": "steps/05_seed_runtime_check.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/05_seed_runtime_check.out",
+      "bytes": 127,
+      "sha256_raw": "52436783f2d41b2a0dd921c4b145d49c1959464ffb3f07a25f01f86991000914"
+    },
+    {
+      "path": "steps/06_memory_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/06_memory_init.out",
+      "bytes": 64,
+      "sha256_raw": "9340636cef2aa6c8f514cf75ba70a0471976f49b1d06e8c29306bff6747ce23c"
+    },
+    {
+      "path": "steps/07_memory_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/07_memory_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91"
+    },
+    {
+      "path": "steps/08_fingerprint.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/08_fingerprint.out",
+      "bytes": 290,
+      "sha256_raw": "bff3cd003641d3c86a2241e78a53d35cc483bcca9771c617e85161e5a7aa5f65"
+    },
+    {
+      "path": "steps/09_pytest_memory.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/10_run1_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/10_run1_init.out",
+      "bytes": 53,
+      "sha256_raw": "694034fe8be2aee082ea7e3bf46c44fc3b342986a71b8f544f4dc74d4f60b879"
+    },
+    {
+      "path": "steps/11_run1_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/11_run1_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91"
+    },
+    {
+      "path": "steps/12_run1_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/12_run1_t1t9.out",
+      "bytes": 1997,
+      "sha256_raw": "5a077beea594ec047f39a7cece396dccddf215310a92e3ab8a4b9c381324fa3d"
+    },
+    {
+      "path": "steps/13_run2_init.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/13_run2_init.out",
+      "bytes": 53,
+      "sha256_raw": "694034fe8be2aee082ea7e3bf46c44fc3b342986a71b8f544f4dc74d4f60b879"
+    },
+    {
+      "path": "steps/14_run2_seed.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/14_run2_seed.out",
+      "bytes": 137,
+      "sha256_raw": "edfadd169b220f14cffdd7683a118b5cb9a4a085e0188e05b8fd15631efced91"
+    },
+    {
+      "path": "steps/15_run2_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/15_run2_t1t9.out",
+      "bytes": 1997,
+      "sha256_raw": "5a077beea594ec047f39a7cece396dccddf215310a92e3ab8a4b9c381324fa3d"
+    },
+    {
+      "path": "steps/16_reset_t1t9.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/16_reset_t1t9.out",
+      "bytes": 2004,
+      "sha256_raw": "259cd6fd2a89bfff6496f9ee81be8d22d24f640dff8e342b6f777911d617d48e"
+    },
+    {
+      "path": "steps/17_checks.err",
+      "bytes": 0,
+      "sha256_raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "steps/tables_vs_checksums.out",
+      "bytes": 677,
+      "sha256_raw": "f44fdad1fec90ba1703525e8dfcfd14f11ac54bd745282dbf917036a568d8891"
+    }
+  ],
+  "redaction": {
+    "date": "2026-12-12",
+    "rules": [
+      "local user-profile paths (<drive>:\\Users\\<name>, /<drive>/Users/<name>, plain, JSON-escaped and multiply escaped, and pytest's per-user temp folder pytest-of-<name>) -> [REDACTED_PATH]",
+      "synthetic key-shaped test values -> [REDACTED_SYNTHETIC_KEY]",
+      "machine hostname -> [REDACTED_HOST] (the JUnit hostname attribute was already REDACTED on 2026-12-11)"
+    ],
+    "totals": {
+      "user_path": 474
+    },
+    "files_modified": 6
+  }
+}

@@ -1,0 +1,15 @@
+!! runtime/mock_api/asset_classes.json
+!! runtime/mock_api/asset_criticality.json
+!! runtime/mock_api/assets.json
+!! runtime/mock_api/criticality_matrix.json
+!! runtime/mock_api/inventory.json
+!! runtime/mock_api/part_suppliers.json
+!! runtime/mock_api/purchase_orders.json
+!! runtime/mock_api/seed_manifest.json
+!! runtime/mock_api/suppliers.json
+!! runtime/mock_api/technician_calendar.json
+!! runtime/mock_api/technicians.json
+!! runtime/mock_api/telemetry.json
+!! runtime/mock_api/telemetry_pressure.json
+!! runtime/mock_api/work_order_details.json
+!! runtime/mock_api/work_orders.json

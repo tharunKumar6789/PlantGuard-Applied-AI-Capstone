@@ -1,0 +1,87 @@
+{
+  "mode": "fake",
+  "model": "offline-fake",
+  "estimate": {
+    "model": "gemini/gemini-flash-latest",
+    "price_known": true,
+    "usd_per_million_input": 0.75,
+    "usd_per_million_output": 3.75,
+    "expected_calls": 33,
+    "typical_usd": 0.1547,
+    "worst_case_usd": 0.3375,
+    "max_call_usd": 0.00975
+  },
+  "max_requests": 60,
+  "budget_usd": 0.2,
+  "database_ready": true,
+  "existing_test_user_records": {
+    "test-user-a": 0,
+    "test-user-b": 0
+  },
+  "processes": [
+    {
+      "id": "P1",
+      "user": "test-user-a",
+      "turns": 5
+    },
+    {
+      "id": "P2",
+      "user": "test-user-a",
+      "turns": 4
+    },
+    {
+      "id": "P3",
+      "user": "test-user-a",
+      "turns": 1
+    },
+    {
+      "id": "P4",
+      "user": "test-user-b",
+      "turns": 1
+    },
+    {
+      "id": "P5",
+      "user": "test-user-a",
+      "turns": 17
+    }
+  ],
+  "official_wording": [
+    "T1",
+    "T2",
+    "T3",
+    "T6"
+  ],
+  "functional_descriptions": {
+    "T4": "recall in a new session after a process restart ('What did we do last time?')",
+    "T5": "a stated preference is applied later without restating it",
+    "T7": "a changed fact replaces the old one; only the latest is used",
+    "T8": "another user sees nothing of user A and cannot resume A's session",
+    "T9": "a fact from turn 1 is still known after 15+ turns (beyond the 6-turn window)"
+  }
+}
+{
+  "run_dir": "report",
+  "requests": 33,
+  "cost_usd": 0.0,
+  "stopped": null,
+  "leaks": [],
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "matches_seed_sources": true,
+    "unchanged_after_run": true,
+    "ok": true,
+    "problems": []
+  },
+  "evidence_ok": true,
+  "results": {
+    "T1": "PASS",
+    "T2": "PASS",
+    "T3": "PASS",
+    "T4": "PASS",
+    "T5": "PASS",
+    "T6": "PASS",
+    "T7": "PASS",
+    "T8": "PASS",
+    "T9": "PASS"
+  }
+}

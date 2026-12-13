@@ -1,0 +1,6 @@
+absent: .env
+present: runtime/mock_api
+present: runtime/memory
+absent: runtime/qdrant
+absent: .venv
+present: data/processed/plantguard/chunks.jsonl

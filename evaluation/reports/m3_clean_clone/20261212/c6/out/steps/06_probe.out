@@ -1,0 +1,37 @@
+PASS capstone_imported_from_clone  [[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\repo\src\capstone\__init__.py]
+PASS project_root_is_clone  [[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\repo]
+PASS config_points_into_clone  [[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3c6\work\repo\data\processed\plantguard\chunks.jsonl]
+PASS chunk_count_135  [135]
+PASS chunk_ids_unique  [135 unique of 135]
+PASS chunk_ids_prefixed_by_doc_id
+PASS source_ids_present  [['alarm-response', 'lockout-tagout', 'maintenance-planning', 'manual-air-comp', 'manual-chiller', 'manual-cnc-mill', 'manual-conv-belt', 'manual-hyd-press', 'manual-ind-oven', 'manual-pump-cent', 'manual-robot-weld', 'permit-to-work', 'spares-procurement']]
+PASS source_files_exist_in_clone  [all present]
+PASS titles_and_categories_present
+PASS page_references_present  [135/135]
+PASS asset_metadata_present  [85 asset-specific chunks over 8 classes; applies_to {'general': 50, 'asset_class': 85}]
+PASS ingestion_report_clean
+PASS index_points_135  [{'collection': 'plantguard_corpus', 'created': True, 'points': 135, 'embedded': 135, 'reused': 0, 'removed': 0, 'requests': 2, 'input_tokens': 0, 'cost_usd': 0.0}]
+PASS vectors_768_dimensions  [[768]]
+PASS point_ids_derived_from_chunk_ids
+PASS point_ids_stable_across_builds
+PASS payload_fields_present  [['applies_to', 'asset_code', 'asset_tags', 'category', 'chunk_id', 'corpus_sha256', 'doc_id', 'doc_ref', 'embedding_dim', 'embedding_model', 'page_end', 'page_start', 'source_id', 'source_path', 'text', 'title']]
+PASS payloads_match_chunks  [0 mismatches]
+PASS fake_embedder_only  [['fake/hashed-bag-of-words']]
+PASS hybrid_top3::lockout-tagout  [rank 2]
+PASS hits_carry_source_refs::lockout-tagout
+PASS hybrid_top3::manual-pump-cent  [rank 1]
+PASS hits_carry_source_refs::manual-pump-cent
+PASS asset_filter_only_class_or_general::PUMP-CENT  [[(None, 'general')]]
+PASS hybrid_top3::manual-hyd-press  [rank 1]
+PASS hits_carry_source_refs::manual-hyd-press
+PASS asset_filter_only_class_or_general::HYD-PRESS  [[('HYD-PRESS', 'asset_class'), (None, 'general')]]
+PASS hybrid_top3::manual-chiller  [rank 1]
+PASS hits_carry_source_refs::manual-chiller
+PASS asset_filter_only_class_or_general::CHILLER  [[('CHILLER', 'asset_class'), (None, 'general')]]
+PASS hybrid_top3::permit-to-work  [rank 1]
+PASS hits_carry_source_refs::permit-to-work
+PASS hybrid_top3::spares-procurement  [rank 1]
+PASS hits_carry_source_refs::spares-procurement
+PASS hybrid_uses_dense_and_lexical  [['dense', 'lexical']]
+PASS no_litellm_model_or_embedding_calls  [{}]
+OVERALL: PASS

@@ -1,0 +1,20 @@
+{
+  "run_id": "20261211T154426Z_offline-fake",
+  "max_requests": 60,
+  "budget_usd": 0.2,
+  "delay": 0.0,
+  "requests": 33,
+  "cost_usd": 0.0,
+  "prompt_tokens": 33000,
+  "output_tokens": 660,
+  "stopped": null,
+  "sessions": {
+    "P1": "257d74f7-c4a2-4ca4-aeb8-df7177aa1874",
+    "P2": "0de5bd93-4853-4599-b960-3044ae7d7433",
+    "P3": "8c71c5d8-9bcd-45ec-af76-20f33b2ff175",
+    "P4": "00ab67e1-a4ce-4de6-ade0-33fddecd04e8",
+    "P5": "88dfbd50-51de-4e07-985e-ac509e864edd"
+  },
+  "last_call_at": 1797003871.770716,
+  "isolation_probe": "not_owner"
+}

@@ -1,0 +1,9 @@
+01_clone exit=0
+02_checkout exit=0
+03_seed_runtime exit=0
+04_pytest_a1 exit=0
+05_converse exit=0
+06_recall_positive exit=0
+07_recall_negative exit=0
+08_recall_newsession exit=0
+DONE failed_steps=0

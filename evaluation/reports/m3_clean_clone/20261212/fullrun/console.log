@@ -1,0 +1,79 @@
+01_clone exit=0
+02_checkout exit=0
+03_venv exit=0
+04_pip_version exit=0
+05_pip_install_requirements exit=0
+06_pip_install_project exit=0
+07_pip_check exit=0
+08_import_isolation exit=0
+09_seed_runtime exit=0
+10_seed_runtime_check exit=0
+11_memory_init exit=0
+12_memory_seed exit=0
+13_fingerprint exit=0
+14_pytest_memory exit=0
+15_run1_init exit=0
+16_run1_seed exit=0
+17_run1_t1t9 exit=0
+18_run2_init exit=0
+19_run2_seed exit=0
+20_run2_t1t9 exit=0
+21_reset_t1t9 exit=0
+PASS run1.files  [10 files]
+PASS run1.manifest  [mode=fake model=offline-fake requests=33 cost=0.0]
+PASS run1.seed_fingerprint  [f5832f1739f81032]
+PASS run1.code_hashes_are_clone_files  [6 files]
+PASS run1.T1-T9  [{'T1': 'PASS', 'T2': 'PASS', 'T3': 'PASS', 'T4': 'PASS', 'T5': 'PASS', 'T6': 'PASS', 'T7': 'PASS', 'T8': 'PASS', 'T9': 'PASS'}]
+PASS run1.budget_and_errors
+PASS run1.summary_no_evidence_failure
+PASS run1.five_processes  [not_owner]
+PASS run1.isolation  [{'test-user-a': {'active': 9, 'superseded': 1}, 'test-user-b': {'active': 1}}]
+PASS run1.changed_fact  ['P-101 criticality: critical asset' -> 'P-101 criticality: standby asset']
+PASS run1.episodic_semantic_records  [7 distinct records]
+PASS run1.procedural  [user 3 steps; plant 6 steps]
+PASS run1.plant_counts  [429]
+PASS run1.transcript  [28 turns]
+PASS run1.summarisation_digest  [[turn 1] digest in 11 of 17 T9 turns]
+PASS run1.leak_scan  [clean]
+PASS run2.files  [10 files]
+PASS run2.manifest  [mode=fake model=offline-fake requests=33 cost=0.0]
+PASS run2.seed_fingerprint  [f5832f1739f81032]
+PASS run2.code_hashes_are_clone_files  [6 files]
+PASS run2.T1-T9  [{'T1': 'PASS', 'T2': 'PASS', 'T3': 'PASS', 'T4': 'PASS', 'T5': 'PASS', 'T6': 'PASS', 'T7': 'PASS', 'T8': 'PASS', 'T9': 'PASS'}]
+PASS run2.budget_and_errors
+PASS run2.summary_no_evidence_failure
+PASS run2.five_processes  [not_owner]
+PASS run2.isolation  [{'test-user-a': {'active': 9, 'superseded': 1}, 'test-user-b': {'active': 1}}]
+PASS run2.changed_fact  ['P-101 criticality: critical asset' -> 'P-101 criticality: standby asset']
+PASS run2.episodic_semantic_records  [7 distinct records]
+PASS run2.procedural  [user 3 steps; plant 6 steps]
+PASS run2.plant_counts  [429]
+PASS run2.transcript  [28 turns]
+PASS run2.summarisation_digest  [[turn 1] digest in 11 of 17 T9 turns]
+PASS run2.leak_scan  [clean]
+PASS reset.files  [10 files]
+PASS reset.manifest  [mode=fake model=offline-fake requests=33 cost=0.0]
+PASS reset.seed_fingerprint  [f5832f1739f81032]
+PASS reset.code_hashes_are_clone_files  [6 files]
+PASS reset.T1-T9  [{'T1': 'PASS', 'T2': 'PASS', 'T3': 'PASS', 'T4': 'PASS', 'T5': 'PASS', 'T6': 'PASS', 'T7': 'PASS', 'T8': 'PASS', 'T9': 'PASS'}]
+PASS reset.budget_and_errors
+PASS reset.summary_no_evidence_failure
+PASS reset.five_processes  [not_owner]
+PASS reset.isolation  [{'test-user-a': {'active': 9, 'superseded': 1}, 'test-user-b': {'active': 1}}]
+PASS reset.changed_fact  ['P-101 criticality: critical asset' -> 'P-101 criticality: standby asset']
+PASS reset.episodic_semantic_records  [7 distinct records]
+PASS reset.procedural  [user 3 steps; plant 6 steps]
+PASS reset.plant_counts  [429]
+PASS reset.transcript  [28 turns]
+PASS reset.summarisation_digest  [[turn 1] digest in 11 of 17 T9 turns]
+PASS reset.leak_scan  [clean]
+PASS exports_identical_across_runs  [{'run1': '37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e', 'run2': '37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e', 'reset': '37c0ac6d4a7f5fff2cf5eed862ef928465d587c1cc20b207e78f6314cba2f19e'}]
+PASS export_equals_recorded_evidence_lf  [37c0ac6d4a7f5fff]
+PASS run1_run2_identical_verdicts
+PASS committed_live_evidence_intact  [10/10]
+PASS pytest_memory_suite  [{'tests': 254, 'failures': 0, 'errors': 0, 'skipped': 0}]
+PASS import_isolation  [126 processes, 126 imported capstone]
+PASS no_access_to_source_repository  [0 violations in 126 processes]
+PASS source_repository_unchanged  [bcbe25e9e17d30c91a417dcc82083da4f5cc612e]
+PASS all_steps_exit_0  [21 steps]
+OVERALL: PASS

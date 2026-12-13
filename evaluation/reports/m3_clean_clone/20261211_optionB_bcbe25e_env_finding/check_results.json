@@ -1,0 +1,274 @@
+{
+  "label": "Option B",
+  "ok": false,
+  "problems": [
+    "no_access_to_original_repository: ['open:[REDACTED_PATH]\\\\PlantGuard-restore\\\\applied-ai-capstone-starter\\\\.env', 'open:[REDACTED_PATH]\\\\PlantGuard-restore\\\\applied-ai-capstone-starter\\\\.env', 'open:[REDACTED_PATH]\\\\PlantGuard-restore\\\\applied-ai-capstone-starter\\\\.env', 'open:[REDACTED_PATH]\\\\PlantGuard-restore\\\\applied-ai-capstone-starter\\\\.env', 'open:[REDACTED_PATH]\\\\PlantGuard-restore\\\\applied-ai-capstone-starter\\\\.env']"
+  ],
+  "checks": {
+    "run1.files": {
+      "ok": true,
+      "detail": "10 files"
+    },
+    "run1.manifest": {
+      "ok": true,
+      "detail": "mode=fake model=offline-fake req=33 cost=0.0"
+    },
+    "run1.seed_fingerprint": {
+      "ok": true,
+      "detail": "f5832f1739f81032"
+    },
+    "run1.code_hashes_are_clone_files": {
+      "ok": true,
+      "detail": "6 files"
+    },
+    "run1.T1-T9": {
+      "ok": true,
+      "detail": {
+        "T1": "PASS",
+        "T2": "PASS",
+        "T3": "PASS",
+        "T4": "PASS",
+        "T5": "PASS",
+        "T6": "PASS",
+        "T7": "PASS",
+        "T8": "PASS",
+        "T9": "PASS"
+      }
+    },
+    "run1.budget_and_errors": {
+      "ok": true,
+      "detail": ""
+    },
+    "run1.summary_no_evidence_failure": {
+      "ok": true,
+      "detail": ""
+    },
+    "run1.five_processes": {
+      "ok": true,
+      "detail": "not_owner"
+    },
+    "run1.isolation": {
+      "ok": true,
+      "detail": "{\"test-user-a\": {\"active\": 9, \"superseded\": 1}, \"test-user-b\": {\"active\": 1}}"
+    },
+    "run1.changed_fact": {
+      "ok": true,
+      "detail": "'P-101 criticality: critical asset' -> 'P-101 criticality: standby asset'"
+    },
+    "run1.episodic_semantic_records": {
+      "ok": true,
+      "detail": "7 distinct records"
+    },
+    "run1.procedural": {
+      "ok": true,
+      "detail": "user 3 steps; plant 6 steps"
+    },
+    "run1.plant_counts": {
+      "ok": true,
+      "detail": "429"
+    },
+    "run1.transcript": {
+      "ok": true,
+      "detail": "28 turns"
+    },
+    "run1.summarisation_digest": {
+      "ok": true,
+      "detail": "[turn 1] digest in 11 of 17 T9 turns"
+    },
+    "run1.leak_scan": {
+      "ok": true,
+      "detail": "clean"
+    },
+    "run2.files": {
+      "ok": true,
+      "detail": "10 files"
+    },
+    "run2.manifest": {
+      "ok": true,
+      "detail": "mode=fake model=offline-fake req=33 cost=0.0"
+    },
+    "run2.seed_fingerprint": {
+      "ok": true,
+      "detail": "f5832f1739f81032"
+    },
+    "run2.code_hashes_are_clone_files": {
+      "ok": true,
+      "detail": "6 files"
+    },
+    "run2.T1-T9": {
+      "ok": true,
+      "detail": {
+        "T1": "PASS",
+        "T2": "PASS",
+        "T3": "PASS",
+        "T4": "PASS",
+        "T5": "PASS",
+        "T6": "PASS",
+        "T7": "PASS",
+        "T8": "PASS",
+        "T9": "PASS"
+      }
+    },
+    "run2.budget_and_errors": {
+      "ok": true,
+      "detail": ""
+    },
+    "run2.summary_no_evidence_failure": {
+      "ok": true,
+      "detail": ""
+    },
+    "run2.five_processes": {
+      "ok": true,
+      "detail": "not_owner"
+    },
+    "run2.isolation": {
+      "ok": true,
+      "detail": "{\"test-user-a\": {\"active\": 9, \"superseded\": 1}, \"test-user-b\": {\"active\": 1}}"
+    },
+    "run2.changed_fact": {
+      "ok": true,
+      "detail": "'P-101 criticality: critical asset' -> 'P-101 criticality: standby asset'"
+    },
+    "run2.episodic_semantic_records": {
+      "ok": true,
+      "detail": "7 distinct records"
+    },
+    "run2.procedural": {
+      "ok": true,
+      "detail": "user 3 steps; plant 6 steps"
+    },
+    "run2.plant_counts": {
+      "ok": true,
+      "detail": "429"
+    },
+    "run2.transcript": {
+      "ok": true,
+      "detail": "28 turns"
+    },
+    "run2.summarisation_digest": {
+      "ok": true,
+      "detail": "[turn 1] digest in 11 of 17 T9 turns"
+    },
+    "run2.leak_scan": {
+      "ok": true,
+      "detail": "clean"
+    },
+    "reset.files": {
+      "ok": true,
+      "detail": "10 files"
+    },
+    "reset.manifest": {
+      "ok": true,
+      "detail": "mode=fake model=offline-fake req=33 cost=0.0"
+    },
+    "reset.seed_fingerprint": {
+      "ok": true,
+      "detail": "f5832f1739f81032"
+    },
+    "reset.code_hashes_are_clone_files": {
+      "ok": true,
+      "detail": "6 files"
+    },
+    "reset.T1-T9": {
+      "ok": true,
+      "detail": {
+        "T1": "PASS",
+        "T2": "PASS",
+        "T3": "PASS",
+        "T4": "PASS",
+        "T5": "PASS",
+        "T6": "PASS",
+        "T7": "PASS",
+        "T8": "PASS",
+        "T9": "PASS"
+      }
+    },
+    "reset.budget_and_errors": {
+      "ok": true,
+      "detail": ""
+    },
+    "reset.summary_no_evidence_failure": {
+      "ok": true,
+      "detail": ""
+    },
+    "reset.five_processes": {
+      "ok": true,
+      "detail": "not_owner"
+    },
+    "reset.isolation": {
+      "ok": true,
+      "detail": "{\"test-user-a\": {\"active\": 9, \"superseded\": 1}, \"test-user-b\": {\"active\": 1}}"
+    },
+    "reset.changed_fact": {
+      "ok": true,
+      "detail": "'P-101 criticality: critical asset' -> 'P-101 criticality: standby asset'"
+    },
+    "reset.episodic_semantic_records": {
+      "ok": true,
+      "detail": "7 distinct records"
+    },
+    "reset.procedural": {
+      "ok": true,
+      "detail": "user 3 steps; plant 6 steps"
+    },
+    "reset.plant_counts": {
+      "ok": true,
+      "detail": "429"
+    },
+    "reset.transcript": {
+      "ok": true,
+      "detail": "28 turns"
+    },
+    "reset.summarisation_digest": {
+      "ok": true,
+      "detail": "[turn 1] digest in 11 of 17 T9 turns"
+    },
+    "reset.leak_scan": {
+      "ok": true,
+      "detail": "clean"
+    },
+    "exports_identical_across_runs": {
+      "ok": true,
+      "detail": {
+        "run1": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367",
+        "run2": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367",
+        "reset": "b9277b58af82c380c556c42cde984132b682760a8affbdc7ce217bb440bb8367"
+      }
+    },
+    "export_equals_original_offline_export": {
+      "ok": true,
+      "detail": "b9277b58af82c380"
+    },
+    "run1_run2_identical_verdicts.json": {
+      "ok": true,
+      "detail": ""
+    },
+    "committed_live_evidence_intact": {
+      "ok": true,
+      "detail": "10/10"
+    },
+    "pytest_memory_suite": {
+      "ok": true,
+      "detail": {
+        "tests": 254,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "import_isolation": {
+      "ok": true,
+      "detail": "128 processes, 126 imported capstone"
+    },
+    "no_access_to_original_repository": {
+      "ok": false,
+      "detail": [
+        "open:[REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\.env",
+        "open:[REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\.env",
+        "open:[REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\.env",
+        "open:[REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\.env",
+        "open:[REDACTED_PATH]\\PlantGuard-restore\\applied-ai-capstone-starter\\.env"
+      ]
+    }
+  }
+}

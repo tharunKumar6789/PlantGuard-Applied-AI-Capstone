@@ -1,0 +1,52 @@
+[2026-12-11 21:00:29] option=B start; original HEAD bcbe25e9e17d30c91a417dcc82083da4f5cc612e
+[2026-12-11 21:00:29] STEP 01_clone: git clone --no-local --no-hardlinks [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3cloneB/repo
+[2026-12-11 21:00:31] STEP 01_clone exit=0 seconds=2
+[2026-12-11 21:00:31] STEP 02_checkout: git -C [REDACTED_PATH]/AppData/Local/Temp/claude/s/658832532397/scratchpad/M3cloneB/repo checkout --detach bcbe25e9e17d30c91a417dcc82083da4f5cc612e
+[2026-12-11 21:00:31] STEP 02_checkout exit=0 seconds=0
+[2026-12-11 21:00:32] tables_vs_checksums exit=0
+[2026-12-11 21:00:33] STEP 03_import_isolation: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 -c 
+import sys, os, capstone, capstone.settings as s
+from capstone.settings import api_key_status
+root = os.path.normcase(str(s.PROJECT_ROOT)); clone = os.path.normcase(r'[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\repo')
+print('capstone', capstone.__file__); print('PROJECT_ROOT', s.PROJECT_ROOT); print('keys', api_key_status()); print('model', s.get_settings().llm.model)
+assert root == clone, (root, clone)
+assert os.path.normcase(capstone.__file__).startswith(clone)
+assert all(v != 'SET' for v in api_key_status().values())
+assert not os.path.exists(os.path.join(clone, '.env'))
+print('sys.path has original src:', any(os.path.normcase(p).endswith(os.path.normcase(r'PlantGuard-restore\applied-ai-capstone-starter\src')) for p in sys.path))
+[2026-12-11 21:00:33] STEP 03_import_isolation exit=0 seconds=0
+[2026-12-11 21:00:33] STEP 04_seed_runtime: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/seed_runtime.py
+[2026-12-11 21:00:34] STEP 04_seed_runtime exit=0 seconds=0
+[2026-12-11 21:00:34] STEP 05_seed_runtime_check: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/seed_runtime.py --check
+[2026-12-11 21:00:35] STEP 05_seed_runtime_check exit=0 seconds=1
+[2026-12-11 21:00:35] STEP 06_memory_init: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py init
+[2026-12-11 21:00:37] STEP 06_memory_init exit=0 seconds=2
+[2026-12-11 21:00:37] STEP 07_memory_seed: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py seed
+[2026-12-11 21:00:38] STEP 07_memory_seed exit=0 seconds=1
+[2026-12-11 21:00:38] STEP 08_fingerprint: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 -c 
+from capstone.memory.store import load_memory_config, MemoryStore
+from capstone.memory.seed import sources_sha256
+c = load_memory_config(); r = sources_sha256(c.mock_api_dir, c.loto_markdown)
+with MemoryStore(c.database_path) as st: s = st.get_meta('plant_seed_sha256'); n = st.conn.execute('select count(*) from memory_records').fetchone()[0]
+print('db', c.database_path); print('recomputed', r); print('stored', s); print('records', n)
+assert r == s == 'f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57' and n == 429
+[2026-12-11 21:00:39] STEP 08_fingerprint exit=0 seconds=1
+[2026-12-11 21:00:39] STEP 09_pytest_memory: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider -rs --junitxml=[REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\memory_junit.xml tests/unit/test_memory_agent.py tests/unit/test_memory_digest.py tests/unit/test_memory_evidence_export.py tests/unit/test_memory_long_term.py tests/unit/test_memory_phase4c_fixes.py tests/unit/test_memory_policy.py tests/unit/test_memory_runner_checks.py tests/unit/test_memory_seed.py tests/unit/test_memory_session.py tests/unit/test_memory_store.py tests/unit/test_memory_t5_t7_fixes.py tests/unit/test_memory_tools.py tests/integration/test_memory_agent_restart.py tests/integration/test_memory_evidence_outputs.py tests/integration/test_memory_live.py tests/integration/test_memory_p101_cross_process.py tests/integration/test_memory_restart.py tests/integration/test_memory_test_runner.py tests/integration/test_agent_demo_clean_clone.py
+[2026-12-11 21:04:12] STEP 09_pytest_memory exit=0 seconds=213
+[2026-12-11 21:04:13] STEP 10_run1_init: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\admin_audit.jsonl init
+[2026-12-11 21:04:14] STEP 10_run1_init exit=0 seconds=0
+[2026-12-11 21:04:14] STEP 11_run1_seed: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\admin_audit.jsonl seed
+[2026-12-11 21:04:15] STEP 11_run1_seed exit=0 seconds=1
+[2026-12-11 21:04:15] STEP 12_run1_t1t9: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/run_memory_test.py --fake-model --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\report
+[2026-12-11 21:04:30] STEP 12_run1_t1t9 exit=0 seconds=15
+[2026-12-11 21:04:30] STEP 13_run2_init: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\admin_audit.jsonl init
+[2026-12-11 21:04:31] STEP 13_run2_init exit=0 seconds=1
+[2026-12-11 21:04:31] STEP 14_run2_seed: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/memory_admin.py --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\memory.sqlite3 --audit [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\admin_audit.jsonl seed
+[2026-12-11 21:04:32] STEP 14_run2_seed exit=0 seconds=1
+[2026-12-11 21:04:32] STEP 15_run2_t1t9: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/run_memory_test.py --fake-model --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run2\report
+[2026-12-11 21:04:47] STEP 15_run2_t1t9 exit=0 seconds=14
+[2026-12-11 21:04:47] STEP 16_reset_t1t9: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 scripts/run_memory_test.py --fake-model --reset-test-users --db [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\memory.sqlite3 --report-dir [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out\run1\report_reset
+[2026-12-11 21:05:02] STEP 16_reset_t1t9 exit=0 seconds=15
+[2026-12-11 21:05:03] STEP 17_checks: [REDACTED_PATH]/PlantGuard-restore/applied-ai-capstone-starter/.venv/Scripts/python.exe -X utf8 [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cc_tools\check_m3_clone.py [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\repo [REDACTED_PATH]\AppData\Local\Temp\claude\s\658832532397\scratchpad\M3cloneB\out Option B
+[2026-12-11 21:05:04] STEP 17_checks exit=0 seconds=0
+[2026-12-11 21:05:05] option=B end; failed steps=0
