@@ -1,0 +1,430 @@
+{
+  "ingestion": {
+    "pdfs": 13,
+    "status": {
+      "ok": 13
+    },
+    "pages": 106,
+    "page_status": {
+      "text": 106
+    },
+    "chunks": 78,
+    "metadata_completeness": {
+      "chunk_id": "78/78",
+      "doc_id": "78/78",
+      "source_path": "78/78",
+      "source_format_pdf": "78/78",
+      "page_start": "78/78",
+      "title": "78/78",
+      "doc_ref": "78/78",
+      "heading_path": "67/78",
+      "asset_code_on_manual_chunks": 48,
+      "manual_chunks": "48/78"
+    },
+    "identities": {
+      "data/plantguard/corpus/pdf/alarm-response.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "alarm-response",
+        "markdown_slug": "alarm-response",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-EM-412 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 6,
+        "chunks": 5,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/lockout-tagout.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "lockout-tagout",
+        "markdown_slug": "lockout-tagout",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-ME-014 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 8,
+        "chunks": 8,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/maintenance-planning.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "maintenance-planning",
+        "markdown_slug": "maintenance-planning",
+        "agreement": 0.995,
+        "reasons": [
+          "document ID VPW-SOP-MNT-008 matches",
+          "token agreement 0.9950"
+        ],
+        "pages": 8,
+        "chunks": 5,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-air-comp.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-air-comp",
+        "markdown_slug": "manual-air-comp",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-AIR-COMP-042 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 8,
+        "chunks": 5,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-chiller.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-chiller",
+        "markdown_slug": "manual-chiller",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-CH-014 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 10,
+        "chunks": 5,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-cnc-mill.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-cnc-mill",
+        "markdown_slug": "manual-cnc-mill",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-ENG-CNC-042 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 9,
+        "chunks": 6,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-conv-belt.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-conv-belt",
+        "markdown_slug": "manual-conv-belt",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-CONV-BELT-04 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 8,
+        "chunks": 6,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-hyd-press.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-hyd-press",
+        "markdown_slug": "manual-hyd-press",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-HYD-0400-REV04 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 8,
+        "chunks": 7,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-ind-oven.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-ind-oven",
+        "markdown_slug": "manual-ind-oven",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-IND-OVEN-042 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 9,
+        "chunks": 6,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-pump-cent.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-pump-cent",
+        "markdown_slug": "manual-pump-cent",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID SOP-MNT-PUMP-CENT-042 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 8,
+        "chunks": 6,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/manual-robot-weld.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "manual-robot-weld",
+        "markdown_slug": "manual-robot-weld",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-MCH-042 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 7,
+        "chunks": 7,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/permit-to-work.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "permit-to-work",
+        "markdown_slug": "permit-to-work",
+        "agreement": 1.0,
+        "reasons": [
+          "document ID VPW-SOP-ENG-PTW-004 matches",
+          "token agreement 1.0000"
+        ],
+        "pages": 10,
+        "chunks": 7,
+        "issues": [],
+        "error": null
+      },
+      "data/plantguard/corpus/pdf/spares-procurement.pdf": {
+        "status": "ok",
+        "kind": "copy",
+        "slug": "spares-procurement",
+        "markdown_slug": "spares-procurement",
+        "agreement": 0.9937,
+        "reasons": [
+          "document ID VPW-SOP-MNT-042 matches",
+          "token agreement 0.9937"
+        ],
+        "pages": 7,
+        "chunks": 5,
+        "issues": [],
+        "error": null
+      }
+    },
+    "chunk_set_sha256": "93fb85cbfb27866c74522e2d2787b0e3a7632bf0e1380f8552c5679e4e2fb020"
+  },
+  "traceability": {
+    "chunks": 78,
+    "pages_confirmed": 78,
+    "mismatches": []
+  },
+  "markdown_parity": {
+    "markdown_chunks": 135,
+    "found_in_pdf": 135,
+    "same_pages_as_m3_page_references": 135
+  },
+  "experimental_index": {
+    "collection": "plantguard_corpus_pdf",
+    "collections_in_folder": [
+      "plantguard_corpus_pdf"
+    ],
+    "points": 78,
+    "temporary_folder": true
+  },
+  "retrieval": {
+    "markdown": {
+      "correct_manual_first": "16/16",
+      "hit@5": "27/28",
+      "recall@8": 0.917
+    },
+    "pdf_only": {
+      "correct_manual_first": "16/16",
+      "hit@5": "26/28",
+      "recall@8": 0.887
+    },
+    "combined": {
+      "questions": 36,
+      "documents_in_both_formats": 0,
+      "pdf_copies_suppressed": 720,
+      "pdf_chunks_kept": 0
+    }
+  },
+  "answers_over_pdf_index": {
+    "statuses": {
+      "answered": 15,
+      "abstained": 12,
+      "refused": 9
+    },
+    "answers_citing_only_pdf_chunks": 15,
+    "answers_with_page_references": 15,
+    "answer_case_facts": {
+      "all": 8,
+      "none": 3,
+      "partial": 3
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "matching copy",
+      "status": "ok",
+      "page_status": {
+        "text": 2
+      },
+      "identity": "copy",
+      "slug": "syn-test-manual",
+      "chunks": 1,
+      "pages_of_chunks": [
+        [
+          1,
+          2
+        ]
+      ],
+      "issues": [],
+      "error": null
+    },
+    {
+      "scenario": "different revision",
+      "status": "ok",
+      "page_status": {
+        "text": 2
+      },
+      "identity": "revision",
+      "slug": "syn-test-manual-rev-2-0",
+      "chunks": 1,
+      "pages_of_chunks": [
+        [
+          1,
+          2
+        ]
+      ],
+      "issues": [],
+      "error": null
+    },
+    {
+      "scenario": "unrelated, same file name",
+      "status": "ok",
+      "page_status": {
+        "text": 1
+      },
+      "identity": "pdf_only",
+      "slug": "syn-test-manual-pdf",
+      "chunks": 1,
+      "pages_of_chunks": [
+        [
+          1,
+          1
+        ]
+      ],
+      "issues": [],
+      "error": null
+    },
+    {
+      "scenario": "PDF-only document",
+      "status": "ok",
+      "page_status": {
+        "text": 1
+      },
+      "identity": "pdf_only",
+      "slug": "lighting-note",
+      "chunks": 1,
+      "pages_of_chunks": [
+        [
+          1,
+          1
+        ]
+      ],
+      "issues": [],
+      "error": null
+    },
+    {
+      "scenario": "empty middle page",
+      "status": "ok",
+      "page_status": {
+        "text": 2,
+        "empty": 1
+      },
+      "identity": "copy",
+      "slug": "syn-test-manual",
+      "chunks": 1,
+      "pages_of_chunks": [
+        [
+          1,
+          3
+        ]
+      ],
+      "issues": [
+        "1 empty page(s)"
+      ],
+      "error": null
+    },
+    {
+      "scenario": "image-only (scanned)",
+      "status": "image_only",
+      "page_status": {
+        "image_only": 2
+      },
+      "identity": null,
+      "slug": null,
+      "chunks": 0,
+      "pages_of_chunks": [],
+      "issues": [
+        "2 image-only page(s)",
+        "no extractable text (no OCR): not ingested"
+      ],
+      "error": null
+    },
+    {
+      "scenario": "garbled text",
+      "status": "garbled",
+      "page_status": {
+        "garbled": 1
+      },
+      "identity": null,
+      "slug": null,
+      "chunks": 0,
+      "pages_of_chunks": [],
+      "issues": [
+        "1 garbled page(s)",
+        "no extractable text (no OCR): not ingested"
+      ],
+      "error": null
+    },
+    {
+      "scenario": "malformed",
+      "status": "failed",
+      "page_status": {},
+      "identity": null,
+      "slug": null,
+      "chunks": 0,
+      "pages_of_chunks": [],
+      "issues": [],
+      "error": "no PDF objects found"
+    },
+    {
+      "scenario": "encrypted",
+      "status": "failed",
+      "page_status": {},
+      "identity": null,
+      "slug": null,
+      "chunks": 0,
+      "pages_of_chunks": [],
+      "issues": [],
+      "error": "encrypted PDFs are not supported"
+    }
+  ],
+  "setup": {
+    "dataset": "development (rag_dev.jsonl), 36 cases",
+    "golden_cases_run": 0,
+    "paid_calls": 0,
+    "embeddings": "FakeEmbedder (offline) in temporary folders",
+    "runtime_index_opened": false,
+    "note": "Mechanics only; not Gemini retrieval accuracy."
+  }
+}

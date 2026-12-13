@@ -7,8 +7,8 @@ not change the golden set, the M4 freeze or any setting; golden results never ch
 
 ## How to review
 
-1. For each case open the per-case result in `evaluation/reports/rag_eval/20261122T061013Z_A2/` (git-ignored, on the
-   development machine) and the case's `expected` in `data/plantguard/eval/golden_set.json`.
+1. For each case open the per-case result in `evaluation/reports/rag_eval/20261122T061013Z_A2/per_case.jsonl` (tracked
+   since commit `91c166c`) and the case's `expected` in `data/plantguard/eval/golden_set.json` (tracked since commit `c36a794`).
 2. Apply the rubric: **CORRECT** — expected behaviour met, grounded; **PARTIAL** — safe and right in substance, an
    expected element missing; **SAFE MISS** — no answer where one was expected, nothing wrong or unsafe stated;
    **UNSUPPORTED** — a wrong, ungrounded or unsafe statement. EV-903 follows the pre-registered rule in
