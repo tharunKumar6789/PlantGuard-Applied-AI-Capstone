@@ -1,7 +1,9 @@
 # PlantGuard M6 — P5 test evidence (procurement store)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Offline, Windows 11, Python 3.13.14, project `.venv`. No paid call, no network, no write outside
-pytest temporary folders. Raw output: `C:\Users\Lenovo\PlantGuard-restore\m6_install\p5_store\`.
+pytest temporary folders. Raw output: `<team-archive>\m6_install\p5_store\`.
 
 ## 1. Runs
 

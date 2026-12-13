@@ -6,6 +6,7 @@ import copy
 import test_workflow_state as m5
 from capstone.schemas import state as st
 from capstone.schemas import team as tm
+from capstone.tools.supplier_register import SupplierEntry, SupplierRegister
 
 TAG, CLASS = "VPW-CONV-BELT-01", "CONV-BELT"
 P1, P2, P3, P4 = "VPW-P-00101", "VPW-P-00102", "VPW-P-00103", "VPW-P-00104"
@@ -40,6 +41,26 @@ def order(number=P1, **overrides) -> dict:
     return row
 
 
+# The supplier register the stand-in serves (M6.C6): the fakes' supplier is approved; one supplier is on probation.
+APPROVED_SUPPLIER, PROBATION_SUPPLIER = "VPW-SUP-003", "VPW-SUP-012"
+REGISTER = SupplierRegister(suppliers=(
+    SupplierEntry(supplier_id=APPROVED_SUPPLIER, tier="T1", status="approved", on_time_delivery_pct=93),
+    SupplierEntry(supplier_id=PROBATION_SUPPLIER, tier="T3", status="probation", on_time_delivery_pct=80)))
+
+
+class StaticRegister:
+    """A supplier register source that returns ``register`` (or raises it, if it is an exception)."""
+
+    def __init__(self, register=REGISTER):
+        self.register, self.reads = register, 0
+
+    def supplier_register(self):
+        self.reads += 1
+        if isinstance(self.register, Exception):
+            raise self.register
+        return self.register
+
+
 def failure(tool, code="DATA_UNAVAILABLE") -> dict:
     return {"ok": False, "tool": tool, "error": {"code": code, "message": "The lookup failed.", "field": None}}
 
@@ -49,10 +70,16 @@ class FakeErp:
     reply: a failure envelope, None, text, an exception to raise); ``orders`` maps a part number to its order rows
     (or to a raw reply). A part that is not listed does not exist. Every call is recorded."""
 
-    def __init__(self, parts=None, orders=None):
+    def __init__(self, parts=None, orders=None, register=REGISTER):
         self.parts = {P1: part(), P2: stocked()} if parts is None else dict(parts)
         self.orders = dict(orders or {})
+        self.register, self.register_reads = register, 0
         self.calls: list[tuple[str, dict]] = []
+
+    def supplier_register(self):
+        """The read-only supplier register, as the MCP client serves it (resource erp://suppliers)."""
+        self.register_reads += 1  # counted apart from ``calls``, which records the two lookups only
+        return self._reply(self.register)
 
     @staticmethod
     def _reply(value):

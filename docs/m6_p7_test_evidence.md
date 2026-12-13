@@ -1,7 +1,9 @@
 # PlantGuard M6 — P7 test evidence (command line, demonstration, acceptance)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Offline, Windows 11, Python 3.13.14, project `.venv`. No paid call, no network. Raw output:
-`C:\Users\Lenovo\PlantGuard-restore\m6_install\p7_acceptance\`.
+`<team-archive>\m6_install\p7_acceptance\`.
 
 ## 1. Runs
 

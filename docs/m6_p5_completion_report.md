@@ -1,5 +1,7 @@
 # PlantGuard M6 — P5 completion report (procurement store)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Phase: M6 P5 of the accepted design (`docs/m6_phase0_design.md` revision 3, §9–§13) and of
 `docs/m6_p5_execution_plan.md` revision 4. Numbering as accepted: P5 procurement store, P6 team graph, P7 integration
 and acceptance, P8 closure. Test detail: [m6_p5_test_evidence.md](m6_p5_test_evidence.md).
@@ -15,7 +17,7 @@ was committed or pushed. P6 had not been started when this report was written.
 |---|---|
 | Git before P5 | HEAD `7e43b8b`, 265 status entries, 0 staged |
 | M5 manifest, M4 freeze before P5 | 37/37 identical; no differences |
-| Backup | `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p5_implementation_backup_20261125T112148Z.zip` — 630 files, 4,628,185 bytes, SHA-256 `9b6f1abf51bd284e9433a411cdd9cd81b3d72ac552bf53147ff00e71600decea`; CRC test OK; every member equals its source; `.env` and `.venv` excluded. Re-verified after the phase |
+| Backup | `<team-archive>\backups\plantguard_pre_m6_p5_implementation_backup_20261125T112148Z.zip` — 630 files, 4,628,185 bytes, SHA-256 `9b6f1abf51bd284e9433a411cdd9cd81b3d72ac552bf53147ff00e71600decea`; CRC test OK; every member equals its source; `.env` and `.venv` excluded. Re-verified after the phase |
 
 ## 3. Files
 

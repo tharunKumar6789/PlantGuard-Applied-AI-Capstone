@@ -1,7 +1,9 @@
 # PlantGuard M6 — P3 test evidence (ERP lookup, MCP server and client)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Offline, Windows 11, Python 3.13.14, project `.venv`, MCP SDK 1.30.0. No model call, no network,
-no write outside pytest temporary folders. Raw output: `C:\Users\Lenovo\PlantGuard-restore\m6_install\p3_mcp\`.
+no write outside pytest temporary folders. Raw output: `<team-archive>\m6_install\p3_mcp\`.
 
 ## 1. Runs
 

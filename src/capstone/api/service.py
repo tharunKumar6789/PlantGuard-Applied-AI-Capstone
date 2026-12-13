@@ -183,9 +183,14 @@ class PlantGuardService:
                 erp: Any = client
             else:
                 erp = LocalErpLookups(erp_registry(erp_dependencies(mock_dir, reference_date)))
+            from capstone.tools.supplier_register import LocalSupplierRegister
+
+            # The supplier register (M6.C6): the MCP resource erp://suppliers, or the local table.
+            suppliers: Any = client if client is not None else LocalSupplierRegister(mock_dir)
             try:
                 deps = TeamDeps(nodes=m5.nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
-                                corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir)
+                                corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir,
+                                suppliers=suppliers)
                 yield resilient_team_deps(deps, self._reliability()) if guarded else deps
             finally:
                 if client is not None:

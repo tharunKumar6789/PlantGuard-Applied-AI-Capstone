@@ -12,6 +12,7 @@ from pathlib import Path
 
 from capstone.tools import repository as repo
 from capstone.tools.erp_lookups import LocalErpLookups, erp_dependencies, erp_registry
+from capstone.tools.supplier_register import SUPPLIERS_TABLE, LocalSupplierRegister
 
 SEED = Path(__file__).resolve().parents[2] / "data" / "plantguard" / "mock_api"
 ERP_TABLES = ("inventory", "part_suppliers", "purchase_orders")
@@ -28,7 +29,8 @@ def write_table(folder: Path, table: str, rows) -> None:
 
 
 def make_runtime(folder: Path, **tables) -> Path:
-    """A runtime folder with the three ERP tables: seed copies unless ``tables`` gives rows (or None to omit one)."""
+    """A runtime folder with the three ERP tables and the supplier table behind the ``erp://suppliers`` register (M6.C6):
+    seed copies unless ``tables`` gives rows (or None to omit one)."""
     folder.mkdir(parents=True)
     (folder / repo.SEED_MANIFEST).write_text('{"files": {}}', encoding="utf-8")
     for table in ERP_TABLES:
@@ -36,11 +38,20 @@ def make_runtime(folder: Path, **tables) -> Path:
             shutil.copyfile(SEED / f"{table}.json", folder / f"{table}.json")
         elif tables[table] is not None:
             write_table(folder, table, tables[table])
+    if "suppliers" not in tables:
+        shutil.copyfile(SEED / SUPPLIERS_TABLE, folder / SUPPLIERS_TABLE)
+    elif tables["suppliers"] is not None:
+        write_table(folder, "suppliers", tables["suppliers"])
     return folder
 
 
 def local_lookups(folder: Path, reference_date: date = REFERENCE_DATE) -> LocalErpLookups:
     return LocalErpLookups(erp_registry(erp_dependencies(folder, reference_date)))
+
+
+def local_register(folder: Path) -> LocalSupplierRegister:
+    """The supplier register read in process from ``folder``, as ``--lookups local`` does."""
+    return LocalSupplierRegister(folder)
 
 
 def order(**overrides) -> dict:

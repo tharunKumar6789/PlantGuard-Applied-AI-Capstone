@@ -192,6 +192,7 @@ def team_deps(state_dir: Path, scenario: Any, *, with_pipeline: bool, lookups: s
     from capstone.settings import load_settings
     from capstone.tools.erp_lookups import LocalErpLookups, erp_dependencies, erp_registry
     from capstone.tools.repository import MockApiRepository
+    from capstone.tools.supplier_register import LocalSupplierRegister
 
     settings = load_settings(environ={}, use_env_file=False)  # never reads .env
     mock_dir = Path(MockApiRepository.from_settings(settings).runtime_dir)
@@ -205,9 +206,12 @@ def team_deps(state_dir: Path, scenario: Any, *, with_pipeline: bool, lookups: s
             erp: Any = client
         else:
             erp = LocalErpLookups(erp_registry(erp_dependencies(mock_dir, reference_date)))
+        # The supplier register (M6.C6) comes the same way as the lookups: the MCP resource erp://suppliers, or the
+        # local table for --lookups local.
+        suppliers: Any = client if client is not None else LocalSupplierRegister(mock_dir)
         try:
             deps = TeamDeps(nodes=m5.nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
-                            corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir)
+                            corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir, suppliers=suppliers)
             yield deps if _RELIABILITY is None else resilient_team_deps(deps, _RELIABILITY)
         finally:
             if client is not None:

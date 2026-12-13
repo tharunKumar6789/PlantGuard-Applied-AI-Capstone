@@ -17,6 +17,8 @@ Safety rules:
   ``ToolFailure`` (``DATA_UNAVAILABLE`` or ``INTERNAL_ERROR``) — never an exception, never an empty success. Nothing
   is retried here. After a timeout or a lost connection the client is unavailable until a new one is started.
 - ``issues`` records what went wrong on the transport (kind, tool, run ID) for the caller's log.
+- **One read-only resource.** ``supplier_register()`` reads ``erp://suppliers`` (evaluator feedback M6.C6) and returns
+  the typed register, or None when it is missing, refused or invalid; it is never an empty register.
 
 Public methods are synchronous. The MCP session runs on one background thread with its own event loop.
 """
@@ -41,6 +43,7 @@ from typing import Any, Self
 import anyio
 from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import get_default_environment, stdio_client
+from mcp.shared.exceptions import McpError
 
 from capstone.schemas.erp import (
     ERP_MCP_TOOLS,
@@ -53,6 +56,12 @@ from capstone.schemas.erp import (
     parse_purchase_order_response,
 )
 from capstone.schemas.response import TOOL_NAME_PATTERN, ToolErrorCode, ToolFailure, ToolSuccess
+from capstone.tools.supplier_register import (
+    SUPPLIER_REGISTER_URI,
+    SupplierRegister,
+    SupplierRegisterError,
+    parse_supplier_register,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +70,7 @@ DEFAULT_CALL_TIMEOUT_S = 5.0
 DEFAULT_START_TIMEOUT_S = 20.0
 _GRACE_S = 5.0  # how much longer than a timeout the calling thread waits for the session thread to answer
 UNKNOWN_TOOL = "unknown_tool"  # same placeholder the tool registry uses for a name that is not verb_noun
+_RESOURCE = "resource:"  # request-queue prefix that marks a resource read instead of a tool call
 
 _SCHEMAS = {tool.name: tool for tool in ERP_MCP_TOOLS}
 _PARSERS = {FIND_SPARE_PARTS.name: parse_inventory_response,
@@ -76,6 +86,7 @@ class McpIssueKind(StrEnum):
     SERVER_UNAVAILABLE = "server_unavailable"  # the connection was lost during a call
     INVALID_RESPONSE = "invalid_response"  # the reply is not a valid result envelope for the tool
     TOOL_NOT_ALLOWED = "tool_not_allowed"  # the caller asked for a tool that is not on the allow-list
+    RESOURCE_UNAVAILABLE = "resource_unavailable"  # the server refused the resource read or does not offer it
 
 
 @dataclass(frozen=True)
@@ -205,6 +216,38 @@ class McpErpClient:
                 return self._unavailable(name)
         return self._envelope(name, result)
 
+    # ------------------------------------------------------------------ read-only resource
+
+    def supplier_register(self) -> SupplierRegister | None:
+        """Read ``erp://suppliers`` over the session. None when it cannot be read or is not a valid register."""
+        label = "supplier_register"
+        with self._lock:
+            if not self._connected or self._loop is None or self._requests is None:
+                self._note(McpIssueKind.NOT_CONNECTED, label)
+                return None
+            future: concurrent.futures.Future[tuple[str, Any]] = concurrent.futures.Future()
+            self._loop.call_soon_threadsafe(self._requests.put_nowait, (_RESOURCE + SUPPLIER_REGISTER_URI, None, future))
+            try:
+                status, result = future.result(self._call_timeout_s + _GRACE_S)
+            except concurrent.futures.TimeoutError:
+                status, result = McpIssueKind.TIMEOUT.value, None
+            if status not in ("ok", McpIssueKind.RESOURCE_UNAVAILABLE.value):
+                self._connected = False  # timeout or lost connection: as for a tool call, the session is ended
+                self._stop_session()
+                self._note(McpIssueKind(status), label)
+                return None
+        if status != "ok":
+            self._note(McpIssueKind.RESOURCE_UNAVAILABLE, label)
+            return None
+        try:
+            (block,) = result.contents
+            if not isinstance(block, types.TextResourceContents) or str(block.uri) != SUPPLIER_REGISTER_URI:
+                raise SupplierRegisterError("unexpected resource content")
+            return parse_supplier_register(block.text)
+        except (SupplierRegisterError, ValueError, TypeError):
+            self._note(McpIssueKind.INVALID_RESPONSE, label)
+            return None
+
     # ------------------------------------------------------------------ internals
 
     def _note(self, kind: McpIssueKind, tool: str | None = None) -> None:
@@ -295,6 +338,21 @@ class McpErpClient:
             if item is None:
                 return
             name, payload, future = item
+            if name.startswith(_RESOURCE):
+                try:
+                    with anyio.fail_after(self._call_timeout_s):
+                        result = await session.read_resource(name[len(_RESOURCE):])
+                except TimeoutError:
+                    future.set_result((McpIssueKind.TIMEOUT.value, None))
+                    return
+                except McpError:  # the server answered with an error: the session itself is still healthy
+                    future.set_result((McpIssueKind.RESOURCE_UNAVAILABLE.value, None))
+                    continue
+                except Exception:
+                    future.set_result((McpIssueKind.SERVER_UNAVAILABLE.value, None))
+                    return
+                future.set_result(("ok", result))
+                continue
             try:
                 with anyio.fail_after(self._call_timeout_s):
                     result = await session.call_tool(name, payload)

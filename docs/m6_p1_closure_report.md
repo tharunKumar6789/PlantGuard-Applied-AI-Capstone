@@ -1,7 +1,9 @@
 # PlantGuard M6 — P1 closure report (dependencies)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-24. Scope: closes the installation and verification of the M6/M8 dependency set. This report
-summarises evidence that already exists; the historical reports under `C:\Users\Lenovo\PlantGuard-restore\m6_install\`
+summarises evidence that already exists; the historical reports under `<team-archive>\m6_install\`
 were not edited.
 
 ## 1. Status
@@ -112,12 +114,12 @@ launchers (never run; expected to be blocked, as in M5-P1; always use `python -m
 
 ## 7. Rollback limitations
 
-- Recovery copy: `C:\Users\Lenovo\PlantGuard-restore\m6_install\pre_install_backup\venv_backup_before_m6\`
+- Recovery copy: `<team-archive>\m6_install\pre_install_backup\venv_backup_before_m6\`
   (20,619 files, 389,528,287 bytes), bit-identical to the environment **before** installation; last re-hashed after
   the test-fix runs: unchanged.
 - **The restore has never been rehearsed** (move the active `.venv` aside, copy the backup back).
 - It only works at the original path (`…\applied-ai-capstone-starter\.venv`) and needs the base interpreter in
-  `C:\Users\Lenovo\AppData\Local\Programs\Python\Python313`, which is not part of the backup.
+  the system-wide CPython 3.13 installation folder, which is not part of the backup.
 - It is on the same disk as the original.
 - Restoring it would also remove the 14 packages; the corrected test still passes in that state.
 - The wheelhouse (14 verified wheels) and the hashed requirements file are kept, so the installation can be repeated

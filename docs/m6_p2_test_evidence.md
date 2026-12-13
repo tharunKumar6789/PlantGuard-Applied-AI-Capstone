@@ -1,7 +1,9 @@
 # PlantGuard M6 — P2 test evidence (typed contracts)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-24. All runs offline, on Windows 11, Python 3.13.14, project `.venv`. No model call, no network, no
-database write. Raw output: `C:\Users\Lenovo\PlantGuard-restore\m6_install\p2_contracts\`.
+database write. Raw output: `<team-archive>\m6_install\p2_contracts\`.
 
 ## 1. Commands and results
 

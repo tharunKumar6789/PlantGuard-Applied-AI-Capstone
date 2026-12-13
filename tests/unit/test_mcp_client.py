@@ -211,7 +211,12 @@ def test_client_module_imports_contracts_only_and_has_no_table_or_registry_acces
     tree = ast.parse(Path(cl.__file__).read_text(encoding="utf-8"))
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
-    assert {name for name in imported if name.startswith("capstone")} == {"capstone.schemas.erp", "capstone.schemas.response"}
+    # M6.C6: the supplier-register contract (URI and parser) is imported too; never the table loader.
+    assert {name for name in imported if name.startswith("capstone")} == {"capstone.schemas.erp", "capstone.schemas.response",
+                                                                         "capstone.tools.supplier_register"}
+    register_names = {alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+                      and node.module == "capstone.tools.supplier_register" for alias in node.names}
+    assert "load_supplier_register" not in register_names and "LocalSupplierRegister" not in register_names
     assert not {name for name in imported if name.split(".")[0] in {"sqlite3", "socket", "subprocess", "requests", "httpx",
                                                                     "litellm", "dotenv"}}
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
@@ -222,5 +227,6 @@ def test_client_module_imports_contracts_only_and_has_no_table_or_registry_acces
 
 def test_client_exposes_only_the_two_lookups_as_tool_methods():
     public = {name for name in vars(cl.McpErpClient) if not name.startswith("_")}
+    # supplier_register: the one read-only resource (M6.C6), not a tool.
     assert public == {"available", "tool_names", "issues", "server_parameters", "start", "close", "find_spare_parts",
-                      "get_open_purchase_orders", "call_tool"}
+                      "get_open_purchase_orders", "call_tool", "supplier_register"}

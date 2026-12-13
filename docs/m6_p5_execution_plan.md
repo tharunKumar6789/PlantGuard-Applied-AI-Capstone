@@ -1,5 +1,7 @@
 # PlantGuard M6 — P5 execution plan (procurement store)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 **Revision 4, 2026-11-25** — implementation approved by the project owner ("Accelerated P5 Completion"), with two
 safeguards resolved in **section 16**: the exact-draft confirmation interface and the store-performed re-check.
 Where sections 10, 10.1 and 13 differ from section 16, **section 16 applies** (the re-check is no longer supplied by
@@ -25,7 +27,7 @@ design · **[OWNER]** project-owner decision of 2026-11-25 (section 0.1) · **[R
 | Git | HEAD `7e43b8b`, 0 staged; only this document differs from the planning backup |
 | M5 integrity manifest | 37/37 identical |
 | M4 frozen configuration | no differences |
-| Planning backup | `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p5_planning_backup_20261125T084242Z.zip` — 629 files, SHA-256 `980c5dfccc7409a6…`, verified when created; preserved, as are all earlier backups |
+| Planning backup | `<team-archive>\backups\plantguard_pre_m6_p5_planning_backup_20261125T084242Z.zip` — 629 files, SHA-256 `980c5dfccc7409a6…`, verified when created; preserved, as are all earlier backups |
 
 ### 0.1 Project-owner decisions (2026-11-25)
 

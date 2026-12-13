@@ -1,5 +1,5 @@
-"""PlantGuard inventory/ERP MCP server: the two read-only lookups over local stdio (design:
-docs/m6_phase0_design.md §7; decisions M6-D2–D4, D14, D16, D26).
+"""PlantGuard inventory/ERP MCP server: the two read-only lookups and one read-only resource over local stdio (design:
+docs/m6_phase0_design.md §7; decisions M6-D2–D4, D14, D16, D26; resource added for evaluator feedback M6.C6).
 
     python -m capstone.mcp.server --runtime-dir <runtime>/mock_api --reference-date 2026-08-01
 
@@ -9,6 +9,11 @@ The server is a thin adapter around the existing ``ToolRegistry``:
   with its existing name, description and argument schema;
 - every call is passed, unchanged, to ``ToolRegistry.execute(name, arguments)`` — the same call local code makes — and
   the ``ToolSuccess`` / ``ToolFailure`` envelope it returns is sent back as JSON.
+
+- it offers one read-only resource, ``erp://suppliers`` (the supplier register: ID, tier, status, on-time delivery),
+  built once at start from the same seeded runtime folder (``capstone.tools.supplier_register``). If that table is
+  unusable the server still serves the two lookups but offers no resource capability, so a reader gets
+  "unavailable", never an empty register.
 
 It holds no lookup, validation or business rule of its own, has no write path, takes its two settings from the command
 line (it reads no settings file and no ``.env``), opens no port and writes only protocol messages to standard output.
@@ -27,11 +32,21 @@ from typing import Any
 
 from mcp import types
 from mcp.server.lowlevel import Server
+from mcp.server.lowlevel.helper_types import ReadResourceContents
 from mcp.server.stdio import stdio_server
 
 from capstone.schemas.erp import ERP_MCP_TOOL_NAMES
 from capstone.tools.erp_lookups import erp_dependencies, erp_registry
 from capstone.tools.registry import ToolRegistry
+from capstone.tools.supplier_register import (
+    SUPPLIER_REGISTER_DESCRIPTION,
+    SUPPLIER_REGISTER_MIME,
+    SUPPLIER_REGISTER_NAME,
+    SUPPLIER_REGISTER_URI,
+    SupplierRegister,
+    SupplierRegisterError,
+    load_supplier_register,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -63,8 +78,26 @@ def call_registry(registry: ToolRegistry, name: str, arguments: Mapping[str, Any
     )
 
 
-def build_server(registry: ToolRegistry) -> Server:
-    """An MCP server over ``registry``. Refuses a registry that is not exactly the approved allow-list."""
+def resource_definitions(register: SupplierRegister | None) -> list[types.Resource]:
+    """The read-only resources on offer: the supplier register when it could be built, otherwise none."""
+    if register is None:
+        return []
+    return [types.Resource(uri=SUPPLIER_REGISTER_URI, name=SUPPLIER_REGISTER_NAME,
+                           description=SUPPLIER_REGISTER_DESCRIPTION, mimeType=SUPPLIER_REGISTER_MIME)]
+
+
+def read_register(register: SupplierRegister | None, uri: Any) -> list[ReadResourceContents]:
+    """One resource read. Any URI other than the supplier register, or no register, is an error for the client."""
+    if str(uri) != SUPPLIER_REGISTER_URI:
+        raise ValueError("unknown resource")
+    if register is None:
+        raise ValueError("resource unavailable")
+    return [ReadResourceContents(content=register.to_json(), mime_type=SUPPLIER_REGISTER_MIME)]
+
+
+def build_server(registry: ToolRegistry, register: SupplierRegister | None = None) -> Server:
+    """An MCP server over ``registry`` (and the supplier register, if given). Refuses a registry that is not exactly
+    the approved allow-list."""
     if registry.names() != ERP_MCP_TOOL_NAMES:
         raise ValueError("the MCP server only serves the approved inventory/ERP lookups")
     server: Server = Server(SERVER_NAME, version=SERVER_VERSION)
@@ -78,12 +111,23 @@ def build_server(registry: ToolRegistry) -> Server:
     async def _call_tool(name: str, arguments: dict[str, Any]) -> types.CallToolResult:
         return call_registry(registry, name, arguments)
 
+    if register is None:
+        return server  # no register: no resource capability at all (the M6 server exactly)
+
+    @server.list_resources()
+    async def _list_resources() -> list[types.Resource]:
+        return resource_definitions(register)
+
+    @server.read_resource()
+    async def _read_resource(uri: Any) -> list[ReadResourceContents]:
+        return read_register(register, uri)
+
     return server
 
 
-async def serve(registry: ToolRegistry) -> None:
+async def serve(registry: ToolRegistry, register: SupplierRegister | None = None) -> None:
     """Serve one client over standard input and output until it disconnects."""
-    server = build_server(registry)
+    server = build_server(registry, register)
     async with stdio_server() as (read_stream, write_stream):
         await server.run(read_stream, write_stream, server.create_initialization_options())
 
@@ -106,7 +150,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as error:  # no seeded runtime copy: say so on standard error, never on the protocol stream
         print(f"plantguard-erp: cannot start ({type(error).__name__})", file=sys.stderr)
         return EXIT_DATA
-    asyncio.run(serve(registry))
+    try:
+        register: SupplierRegister | None = load_supplier_register(options.runtime_dir)
+    except SupplierRegisterError as error:  # the lookups still work; the resource is simply not offered
+        print(f"plantguard-erp: supplier register unavailable ({error})", file=sys.stderr)
+        register = None
+    asyncio.run(serve(registry, register))
     return 0
 
 

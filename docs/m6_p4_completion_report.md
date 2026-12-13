@@ -1,5 +1,7 @@
 # PlantGuard M6 — P4 completion report (five specialist roles)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Phase: M6 P4 of the accepted design (`docs/m6_phase0_design.md` revision 3, §5, §6, §8, §9, §16).
 Numbering as accepted: P4 roles, P5 procurement store, P6 team graph, P7 integration and acceptance, P8 closure.
 Test detail: [m6_p4_test_evidence.md](m6_p4_test_evidence.md).
@@ -19,7 +21,7 @@ committed or pushed. P5 has not been started.
 | Git before P4 | HEAD `7e43b8b`, 250 status entries, 0 staged |
 | M5 manifest before P4 | 37/37 identical |
 | P2 and P3 evidence | exit code 0 on record for both |
-| New backup | `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p4_backup_20261125T045056Z.zip` — 618 files, 4,552,342 bytes, SHA-256 `277a950d95cbf698…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded. Re-verified before the second run |
+| New backup | `<team-archive>\backups\plantguard_pre_m6_p4_backup_20261125T045056Z.zip` — 618 files, 4,552,342 bytes, SHA-256 `277a950d95cbf698…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded. Re-verified before the second run |
 
 ## 3. The five roles
 

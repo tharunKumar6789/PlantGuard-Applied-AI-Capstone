@@ -1,7 +1,9 @@
 # PlantGuard M6 — P8 test evidence, requirement mapping and test history
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Offline, Windows 11, Python 3.13.14, project `.venv`. No paid call, no network. Raw output:
-`C:\Users\Lenovo\PlantGuard-restore\m6_install\p8_closure\` (earlier phases: the sibling folders `p1_declaration` to
+`<team-archive>\m6_install\p8_closure\` (earlier phases: the sibling folders `p1_declaration` to
 `p7_acceptance`).
 
 ## 1. P8 runs

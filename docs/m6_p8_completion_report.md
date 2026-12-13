@@ -1,5 +1,7 @@
 # PlantGuard M6 — P8 completion report and M6 closure
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Phase: M6 P8 (documentation and regression closure). Test detail and the requirement mapping:
 [m6_p8_test_evidence.md](m6_p8_test_evidence.md). Guide to M6: [m6_architecture.md](m6_architecture.md).
 
@@ -9,7 +11,7 @@ Date: 2026-11-25. Phase: M6 P8 (documentation and regression closure). Test deta
 
 ## 2. P8 work
 
-Backup before P8: `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p8_backup_20261125T152351Z.zip` —
+Backup before P8: `<team-archive>\backups\plantguard_pre_m6_p8_backup_20261125T152351Z.zip` —
 657 files, SHA-256 `f190d220999e747f45686756d286a75cf91e5bc1fde7a0b04df7e6a18b8bac4d`, verified, intact afterwards.
 
 | File | Change |

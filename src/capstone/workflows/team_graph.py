@@ -107,6 +107,7 @@ class TeamDeps:
     lookups: ErpLookups  # the two read-only inventory/ERP lookups (in process or through the MCP client)
     lock_dir: Path  # per-run lock files, shared with M5
     observer: Any = None  # optional (M7): told when each node starts and ends; None = nothing is observed
+    suppliers: Any = None  # the supplier register source (MCP resource erp://suppliers, or local); None = no lines
 
     def __post_init__(self) -> None:
         if not isinstance(self.procurement, ProcurementStore) or self.procurement.actions is not self.actions:
@@ -248,7 +249,7 @@ def procurement_node(state: Mapping[str, Any], deps: TeamDeps) -> dict[str, Any]
     # earlier M6 purchases are duplicate candidates for ever; only the parts this run names can matter to the role
     named = set(part_numbers_in([recommendation.get("text", ""), *(item["text"] for item in evidence["items"])]))
     earlier = sorted(named & set(deps.procurement.purchased_part_numbers())) if named else []
-    result = ProcurementRole(deps.lookups).run(ProcurementRequest(
+    result = ProcurementRole(deps.lookups, deps.suppliers).run(ProcurementRequest(
         **_ids(state), attempt=state["attempt"], asset_tag=asset["asset_tag"], asset_code=asset["asset_code"],
         recommendation=recommendation, recommendation_hash=workflow["recommendation_hash"], evidence=evidence,
         earlier_purchase_part_numbers=earlier))

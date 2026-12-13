@@ -1,5 +1,7 @@
 # PlantGuard M6 — P3 completion report (ERP lookup, MCP server and client)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Phase: M6 P3 of the accepted design (`docs/m6_phase0_design.md` revision 3, §7, §16).
 Test detail: [m6_p3_test_evidence.md](m6_p3_test_evidence.md).
 
@@ -17,7 +19,7 @@ pushed. P4 has not been started.
 | Git before P3 | HEAD `7e43b8b`, 239 status entries, 0 staged |
 | M5 integrity manifest before P3 | 37/37 identical |
 | P2 evidence | 4,084 passed, exit code 0 (recorded) |
-| New backup | `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p3_backup_20261124T114109Z.zip` — 609 files, 4,510,585 bytes, SHA-256 `dd1f346107ae9cb3…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded. The P2 ZIP was not reused |
+| New backup | `<team-archive>\backups\plantguard_pre_m6_p3_backup_20261124T114109Z.zip` — 609 files, 4,510,585 bytes, SHA-256 `dd1f346107ae9cb3…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded. The P2 ZIP was not reused |
 
 ## 3. Architecture
 

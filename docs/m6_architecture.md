@@ -19,8 +19,48 @@ inventory/ERP mocks exposed over MCP.* M6 adds exactly that on top of the frozen
 | Team graph and runner | `workflows/team_graph.py`, `workflows/team_runner.py` | P6 |
 | Operator command line and demonstration | `scripts/team_workflow.py`, `scripts/demo_team_workflow.py` | P7 |
 
-No M1–M5 source file, table, trigger, test or command was changed (37 frozen M5 files verified against a manifest
-after every phase).
+No M1–M5 source file, table, trigger, test or command was changed during M6 (37 frozen M5 files verified against a
+manifest after every phase). The 2026-12-12 remediation later changed four M5 files on purpose (state reducers for
+M5.C1, see `docs/m5_manifest_update_20261212.md`); the manifest was re-issued with the old and new hashes.
+
+## 1a. Why a team, and why these five roles (design rationale, evaluator feedback M6.C1)
+
+**The problem calls for separation of duties, not for more model calls.** A maintenance event turns into two kinds of
+consequence: a recommendation that a technician may act on, and a purchase that spends money. In the plant, the person
+who diagnoses a fault is not the person who orders parts, and neither signs off their own work. A single agent that
+reads the log, retrieves the manual, recommends, drafts the order and judges the result would mark its own homework;
+one prompt or one bug could then both produce and approve an unsafe or wrong result. The team splits that path where
+the plant splits it, so each boundary is a place where a mistake is stopped.
+
+| Role | Why it is a separate role | What it is not allowed to do (the point of the boundary) |
+|---|---|---|
+| Log Intake | Raw operator text and sensor values are untrusted input. Validating them once, into a typed event with quality flags, means no later role re-interprets free text | Cannot retrieve, recommend or touch inventory |
+| Manual RAG | Retrieval and grounded answering is the only step that needs a model and the corpus. Isolating it makes the one non-deterministic step replaceable and testable on its own (M4 evaluation) | Cannot route, buy or approve; an unverifiable citation is reported, never dropped |
+| Maintenance Recommendation | The route (auto-log, human approval, clarify, refuse) is a deterministic decision table (M5). Keeping it out of the model call means risk routing cannot be talked out of by the answer text | Makes no model call; cannot buy |
+| Procurement | Buying needs live, verified stock and order data and a quantity rule, not prose. A role that only reads the ERP lookups and the supplier register (resource `erp://suppliers`) and returns a draft has no way to place an order | No write path; no line without a verified part, a needed quantity and an approved supplier |
+| Safety Reviewer | An independent check by a role that did not produce the work, re-reading the inventory itself (fresh lookups), catches stale or invented figures and unsafe wording | Cannot approve. Its only outputs are pass, revise (one named role, once) or escalate to a human |
+
+**Why the roles are deterministic where they can be.** Only Manual RAG calls a model. The reviewer, procurement and
+routing are code, so their behaviour is fixed, testable and identical between runs; the team's safety does not depend
+on a model following instructions.
+
+**Why a graph with hard limits instead of free conversation.** The roles hand work over along seven fixed transitions,
+with at most 8 handoffs and one reviewer-requested revision per run. Agents that talk freely can loop, argue or drift;
+here every run ends, and a second objection always escalates to a human instead of another round.
+
+**Why the inventory goes through MCP.** The ERP is a separate system in the plant. Serving the two lookups and the
+supplier register from a separate read-only process gives the team the same contract it would have against a real
+ERP, keeps the team from opening the inventory tables directly, and makes "read-only" a property of the server (no
+write tool exists), not a promise of the caller.
+
+**Why a human still decides.** No role can approve. Every draft with a purchase line and every escalation waits for a
+named person, who must type the record ID, the recommendation hash and the draft hash shown to them.
+
+**Costs and alternatives considered.** Five roles mean more code and more contracts than one agent, and the extra
+MCP process adds a child-process start-up to every command that uses the lookups. A single agent with tools was rejected because it cannot
+give independent review or a role without a write path. A larger team (separate cost, scheduling or supplier agents)
+was not built: those checks are deterministic lookups that fit inside Procurement and the reviewer without new
+handoffs.
 
 ## 2. The five roles
 
@@ -32,7 +72,7 @@ no file or database of its own and takes no action.
 | **Log Intake** | Validates the raw record, builds the typed event, reports quality flags and impossible readings, attaches the asset's register entry, sensor summary and plant history | M1 intake agent through M5 `intake_node`, `context_node` |
 | **Manual RAG** | Makes the single retrieval-and-answer call; returns the cited answer and the text of every cited chunk (an unverifiable citation is listed as unresolved, never dropped) | M4 `answer_question` through M5 `recommend_node` |
 | **Maintenance Recommendation** | Forms the recommendation record and hash and applies the M5 decision table (route and reasons). Makes no model call | M5 `recommend_node` (no-op here), `risk_route_node` |
-| **Procurement** | Finds the part numbers named in the answered recommendation and its evidence; verifies each through the two lookups; drafts purchase lines only for parts at or below their reorder point with no existing order. Has no write path | P2 findings, the two lookups |
+| **Procurement** | Finds the part numbers named in the answered recommendation and its evidence; verifies each through the two lookups; drafts purchase lines only for parts at or below their reorder point with no existing order, and only for a supplier the supplier register (MCP resource `erp://suppliers`) lists as `approved` (policy `spares-procurement` §3.0). A supplier on probation drops the line; an unlisted supplier or an unreadable register is a "cannot evaluate" note. Has no write path | P2 findings, the two lookups, the supplier register |
 | **Safety Reviewer** | Deterministic checks of grounding, safety wording, data quality and every figure of the draft against **fresh** lookups. Verdict: `pass`, `revise` (one named role, once per run) or `escalate`. There is no "approve" | M5 safety vocabulary, the two lookups |
 
 Quantity rule: a line is needed only when `on_hand <= reorder_point`; quantity =
@@ -44,6 +84,14 @@ contradictory lookup produces a note and an escalation, never a line.
 - **Server** (`python -m capstone.mcp.server --runtime-dir <dir> --reference-date <date>`): stdio only, a local child
   process, no network. It exposes exactly two tools, `find_spare_parts` and `get_open_purchase_orders`, and refuses
   any other name. Both are read-only.
+- **Resource** (added 2026-12-12, evaluator feedback M6.C6): one read-only resource, `erp://suppliers`, the supplier
+  register (supplier ID, tier, status, on-time delivery; no names or prices), built once at server start from the
+  seeded `suppliers` table (`tools/supplier_register.py`). The Procurement role reads it through
+  `McpErpClient.supplier_register()` (`resources/read`) and uses it to keep lines to approved suppliers. Any other URI
+  is an error; if the table is unusable the server offers no resource capability and the client reports
+  `resource_unavailable`, so "unknown" is never read as "approved". Tests: `tests/unit/test_mcp_supplier_resource.py`
+  (list/read/unknown URI/no register, in memory) and `tests/integration/test_mcp_supplier_resource_processes.py`
+  (client and server as two processes).
 - **Same business logic.** The server and the in-process path call the same `ToolRegistry.execute`, the same
   validation and the same function per tool. The team run is identical either way (tested on the seeded tables).
 - **Client** (`McpErpClient`): starts the server with a minimal environment, checks the tool list both ways, applies
@@ -137,6 +185,15 @@ Sixteen commands, each its own process: nothing to buy → auto-logged after rev
 approval without or with the wrong draft hash refused, rejection buys nothing; approval with the exact hash → one
 mock requisition (₹274,800), unchanged by repeated approval and resume; existing open order → escalated; parts
 already bought → not drafted again. The transcript is identical on every run (times are placeholders).
+
+**Kill and resume (evaluator feedback M5/M6.C4–C5).** `python scripts/demo_kill_resume.py` (transcript in
+`evaluation/reports/kill_resume_demo/`) runs the unmodified command lines as separate processes, stops the approve or
+reject process at a named point — before the mock purchase record is written, just after it was written, or before
+the rejection is closed — kills that process from outside (`Popen.kill`: TerminateProcess / SIGKILL, no clean-up),
+then resumes the run in a new process and counts the database rows. Team scenarios run with `--lookups mcp`. Result
+on every scenario: the run completes on resume; exactly one decision; exactly one mock purchase record for an
+approval (whether the kill came before or after the write), none for a rejection; a repeated decision changes
+nothing. Test: `tests/acceptance/test_kill_resume_demo.py`.
 
 ## 8. Setup and configuration
 

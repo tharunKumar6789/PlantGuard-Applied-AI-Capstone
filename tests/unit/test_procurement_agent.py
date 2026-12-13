@@ -354,7 +354,8 @@ def test_module_has_no_write_store_approval_or_network_code():
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
     assert imported == {"__future__", "collections.abc", "typing", "capstone.agents.team_roles", "capstone.schemas.erp",
-                        "capstone.schemas.state", "capstone.schemas.team", "capstone.tools.erp_lookups"}
+                        "capstone.schemas.state", "capstone.schemas.team", "capstone.tools.erp_lookups",
+                        "capstone.tools.supplier_register"}  # M6.C6: the read-only supplier register (resource)
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
     names |= {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
     assert not names & {"open", "write_text", "write_bytes", "sqlite3", "ActionStore", "record_decision", "request_review",
@@ -369,3 +370,64 @@ def test_the_stand_in_matches_the_real_lookup_contract():
     assert erp.parse_inventory_response(lookups.find_spare_parts({"part_number": P1})).ok
     assert erp.parse_purchase_order_response(lookups.get_open_purchase_orders({"part_number": P1})).ok
     assert erp.parse_inventory_response(lookups.find_spare_parts({"part_number": P4})).error.code.value == "NOT_FOUND"
+
+
+# ---------------------------------------------------------------- 8. the supplier register (M6.C6, resource erp://suppliers)
+
+
+def test_an_approved_supplier_keeps_its_line_and_the_register_is_read_once_per_draft():
+    lookups = FakeErp({P1: th.part(), P3: th.part(P3)})
+    state = answer(P1, P3)
+    draft = pa.ProcurementRole(lookups).run(th.procurement_request(state, bare(state))).draft
+    assert [line.part_number for line in draft.lines] == [P1, P3] and draft.notes == ()
+    assert lookups.register_reads == 1
+
+
+def test_a_probation_supplier_drops_the_line_with_a_policy_note():
+    lookups = FakeErp({P1: th.part(supplier_id=th.PROBATION_SUPPLIER), P3: th.part(P3)})
+    state = answer(P1, P3)
+    draft = pa.ProcurementRole(lookups).run(th.procurement_request(state, bare(state))).draft
+    assert [line.part_number for line in draft.lines] == [P3]
+    assert notes(draft) == [("line_dropped", pa.SUPPLIER_NOT_APPROVED, P1)]
+    assert "probation" in draft.notes[0].detail and draft.total_inr == draft.lines[0].line_total_inr
+
+
+def test_a_supplier_missing_from_the_register_cannot_be_evaluated():
+    draft = draft_for(FakeErp({P1: th.part(supplier_id="VPW-SUP-099"), P2: th.stocked()}))
+    assert draft.lines == () and notes(draft) == [("cannot_evaluate", pa.SUPPLIER_NOT_LISTED, P1)]
+    assert draft.record_kind is None and draft.total_inr == 0
+
+
+@pytest.mark.parametrize("register", [None, RuntimeError("resource read failed"), "not a register", {"suppliers": []}])
+def test_an_unavailable_register_never_counts_as_approved(register):
+    draft = draft_for(FakeErp(register=register))
+    assert draft.lines == () and notes(draft) == [("cannot_evaluate", pa.SUPPLIER_REGISTER_UNAVAILABLE, P1)]
+
+
+def test_no_register_source_means_no_line_and_a_separate_source_is_preferred():
+    class LookupsOnly:
+        def __init__(self):
+            self.inner = FakeErp()
+
+        def find_spare_parts(self, arguments):
+            return self.inner.find_spare_parts(arguments)
+
+        def get_open_purchase_orders(self, arguments):
+            return self.inner.get_open_purchase_orders(arguments)
+
+    state = th.workflow()
+    request = th.procurement_request(state)
+    assert notes(pa.ProcurementRole(LookupsOnly()).run(request).draft) == [
+        ("cannot_evaluate", pa.SUPPLIER_REGISTER_UNAVAILABLE, P1)]
+    source = th.StaticRegister()
+    lookups = FakeErp(register=None)
+    draft = pa.ProcurementRole(lookups, source).run(request).draft
+    assert [line.part_number for line in draft.lines] == [P1] and source.reads == 1 and lookups.register_reads == 0
+    with pytest.raises(TypeError, match="supplier_register"):
+        pa.ProcurementRole(FakeErp(), object())
+
+
+def test_the_register_is_not_read_when_no_line_would_be_drafted():
+    lookups = FakeErp({P2: th.stocked()})
+    draft_for(lookups, state=answer(P2), pack=bare(answer(P2)))
+    assert lookups.register_reads == 0

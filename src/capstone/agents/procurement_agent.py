@@ -16,7 +16,12 @@ For one request (asset class, recommendation, cited evidence):
    raised_within_days=30)``. Any open order, any order of the last 30 days, or an earlier M6 purchase of the part
    means no line (possible duplicate). The order table has no asset field: an order for the part counts for whichever
    machine it was raised.
-5. **Quantity** = ``max(min_order_quantity, reorder_point + 1 - on_hand)``; line total = quantity x unit cost; one
+5. **Supplier** — only for a line that would be drafted: the part's supplier must be listed with status ``approved``
+   in the supplier register, read through the MCP resource ``erp://suppliers`` (policy ``spares-procurement`` §3.0:
+   parts are bought "exclusively through" the approved supplier tiers; evaluator feedback M6.C6). A supplier on
+   probation drops the line; a register that cannot be read, or a supplier it does not list, means no line ("cannot
+   evaluate"), never an assumed approval.
+6. **Quantity** = ``max(min_order_quantity, reorder_point + 1 - on_hand)``; line total = quantity x unit cost; one
    total for the whole draft; record kind and required authorisation follow from the total (contract).
 
 Every value in a line is copied from the typed lookup result. A lookup that fails, times out, returns something
@@ -56,6 +61,7 @@ from capstone.schemas.team import (
     required_authorisation_for,
 )
 from capstone.tools.erp_lookups import ErpLookups
+from capstone.tools.supplier_register import APPROVED, SupplierRegister, SupplierRegisterSource
 
 DUPLICATE_WINDOW_DAYS = 30  # design §9.5, policy §5.2
 MAX_ASSESSED_PARTS = MAX_DRAFT_PARTS - 2  # leaves room in the draft's note list for the two notes that name no part
@@ -66,6 +72,9 @@ TOO_MANY_PARTS = "too_many_parts"
 OPEN_ORDER_LOOKUP_UNUSABLE = "open_order_lookup_unusable"
 EXISTING_PURCHASE_ORDER = "existing_purchase_order"
 EARLIER_M6_PURCHASE = "earlier_m6_purchase"
+SUPPLIER_REGISTER_UNAVAILABLE = "supplier_register_unavailable"
+SUPPLIER_NOT_LISTED = "supplier_not_listed"
+SUPPLIER_NOT_APPROVED = "supplier_not_approved"
 
 
 def purchase_quantity(on_hand: int, reorder_point: int, min_order_quantity: int) -> int | None:
@@ -92,10 +101,17 @@ class ProcurementRole:
 
     name = TeamRole.PROCUREMENT
 
-    def __init__(self, lookups: ErpLookups) -> None:
+    def __init__(self, lookups: ErpLookups, suppliers: SupplierRegisterSource | None = None) -> None:
+        """``suppliers`` is where the supplier register is read (the MCP client, or the local table). When it is not
+        given and the lookups object serves the register itself (the MCP client does), that is used. Without any
+        source no purchase line can be drafted: every line that would be needed becomes a "cannot evaluate" note."""
         if not all(callable(getattr(lookups, name, None)) for name in ("find_spare_parts", "get_open_purchase_orders")):
             raise TypeError("the Procurement role needs the two read-only ERP lookups")
-        self._lookups = lookups
+        if suppliers is None and callable(getattr(lookups, "supplier_register", None)):
+            suppliers = lookups
+        if suppliers is not None and not callable(getattr(suppliers, "supplier_register", None)):
+            raise TypeError("the supplier register source must offer supplier_register()")
+        self._lookups, self._suppliers = lookups, suppliers
 
     # ---------------------------------------------------------------- lookups (failures are values)
 
@@ -112,6 +128,31 @@ class ProcurementRole:
     def _orders(self, part_number: str) -> PurchaseOrderFinding:
         return purchase_order_finding(part_number, self._call(
             "get_open_purchase_orders", {"part_number": part_number, "raised_within_days": DUPLICATE_WINDOW_DAYS}))
+
+    def _register(self) -> SupplierRegister | None:
+        if self._suppliers is None:
+            return None
+        try:
+            register = self._suppliers.supplier_register()
+        except Exception:  # a failing source is "unavailable", never "approved"
+            return None
+        return register if isinstance(register, SupplierRegister) else None
+
+    @staticmethod
+    def _supplier_note(register: SupplierRegister | None, part: SparePartItem) -> DraftNote | None:
+        """None when the part's supplier is approved; otherwise the note that replaces its line."""
+        if register is None:
+            return DraftNote(kind=NoteKind.CANNOT_EVALUATE, code=SUPPLIER_REGISTER_UNAVAILABLE,
+                             part_number=part.part_number, detail="supplier register (erp://suppliers) unavailable")
+        entry = register.entry(part.supplier_id)
+        if entry is None:
+            return DraftNote(kind=NoteKind.CANNOT_EVALUATE, code=SUPPLIER_NOT_LISTED, part_number=part.part_number,
+                             detail=f"supplier {part.supplier_id} is not in the supplier register")
+        if entry.status != APPROVED:
+            return DraftNote(kind=NoteKind.LINE_DROPPED, code=SUPPLIER_NOT_APPROVED, part_number=part.part_number,
+                             detail=f"supplier {part.supplier_id} status {entry.status}; policy section 3.0 allows "
+                                    "approved suppliers only")
+        return None
 
     # ---------------------------------------------------------------- the draft
 
@@ -132,6 +173,8 @@ class ProcurementRole:
                                    detail=f"{len(parts)} parts named; only the first {MAX_ASSESSED_PARTS} were assessed"))
             parts = parts[:MAX_ASSESSED_PARTS]
         earlier = set(request.earlier_purchase_part_numbers)
+        register: SupplierRegister | None = None
+        register_read = False
 
         for part_number in parts:
             stock = self._stock(part_number, request.asset_code.value)
@@ -162,7 +205,13 @@ class ProcurementRole:
                 notes.append(DraftNote(kind=NoteKind.POSSIBLE_DUPLICATE, code=EARLIER_M6_PURCHASE,
                                        part_number=part_number))
             else:
-                lines.append(_line(part, quantity))
+                if not register_read:  # read once per draft, and only when a line would be drafted
+                    register, register_read = self._register(), True
+                supplier_note = self._supplier_note(register, part)
+                if supplier_note is not None:
+                    notes.append(supplier_note)
+                else:
+                    lines.append(_line(part, quantity))
 
         total = sum(line.line_total_inr for line in lines)
         draft = ProcurementDraft(

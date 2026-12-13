@@ -1,5 +1,7 @@
 # PlantGuard M6 — P6 completion report (team graph)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-25. Phase: M6 P6 of the accepted design (`docs/m6_phase0_design.md` revision 3, §4, §6, §8.3, §10,
 §12, §13) on the P5 store as built (`docs/m6_p5_execution_plan.md` revision 4). Test detail:
 [m6_p6_test_evidence.md](m6_p6_test_evidence.md).
@@ -10,7 +12,7 @@ Date: 2026-11-25. Phase: M6 P6 of the accepted design (`docs/m6_phase0_design.md
 
 ## 2. Backup and files
 
-Backup before P6: `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p6_backup_20261125T122630Z.zip` —
+Backup before P6: `<team-archive>\backups\plantguard_pre_m6_p6_backup_20261125T122630Z.zip` —
 637 files, SHA-256 `f1011481ba552554ec040cb9f51ce179990340df95482ae334883880e1dd5f7c`, CRC and every member verified.
 
 | File | Change |

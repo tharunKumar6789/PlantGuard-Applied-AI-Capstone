@@ -1,5 +1,7 @@
 # PlantGuard M6 — P2 completion report (typed contracts)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Date: 2026-11-24. Phase: M6 P2 of the accepted design (`docs/m6_phase0_design.md` revision 3, §16), original numbering
 P2–P8. Scope: typed contracts only. Test detail: [m6_p2_test_evidence.md](m6_p2_test_evidence.md).
 
@@ -15,7 +17,7 @@ P3 has not been started.
 | Design revision 3, P2 plan, P1 closure report and declaration record read | Done |
 | Git | HEAD `7e43b8b`, 233 status entries, 0 staged (the accepted P1 state) |
 | M5 integrity manifest | 37/37 identical |
-| New backup of the P1-complete tree | `C:\Users\Lenovo\PlantGuard-restore\backups\plantguard_pre_m6_p2_backup_20261124T104804Z.zip` — 603 files, 4,461,734 bytes, SHA-256 `2d0561dffa52fcf2…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded; sidecar `.manifest.json` beside it. The pre-P1 ZIP was not reused |
+| New backup of the P1-complete tree | `<team-archive>\backups\plantguard_pre_m6_p2_backup_20261124T104804Z.zip` — 603 files, 4,461,734 bytes, SHA-256 `2d0561dffa52fcf2…`; CRC test OK; every member's SHA-256 equals its source; `.env` and `.venv` excluded; sidecar `.manifest.json` beside it. The pre-P1 ZIP was not reused |
 | ERP tables inspected before designing | `purchase_orders` (117 rows), `suppliers` (12), `part_suppliers` (280), `inventory` (280): fields, types, value sets, nulls |
 
 **Actual ERP schema versus the design:** identical. `purchase_orders` has exactly the 13 fields of design §7, one field

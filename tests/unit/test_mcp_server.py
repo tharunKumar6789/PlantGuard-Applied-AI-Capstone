@@ -196,12 +196,18 @@ def test_server_module_has_no_table_access_validation_or_business_rule():
     tree = ast.parse(Path(srv.__file__).read_text(encoding="utf-8"))
     imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
     imported |= {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+    # M6.C6 (evaluator feedback): the read-only supplier-register resource adds the MCP resource helper type and the
+    # register module, which owns the table read and validation; the server itself still reads no table.
     assert imported == {"__future__", "argparse", "asyncio", "logging", "sys", "collections.abc", "datetime", "pathlib",
-                        "typing", "mcp", "mcp.server.lowlevel", "mcp.server.stdio", "capstone.schemas.erp",
-                        "capstone.tools.erp_lookups", "capstone.tools.registry"}
+                        "typing", "mcp", "mcp.server.lowlevel", "mcp.server.lowlevel.helper_types", "mcp.server.stdio",
+                        "capstone.schemas.erp", "capstone.tools.erp_lookups", "capstone.tools.registry",
+                        "capstone.tools.supplier_register"}
     from_capstone = {alias.name for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
                      and node.module.startswith("capstone.") for alias in node.names}
-    assert from_capstone == {"ERP_MCP_TOOL_NAMES", "erp_dependencies", "erp_registry", "ToolRegistry"}
+    assert from_capstone == {"ERP_MCP_TOOL_NAMES", "erp_dependencies", "erp_registry", "ToolRegistry",
+                             "SUPPLIER_REGISTER_DESCRIPTION", "SUPPLIER_REGISTER_MIME", "SUPPLIER_REGISTER_NAME",
+                             "SUPPLIER_REGISTER_URI", "SupplierRegister", "SupplierRegisterError",
+                             "load_supplier_register"}
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
     attributes = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
     assert not names & {"open", "json", "os", "socket", "subprocess", "sqlite3", "load_table", "MockApiRepository",

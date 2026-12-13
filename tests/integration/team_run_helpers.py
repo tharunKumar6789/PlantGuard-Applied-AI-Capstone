@@ -26,6 +26,7 @@ from capstone.tools import procurement_actions as pa  # noqa: E402
 from capstone.tools import workflow_actions as wa  # noqa: E402
 from capstone.tools.registry import ToolDependencies, ToolRegistry  # noqa: E402
 from capstone.tools.repository import MockApiRepository  # noqa: E402
+from capstone.tools.supplier_register import LocalSupplierRegister  # noqa: E402
 from capstone.workflows import team_graph as tg  # noqa: E402
 import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
@@ -79,8 +80,12 @@ def team_deps(folder, lookups, clock=None) -> tg.TeamDeps:
     extra = {"clock": clock} if clock is not None else {}
     actions = wa.ActionStore(outputs / wa.ACTIONS_DB_FILE, outputs, outputs / m2_actions.HUMAN_REVIEW_FILE, repository,
                              tn.CONFIG, **extra)
+    # The supplier register (M6.C6): served by the lookups themselves when they can (MCP client, stand-ins), otherwise
+    # read from the seeded runtime table, as ``--lookups local`` does.
+    suppliers = lookups if callable(getattr(lookups, "supplier_register", None)) else LocalSupplierRegister(
+        Path(repository.runtime_dir))
     return tg.TeamDeps(nodes=nodes, actions=actions, procurement=pa.ProcurementStore(actions, lookups), corpus=CORPUS,
-                       lookups=lookups, lock_dir=folder / "checkpoints" / "locks")
+                       lookups=lookups, lock_dir=folder / "checkpoints" / "locks", suppliers=suppliers)
 
 
 def rows(folder, table) -> list[tuple]:

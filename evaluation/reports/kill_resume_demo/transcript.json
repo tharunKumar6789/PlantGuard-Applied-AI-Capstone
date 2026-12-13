@@ -1,0 +1,430 @@
+{
+  "demo": "kill_and_resume",
+  "platform_kill": "Popen.kill (TerminateProcess / SIGKILL)",
+  "model_calls": 0,
+  "scenarios": [
+    {
+      "name": "m5_approve_killed_after_action",
+      "workflow": "M5 single-agent workflow",
+      "fixture": "tests/fixtures/workflow/critical_compressor_approve.json",
+      "decision": "approve",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending"
+        },
+        {
+          "process": "B",
+          "command": "approve",
+          "block_point": "m5_after_approved_action",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": null,
+          "approval_status": "approved"
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1
+          }
+        },
+        {
+          "process": "E",
+          "command": "approve again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 1,
+        "review_requests": 1
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_1": true,
+        "one_review_request": true
+      },
+      "passed": true
+    },
+    {
+      "name": "m5_reject_killed_before_close",
+      "workflow": "M5 single-agent workflow",
+      "fixture": "tests/fixtures/workflow/critical_compressor_reject.json",
+      "decision": "reject",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending"
+        },
+        {
+          "process": "B",
+          "command": "reject",
+          "block_point": "m5_before_record_rejection",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": null,
+          "approval_status": "rejected"
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "rejected",
+          "approval_status": "rejected",
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1
+          }
+        },
+        {
+          "process": "E",
+          "command": "reject again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "rejected",
+          "approval_status": "rejected",
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 0,
+        "review_requests": 1
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_0": true,
+        "one_review_request": true
+      },
+      "passed": true
+    },
+    {
+      "name": "team_approve_killed_before_purchase",
+      "workflow": "M6 five-role team over MCP",
+      "fixture": "tests/fixtures/team/minor_robot_parts_to_buy.json",
+      "decision": "approve",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "B",
+          "command": "approve",
+          "block_point": "team_before_purchase_record",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": true,
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 1
+          }
+        },
+        {
+          "process": "E",
+          "command": "approve again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": true,
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 1
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 1,
+        "review_requests": 1,
+        "mock_purchase_records": 1
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_1": true,
+        "one_review_request": true,
+        "mock_purchase_records_equal_1_or_0_if_draft_had_no_lines": true
+      },
+      "passed": true
+    },
+    {
+      "name": "team_approve_killed_after_purchase",
+      "workflow": "M6 five-role team over MCP",
+      "fixture": "tests/fixtures/team/minor_robot_parts_to_buy.json",
+      "decision": "approve",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "B",
+          "command": "approve",
+          "block_point": "team_after_purchase_record",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 1
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": true,
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 1
+          }
+        },
+        {
+          "process": "E",
+          "command": "approve again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": true,
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 1
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 1,
+        "review_requests": 1,
+        "mock_purchase_records": 1
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_1": true,
+        "one_review_request": true,
+        "mock_purchase_records_equal_1_or_0_if_draft_had_no_lines": true
+      },
+      "passed": true
+    },
+    {
+      "name": "team_reject_killed_before_close",
+      "workflow": "M6 five-role team over MCP",
+      "fixture": "tests/fixtures/team/minor_robot_rejected.json",
+      "decision": "reject",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "B",
+          "command": "reject",
+          "block_point": "m5_before_record_rejection",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": null,
+          "approval_status": "rejected",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "rejected",
+          "approval_status": "rejected",
+          "purchase_record_in_state": false,
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "E",
+          "command": "reject again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "rejected",
+          "approval_status": "rejected",
+          "purchase_record_in_state": false,
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 0,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 0,
+        "review_requests": 1,
+        "mock_purchase_records": 0
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_0": true,
+        "one_review_request": true,
+        "mock_purchase_records_equal_0_or_0_if_draft_had_no_lines": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

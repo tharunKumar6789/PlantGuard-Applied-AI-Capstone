@@ -31,6 +31,7 @@ from capstone.rag.index import load_corpus_chunks  # noqa: E402
 from capstone.schemas import state as st  # noqa: E402
 from capstone.schemas import team as tm  # noqa: E402
 from capstone.tools.erp_lookups import LocalErpLookups, erp_dependencies, erp_registry  # noqa: E402
+from capstone.tools.supplier_register import LocalSupplierRegister  # noqa: E402
 import pg_helpers as pg  # noqa: E402  (Phase 2 fix F-01: skip, not error, without the private data package)
 
 pytestmark = tn.pytestmark
@@ -96,7 +97,9 @@ def run_team(deps, corpus, lookups, raw, *, procurement=None, reviewer_lookups=N
     if third.workflow["route"] in ("clarify", "refuse"):
         return tm.validate_team_state(team), trace
 
-    procurement = procurement or pa.ProcurementRole(lookups)
+    # the supplier register (M6.C6): the MCP client serves its own; in-process lookups read the seeded table
+    register = None if callable(getattr(lookups, "supplier_register", None)) else LocalSupplierRegister(MOCK)
+    procurement = procurement or pa.ProcurementRole(lookups, register)
     reviewer = sr.SafetyReviewer(deps.config, reviewer_lookups or lookups)
     hand(REC, PROC)
     for _ in range(tm.MAX_REVIEWS + 1):  # the contract, not this loop, is what stops a third review

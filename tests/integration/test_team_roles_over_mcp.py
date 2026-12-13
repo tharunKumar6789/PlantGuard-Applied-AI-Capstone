@@ -63,9 +63,10 @@ def state_naming(*parts) -> dict:
     return th.workflow(th.recommendation(text=text))
 
 
-def both(lookups, state):
+def both(lookups, state, register=None):
+    """``register``: the supplier register for in-process lookups (the MCP client serves its own, erp://suppliers)."""
     pack = th.evidence(state, text="Re-tension the belt after replacement.")
-    drafted = pa.ProcurementRole(lookups).run(th.procurement_request(state, pack))
+    drafted = pa.ProcurementRole(lookups, register).run(th.procurement_request(state, pack))
     verdict = sr.SafetyReviewer(CONFIG, lookups).run(th.review_request(state, drafted.draft, pack))
     return drafted, verdict
 
@@ -85,7 +86,7 @@ def test_the_seeded_tables_offer_the_cases_these_tests_need():
 ])
 def test_draft_and_verdict_are_identical_in_process_and_over_mcp(runtime, remote, parts):
     state = state_naming(*parts())
-    local_draft, local_verdict = both(h.local_lookups(runtime), state)
+    local_draft, local_verdict = both(h.local_lookups(runtime), state, h.local_register(runtime))
     mcp_draft, mcp_verdict = both(remote, state)
     assert mcp_draft == local_draft and mcp_draft.draft_hash == local_draft.draft_hash
     assert mcp_verdict == local_verdict
