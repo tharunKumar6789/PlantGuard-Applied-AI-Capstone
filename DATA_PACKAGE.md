@@ -4,8 +4,9 @@ The generated and public data that PlantGuard needs are delivered as one archive
 the submission Google Drive folder. Since the Phase 1 data-packaging commit (2026-12-11) the synthetic Data Toolkit
 snapshot and the ingested corpus inside it (61 files under `data/plantguard/` and `data/processed/plantguard/`,
 7.12 MB; the 14 mock JSON tables since 2026-12-10) are also tracked in Git byte for byte, so a clean clone runs
-everything offline after the regeneration commands in section 4. The archive remains the delivery for the two items
-that are not in Git: the Qdrant index with real embeddings (section 7, an external artifact) and the AI4I file. This
+everything offline after the regeneration commands in section 4. The AI4I file (public, CC BY 4.0) is also tracked in Git
+since 2026-12-13, byte for byte. The archive remains the delivery for the one item that is not in Git: the Qdrant index
+with real embeddings (section 7, an external artifact); it also still contains the AI4I file. This
 page says what the archive holds, where it must be unpacked and how to verify it. Provenance and licences:
 [docs/data_sources.md](docs/data_sources.md).
 

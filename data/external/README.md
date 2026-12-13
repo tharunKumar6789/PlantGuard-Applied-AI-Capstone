@@ -1,7 +1,9 @@
 # External data
 
 Public datasets obtained from outside sources. They are **not generated** by the Data Toolkit or by any LLM.
-Dataset files are excluded from Git by `.gitignore`; only this README is tracked. Generated (synthetic) data
+Dataset files are excluded from Git by `.gitignore`, except the AI4I 2020 CSV: it is public (CC BY 4.0, attribution
+below) and small, so since 2026-12-13 it is tracked byte for byte (force-added; `.gitattributes` keeps its CRLF bytes),
+and a clean clone can run the AI4I realism tests without the data package. Generated (synthetic) data
 is documented in [`docs/data_sources.md`](../../docs/data_sources.md).
 
 ## AI4I 2020 Predictive Maintenance Dataset

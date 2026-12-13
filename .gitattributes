@@ -17,3 +17,6 @@ DATA_PACKAGE_SHA256SUMS.txt -text
 # M3 clean-clone evidence of 2026-12-12: keep the exact bytes (mostly CRLF) so the raw SHA-256 values in its
 # SHA256SUMS.txt and REDACTION_MANIFEST.json stay valid on every platform.
 evaluation/reports/m3_clean_clone/20261212/** -text
+# AI4I 2020 (CC BY 4.0), tracked since 2026-12-13: keep the original bytes (CRLF) so the SHA-256 recorded in
+# data/external/README.md and DATA_PACKAGE_SHA256SUMS.txt stays valid on every platform.
+data/external/ai4i2020/*.csv -text
