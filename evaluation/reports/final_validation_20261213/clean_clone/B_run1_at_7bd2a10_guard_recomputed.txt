@@ -1,0 +1,1 @@
+guard: processes=728 violations=0 network_external=0 loopback=73 protected_modules=0 unparsable_lines=0 (recomputed 2026-12-13 from guard.jsonl; the harness summary step wrote an empty file)

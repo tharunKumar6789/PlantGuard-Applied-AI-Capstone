@@ -1,0 +1,586 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[robot_weld] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_team_run_is_the_same_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DAF143C3E0>
+raw = {'record_id': 'PLANTGUARD-00077', 'event_id': 'VPW-E-000077', 'source': 'operator_report', 'received_at': '2026-07-02T04:12:33Z', ...}
+chunk = 'manual-robot-weld#s2-01'
+
+    @pytest.mark.parametrize("raw, chunk", [(robot_record(), ROBOT_CHUNK), (h.record(), h.CHUNK)], ids=["robot_weld", "conveyor"])
+    def test_a_team_run_is_the_same_through_the_mcp_server_and_in_process(tmp_path, monkeypatch, raw, chunk):
+        tn.patch_answer(monkeypatch, h.cite(chunk))
+>       before = table_bytes()
+                 ^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_team_graph_over_mcp.py:44: in table_bytes
+    return {name: (MOCK / name).read_bytes() for name in ("inventory.json", "purchase_orders.json", "part_suppliers.json")}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+<rel>/Programs\Python\Python313\Lib\pathlib\_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<scratch>/cc/base_pre/runtime/mock_api/inventory.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratch>\\cc\\base_pre\\runtime\\mock_api\\inventory.json'
+
+<rel>/Programs\Python\Python313\Lib\pathlib\_local.py:537: FileNotFoundError
+_ test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[conveyor] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_team_run_is_the_same_th1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DAF143C2B0>
+raw = {'record_id': 'PLANTGUARD-00042', 'event_id': 'VPW-E-000042', 'source': 'operator_report', 'received_at': '2026-07-02T04:12:33Z', ...}
+chunk = 'manual-conv-belt#s3-02'
+
+    @pytest.mark.parametrize("raw, chunk", [(robot_record(), ROBOT_CHUNK), (h.record(), h.CHUNK)], ids=["robot_weld", "conveyor"])
+    def test_a_team_run_is_the_same_through_the_mcp_server_and_in_process(tmp_path, monkeypatch, raw, chunk):
+        tn.patch_answer(monkeypatch, h.cite(chunk))
+>       before = table_bytes()
+                 ^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_team_graph_over_mcp.py:44: in table_bytes
+    return {name: (MOCK / name).read_bytes() for name in ("inventory.json", "purchase_orders.json", "part_suppliers.json")}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+<rel>/Programs\Python\Python313\Lib\pathlib\_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<scratch>/cc/base_pre/runtime/mock_api/inventory.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratch>\\cc\\base_pre\\runtime\\mock_api\\inventory.json'
+
+<rel>/Programs\Python\Python313\Lib\pathlib\_local.py:537: FileNotFoundError
+_ test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_the_robot_weld_run_buys_e0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DAF5501910>
+
+    def test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(ROBOT_CHUNK))
+        with McpErpClient(MOCK, REFERENCE_DATE) as client:
+            client.start()
+>           deps = h.team_deps(tmp_path, client)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:75: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x000001DAF553BE00>
+runtime_dir = WindowsPath('<scratch>/cc/base_pre/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+------------------------------ Captured log call ------------------------------
+WARNING  capstone.mcp.client:client.py:212 mcp client: start_failed (tool=None, run=None)
+_ test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_the_mcp_server_offers_the0')
+
+    def test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else(tmp_path):
+        with McpErpClient(MOCK, REFERENCE_DATE) as client:
+>           assert client.start() is True
+E           assert False is True
+E            +  where False = start()
+E            +    where start = <capstone.mcp.client.McpErpClient object at 0x000001DAF43E3390>.start
+
+tests\integration\test_team_graph_over_mcp.py:114: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  capstone.mcp.client:client.py:212 mcp client: start_failed (tool=None, run=None)
+_ test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_server_that_never_start0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DAF43F2580>
+
+    def test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(ROBOT_CHUNK))
+        dead = McpErpClient(MOCK, REFERENCE_DATE)  # never started: every lookup is a typed failure
+>       deps = h.team_deps(tmp_path, dead)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:75: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x000001DAF43E3890>
+runtime_dir = WindowsPath('<scratch>/cc/base_pre/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+____ test_a_server_lost_after_the_approval_means_approved_but_not_created _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_server_lost_after_the_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DAF43F19D0>
+
+    def test_a_server_lost_after_the_approval_means_approved_but_not_created(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(h.CHUNK))
+        lookups = h.erp()
+>       deps = h.team_deps(tmp_path, lookups)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:75: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x000001DAF43E3D90>
+runtime_dir = WindowsPath('<scratch>/cc/base_pre/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+_____ test_start_approve_and_resume_in_separate_processes_give_one_record _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_start_approve_and_resume_0')
+
+    def test_start_approve_and_resume_in_separate_processes_give_one_record(tmp_path):
+>       started = run(tmp_path, "start")
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_recovery.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_start_approve_and_resume_0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+____ test_a_rejection_in_another_process_ends_the_run_with_nothing_bought _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_rejection_in_another_pr0')
+
+    def test_a_rejection_in_another_process_ends_the_run_with_nothing_bought(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_rejection_in_another_pr0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_____ test_a_crash_during_a_role_is_resumed_from_the_last_completed_step ______
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_during_a_role_is_0')
+
+    def test_a_crash_during_a_role_is_resumed_from_the_last_completed_step(tmp_path):
+>       killed(tmp_path, "start", "in_role")
+
+tests\integration\test_team_graph_recovery.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_during_a_role_is_0')
+command = 'start', crash = 'in_role'
+
+    def killed(folder: Path, command: str, crash: str) -> None:
+        worker = spawn(folder, command, crash)
+        _, err = worker.communicate(timeout=240)
+>       assert worker.returncode == 7, f"expected the worker to die with exit code 7, got {worker.returncode}: {err[-2000:]}"
+E       AssertionError: expected the worker to die with exit code 7, got 1: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert 1 == 7
+E        +  where 1 = <Popen: returncode: 1 args: ['<home>\\AppData\\Local\\Temp\\claud...>.returncode
+
+tests\integration\test_team_graph_recovery.py:121: AssertionError
+___________ test_a_crash_after_the_draft_row_adopts_the_same_draft ____________
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_after_the_draft_r0')
+
+    def test_a_crash_after_the_draft_row_adopts_the_same_draft(tmp_path):
+>       killed(tmp_path, "start", "after_draft_row")
+
+tests\integration\test_team_graph_recovery.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_after_the_draft_r0')
+command = 'start', crash = 'after_draft_row'
+
+    def killed(folder: Path, command: str, crash: str) -> None:
+        worker = spawn(folder, command, crash)
+        _, err = worker.communicate(timeout=240)
+>       assert worker.returncode == 7, f"expected the worker to die with exit code 7, got {worker.returncode}: {err[-2000:]}"
+E       AssertionError: expected the worker to die with exit code 7, got 1: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert 1 == 7
+E        +  where 1 = <Popen: returncode: 1 args: ['<home>\\AppData\\Local\\Temp\\claud...>.returncode
+
+tests\integration\test_team_graph_recovery.py:121: AssertionError
+_ test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_after_the_confirm0')
+
+    def test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_after_the_confirm0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_____ test_a_rejection_after_a_confirmation_makes_the_confirmation_inert ______
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_rejection_after_a_confi0')
+
+    def test_a_rejection_after_a_confirmation_makes_the_confirmation_inert(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_rejection_after_a_confi0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_decision-0-created] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_0')
+crash = 'after_decision', records_after_crash = 0, purchase_status = 'created'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[in_purchase_transaction-0-created] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_1')
+crash = 'in_purchase_transaction', records_after_crash = 0
+purchase_status = 'created'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_1')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_purchase_row-1-existing] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_2')
+crash = 'after_purchase_row', records_after_crash = 1
+purchase_status = 'existing'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_a_crash_between_approval_2')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+___ test_concurrent_approvals_of_one_run_create_one_decision_and_one_record ___
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_concurrent_approvals_of_o0')
+
+    def test_concurrent_approvals_of_one_run_create_one_decision_and_one_record(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_concurrent_approvals_of_o0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_approve_racing_reject_end0')
+
+    def test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-455/test_approve_racing_reject_end0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\base_pre\tests\integration\team_run_helpers.py", line 75, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\base_pre\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\base_pre\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[robot_weld]
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[conveyor]
+FAILED tests/integration/test_team_graph_over_mcp.py::test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved
+FAILED tests/integration/test_team_graph_over_mcp.py::test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_server_lost_after_the_approval_means_approved_but_not_created
+FAILED tests/integration/test_team_graph_recovery.py::test_start_approve_and_resume_in_separate_processes_give_one_record
+FAILED tests/integration/test_team_graph_recovery.py::test_a_rejection_in_another_process_ends_the_run_with_nothing_bought
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_during_a_role_is_resumed_from_the_last_completed_step
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_after_the_draft_row_adopts_the_same_draft
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish
+FAILED tests/integration/test_team_graph_recovery.py::test_a_rejection_after_a_confirmation_makes_the_confirmation_inert
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_decision-0-created]
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[in_purchase_transaction-0-created]
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_purchase_row-1-existing]
+FAILED tests/integration/test_team_graph_recovery.py::test_concurrent_approvals_of_one_run_create_one_decision_and_one_record
+FAILED tests/integration/test_team_graph_recovery.py::test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval
+17 failed in 109.73s (0:01:49)
+exit=1

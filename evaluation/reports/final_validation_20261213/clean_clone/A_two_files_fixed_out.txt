@@ -1,0 +1,18 @@
+sssssssssssssssss                                                        [100%]
+=========================== short test summary info ===========================
+SKIPPED [2] tests\integration\test_team_graph_over_mcp.py:67: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_over_mcp.py:90: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_over_mcp.py:114: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_over_mcp.py:124: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_over_mcp.py:135: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:138: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:158: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:170: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:179: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:192: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:206: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [3] tests\integration\test_team_graph_recovery.py:214: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:241: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_team_graph_recovery.py:257: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+17 skipped in 5.74s
+exit=0

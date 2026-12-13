@@ -1,0 +1,1307 @@
+sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss....s [  1%]
+ssssssssssssssssssssssssssssssssssssssssssssssss........................ [  2%]
+...........................sssssssssss.................................. [  3%]
+....................................................ssssssssssssssssssss [  5%]
+ssssssssssssssssssssssssssssss......s......................sssssssssssss [  6%]
+ssssssssssssssssssssss.........sssss......ssssssssssssssssssssssssssssss [  7%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [  8%]
+s..........s..................................ssssssssssssssssssssssssss [ 10%]
+ssssssssssssssssssssssss..............ssssssssssssssssssssssssssssssssss [ 11%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 12%]
+sssssssssssssFFFFFFFFFFFFFFFFFssssssssssssssssssssssssssssssssssssssssss [ 13%]
+sss..........sssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 15%]
+ssssss......ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 16%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 17%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 19%]
+sssssssssssssssssssssssssssssssssssssssss............................... [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+.................ssssss................................................. [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+....................s................................................... [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+..............................................................s......... [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+...................ssssssssssssssssssss..sssssssssssss.sssssssssss...... [ 44%]
+..sssssssssssssssssssssssssssssssssssssssssss............s.sssss..sss... [ 45%]
+.s.....................................sssss..............sss........... [ 46%]
+.................................sssssssssssssss........................ [ 48%]
+..ssssss...sss...............s........sss............................... [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+.......s.................................................ss...........xx [ 55%]
+x....................................................................... [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+.....................s.................................................. [ 97%]
+........................................................................ [ 98%]
+.................................................................        [100%]
+================================== FAILURES ===================================
+_ test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[robot_weld] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_team_run_is_the_same_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027CD28F1350>
+raw = {'record_id': 'PLANTGUARD-00077', 'event_id': 'VPW-E-000077', 'source': 'operator_report', 'received_at': '2026-07-02T04:12:33Z', ...}
+chunk = 'manual-robot-weld#s2-01'
+
+    @pytest.mark.parametrize("raw, chunk", [(robot_record(), ROBOT_CHUNK), (h.record(), h.CHUNK)], ids=["robot_weld", "conveyor"])
+    def test_a_team_run_is_the_same_through_the_mcp_server_and_in_process(tmp_path, monkeypatch, raw, chunk):
+        tn.patch_answer(monkeypatch, h.cite(chunk))
+>       before = table_bytes()
+                 ^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_team_graph_over_mcp.py:44: in table_bytes
+    return {name: (MOCK / name).read_bytes() for name in ("inventory.json", "purchase_orders.json", "part_suppliers.json")}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+<rel>/Programs\Python\Python313\Lib\pathlib\_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<scratch>/cc/repoA/runtime/mock_api/inventory.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratch>\\cc\\repoA\\runtime\\mock_api\\inventory.json'
+
+<rel>/Programs\Python\Python313\Lib\pathlib\_local.py:537: FileNotFoundError
+_ test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[conveyor] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_team_run_is_the_same_th1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027CD331B750>
+raw = {'record_id': 'PLANTGUARD-00042', 'event_id': 'VPW-E-000042', 'source': 'operator_report', 'received_at': '2026-07-02T04:12:33Z', ...}
+chunk = 'manual-conv-belt#s3-02'
+
+    @pytest.mark.parametrize("raw, chunk", [(robot_record(), ROBOT_CHUNK), (h.record(), h.CHUNK)], ids=["robot_weld", "conveyor"])
+    def test_a_team_run_is_the_same_through_the_mcp_server_and_in_process(tmp_path, monkeypatch, raw, chunk):
+        tn.patch_answer(monkeypatch, h.cite(chunk))
+>       before = table_bytes()
+                 ^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_team_graph_over_mcp.py:44: in table_bytes
+    return {name: (MOCK / name).read_bytes() for name in ("inventory.json", "purchase_orders.json", "part_suppliers.json")}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+<rel>/Programs\Python\Python313\Lib\pathlib\_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<scratch>/cc/repoA/runtime/mock_api/inventory.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratch>\\cc\\repoA\\runtime\\mock_api\\inventory.json'
+
+<rel>/Programs\Python\Python313\Lib\pathlib\_local.py:537: FileNotFoundError
+_ test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_the_robot_weld_run_buys_e0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027CD213FD40>
+
+    def test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(ROBOT_CHUNK))
+        with McpErpClient(MOCK, REFERENCE_DATE) as client:
+            client.start()
+>           deps = h.team_deps(tmp_path, client)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:76: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x0000027CD25983D0>
+runtime_dir = WindowsPath('<scratch>/cc/repoA/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+------------------------------ Captured log call ------------------------------
+WARNING  capstone.mcp.client:client.py:255 mcp client: start_failed (tool=None, run=None)
+_ test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_the_mcp_server_offers_the0')
+
+    def test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else(tmp_path):
+        with McpErpClient(MOCK, REFERENCE_DATE) as client:
+>           assert client.start() is True
+E           assert False is True
+E            +  where False = start()
+E            +    where start = <capstone.mcp.client.McpErpClient object at 0x0000027CD1F50C50>.start
+
+tests\integration\test_team_graph_over_mcp.py:114: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  capstone.mcp.client:client.py:255 mcp client: start_failed (tool=None, run=None)
+_ test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_server_that_never_start0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027CD21B9220>
+
+    def test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(ROBOT_CHUNK))
+        dead = McpErpClient(MOCK, REFERENCE_DATE)  # never started: every lookup is a typed failure
+>       deps = h.team_deps(tmp_path, dead)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:76: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x0000027CD259AEB0>
+runtime_dir = WindowsPath('<scratch>/cc/repoA/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+____ test_a_server_lost_after_the_approval_means_approved_but_not_created _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_server_lost_after_the_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027CD0E6A190>
+
+    def test_a_server_lost_after_the_approval_means_approved_but_not_created(tmp_path, monkeypatch):
+        tn.patch_answer(monkeypatch, h.cite(h.CHUNK))
+        lookups = h.erp()
+>       deps = h.team_deps(tmp_path, lookups)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_over_mcp.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\team_run_helpers.py:76: in team_deps
+    repository = MockApiRepository.from_settings(tn.SETTINGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\capstone\tools\repository.py:663: in from_settings
+    return cls(runtime_dir_for(settings))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <capstone.tools.repository.MockApiRepository object at 0x0000027CD16D6410>
+runtime_dir = WindowsPath('<scratch>/cc/repoA/runtime/mock_api')
+
+    def __init__(self, runtime_dir: Path) -> None:
+        runtime_dir = Path(runtime_dir)
+        if not (runtime_dir / SEED_MANIFEST).is_file():
+>           raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E           capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+
+src\capstone\tools\repository.py:655: SeedError
+_____ test_start_approve_and_resume_in_separate_processes_give_one_record _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_start_approve_and_resume_0')
+
+    def test_start_approve_and_resume_in_separate_processes_give_one_record(tmp_path):
+>       started = run(tmp_path, "start")
+                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_team_graph_recovery.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_start_approve_and_resume_0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+____ test_a_rejection_in_another_process_ends_the_run_with_nothing_bought _____
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_rejection_in_another_pr0')
+
+    def test_a_rejection_in_another_process_ends_the_run_with_nothing_bought(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_rejection_in_another_pr0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_____ test_a_crash_during_a_role_is_resumed_from_the_last_completed_step ______
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_during_a_role_is_0')
+
+    def test_a_crash_during_a_role_is_resumed_from_the_last_completed_step(tmp_path):
+>       killed(tmp_path, "start", "in_role")
+
+tests\integration\test_team_graph_recovery.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_during_a_role_is_0')
+command = 'start', crash = 'in_role'
+
+    def killed(folder: Path, command: str, crash: str) -> None:
+        worker = spawn(folder, command, crash)
+        _, err = worker.communicate(timeout=240)
+>       assert worker.returncode == 7, f"expected the worker to die with exit code 7, got {worker.returncode}: {err[-2000:]}"
+E       AssertionError: expected the worker to die with exit code 7, got 1: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert 1 == 7
+E        +  where 1 = <Popen: returncode: 1 args: ['<home>\\AppData\\Local\\Temp\\claud...>.returncode
+
+tests\integration\test_team_graph_recovery.py:121: AssertionError
+___________ test_a_crash_after_the_draft_row_adopts_the_same_draft ____________
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_after_the_draft_r0')
+
+    def test_a_crash_after_the_draft_row_adopts_the_same_draft(tmp_path):
+>       killed(tmp_path, "start", "after_draft_row")
+
+tests\integration\test_team_graph_recovery.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_after_the_draft_r0')
+command = 'start', crash = 'after_draft_row'
+
+    def killed(folder: Path, command: str, crash: str) -> None:
+        worker = spawn(folder, command, crash)
+        _, err = worker.communicate(timeout=240)
+>       assert worker.returncode == 7, f"expected the worker to die with exit code 7, got {worker.returncode}: {err[-2000:]}"
+E       AssertionError: expected the worker to die with exit code 7, got 1: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert 1 == 7
+E        +  where 1 = <Popen: returncode: 1 args: ['<home>\\AppData\\Local\\Temp\\claud...>.returncode
+
+tests\integration\test_team_graph_recovery.py:121: AssertionError
+_ test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_after_the_confirm0')
+
+    def test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_after_the_confirm0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_____ test_a_rejection_after_a_confirmation_makes_the_confirmation_inert ______
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_rejection_after_a_confi0')
+
+    def test_a_rejection_after_a_confirmation_makes_the_confirmation_inert(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_rejection_after_a_confi0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_decision-0-created] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_0')
+crash = 'after_decision', records_after_crash = 0, purchase_status = 'created'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[in_purchase_transaction-0-created] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_1')
+crash = 'in_purchase_transaction', records_after_crash = 0
+purchase_status = 'created'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_1')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_purchase_row-1-existing] _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_2')
+crash = 'after_purchase_row', records_after_crash = 1
+purchase_status = 'existing'
+
+    @pytest.mark.parametrize("crash, records_after_crash, purchase_status", [
+        ("after_decision", 0, "created"),            # row 6
+        ("in_purchase_transaction", 0, "created"),   # row 7
+        ("after_purchase_row", 1, "existing"),       # row 8
+    ])
+    def test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record(
+            tmp_path, crash, records_after_crash, purchase_status):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_a_crash_between_approval_2')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+___ test_concurrent_approvals_of_one_run_create_one_decision_and_one_record ___
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_concurrent_approvals_of_o0')
+
+    def test_concurrent_approvals_of_one_run_create_one_decision_and_one_record(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_concurrent_approvals_of_o0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+_ test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval _
+
+tmp_path = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_approve_racing_reject_end0')
+
+    def test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval(tmp_path):
+>       run(tmp_path, "start")
+
+tests\integration\test_team_graph_recovery.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+folder = WindowsPath('<home>/AppData/Local/Temp/pytest-of-<user>/pytest-454/test_approve_racing_reject_end0')
+command = 'start', approver = 'Asha Rao'
+
+    def run(folder: Path, command: str, approver: str = h.ASHA) -> dict:
+        out, err = spawn(folder, command, "-", approver).communicate(timeout=240)
+>       assert out.strip(), err[-3000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             deps = h.team_deps(folder, h.erp())
+E           File "<scratch>\cc\repoA\tests\integration\team_run_helpers.py", line 76, in team_deps
+E             repository = MockApiRepository.from_settings(tn.SETTINGS)
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 663, in from_settings
+E             return cls(runtime_dir_for(settings))
+E           File "<scratch>\cc\repoA\src\capstone\tools\repository.py", line 655, in __init__
+E             raise SeedError(f"no seeded runtime copy in {runtime_dir}; run scripts/seed_runtime.py first")
+E         capstone.tools.repository.SeedError: no seeded runtime copy in <scratch>\cc\repoA\runtime\mock_api; run scripts/seed_runtime.py first
+E         
+E       assert ''
+E        +  where '' = <built-in method strip of str object at 0x00007FFC32BDE6C0>()
+E        +    where <built-in method strip of str object at 0x00007FFC32BDE6C0> = ''.strip
+
+tests\integration\test_team_graph_recovery.py:114: AssertionError
+============================== warnings summary ===============================
+tests/unit/test_rag_embeddings.py::test_real_litellm_request_body_and_response_parsing
+tests/unit/test_tool_calling.py::test_parser_reads_a_real_litellm_model_response
+  <scratch>\cc\venvA\Lib\site-packages\pydantic\_internal\_generate_schema.py:1511: UserWarning: Item 'summary' on TypedDict class 'ChatCompletionReasoningItem' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[robot_weld]
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_team_run_is_the_same_through_the_mcp_server_and_in_process[conveyor]
+FAILED tests/integration/test_team_graph_over_mcp.py::test_the_robot_weld_run_buys_exactly_the_parts_below_their_reorder_point_once_approved
+FAILED tests/integration/test_team_graph_over_mcp.py::test_the_mcp_server_offers_the_two_read_only_lookups_and_refuses_anything_else
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_server_that_never_started_buys_nothing_and_the_run_waits_for_a_human
+FAILED tests/integration/test_team_graph_over_mcp.py::test_a_server_lost_after_the_approval_means_approved_but_not_created
+FAILED tests/integration/test_team_graph_recovery.py::test_start_approve_and_resume_in_separate_processes_give_one_record
+FAILED tests/integration/test_team_graph_recovery.py::test_a_rejection_in_another_process_ends_the_run_with_nothing_bought
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_during_a_role_is_resumed_from_the_last_completed_step
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_after_the_draft_row_adopts_the_same_draft
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_after_the_confirmation_leaves_the_run_waiting_and_only_the_same_approver_can_finish
+FAILED tests/integration/test_team_graph_recovery.py::test_a_rejection_after_a_confirmation_makes_the_confirmation_inert
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_decision-0-created]
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[in_purchase_transaction-0-created]
+FAILED tests/integration/test_team_graph_recovery.py::test_a_crash_between_approval_and_the_final_checkpoint_ends_with_exactly_one_record[after_purchase_row-1-existing]
+FAILED tests/integration/test_team_graph_recovery.py::test_concurrent_approvals_of_one_run_create_one_decision_and_one_record
+FAILED tests/integration/test_team_graph_recovery.py::test_approve_racing_reject_ends_with_one_decision_and_a_record_only_for_the_approval
+SKIPPED [1] tests\pg_helpers.py:63: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\acceptance\test_api_server.py:100: runtime data not present
+SKIPPED [1] tests\acceptance\test_api_server.py:112: runtime data not present
+SKIPPED [1] tests\acceptance\test_api_server.py:129: runtime data not present
+SKIPPED [2] tests\acceptance\test_kill_resume_demo.py:20: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:72: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:85: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:97: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:117: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:130: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:145: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:163: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:178: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:198: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_reliability_demo.py:225: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:103: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:111: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:122: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:139: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:151: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:169: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:181: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:206: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:214: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:230: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:254: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:269: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:295: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:312: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_team_workflow_cli.py:321: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:112: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:150: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:174: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:194: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:241: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:268: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:294: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:317: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:350: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:376: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:390: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:437: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:453: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:469: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:490: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [14] tests\acceptance\test_workflow_cli.py:518: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:530: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:544: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:557: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_cli.py:570: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_demo.py:47: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_demo.py:55: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_demo.py:105: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\acceptance\test_workflow_demo.py:123: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_agent_on_runtime_data.py:44: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_agent_on_runtime_data.py:59: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_agent_on_runtime_data.py:74: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_agent_on_runtime_data.py:80: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_api.py:109: runtime data not present
+SKIPPED [4] tests\integration\test_api.py:131: runtime data not present
+SKIPPED [7] tests\integration\test_api.py:146: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:159: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:176: runtime data not present
+SKIPPED [5] tests\integration\test_api.py:191: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:205: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:218: runtime data not present
+SKIPPED [8] tests\integration\test_api.py:230: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:250: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:269: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:288: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:305: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:327: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:345: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:365: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:374: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:385: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:398: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:413: runtime data not present
+SKIPPED [1] tests\integration\test_api.py:423: runtime data not present
+SKIPPED [1] tests\integration\test_api_sequence_allocation_on_runtime_data.py:71: runtime data not present
+SKIPPED [1] tests\integration\test_api_sequence_allocation_on_runtime_data.py:87: runtime data not present
+SKIPPED [1] tests\integration\test_api_sequence_allocation_on_runtime_data.py:106: runtime data not present
+SKIPPED [1] tests\integration\test_api_sequence_allocation_on_runtime_data.py:126: runtime data not present
+SKIPPED [1] tests\integration\test_m8_harness.py:71: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:89: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:100: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:110: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:119: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:128: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:145: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:157: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:180: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:214: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_m8_harness.py:232: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_memory_agent_restart.py:53: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_evidence_outputs.py:55: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_evidence_outputs.py:117: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_evidence_outputs.py:136: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_p101_cross_process.py:57: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_restart.py:46: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_restart.py:76: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_restart.py:98: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_restart.py:129: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:55: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:65: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:139: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:154: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:166: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:191: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:202: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:213: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:241: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:253: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:277: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_memory_test_runner.py:290: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:38: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:44: runtime/mock_api/ not seeded on this machine
+SKIPPED [12] tests\integration\test_mock_data_integrity.py:50: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:59: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:65: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:72: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:80: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:89: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:97: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_mock_data_integrity.py:103: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:55: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:63: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:69: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:80: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:87: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:95: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:102: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp3_retrieval.py:107: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp4_pacing.py:114: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp4_recovery.py:179: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp4_recovery.py:207: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp4_recovery.py:227: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp4_recovery.py:241: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:48: runtime index not present
+SKIPPED [3] tests\integration\test_p6_cp7_golden.py:52: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:67: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:76: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:89: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:98: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:106: runtime index not present
+SKIPPED [1] tests\integration\test_p6_cp7_golden.py:134: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:77: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:92: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:115: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:125: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:135: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:143: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:152: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:160: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:177: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:195: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:207: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:224: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:241: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:255: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:269: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:281: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:288: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:301: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:311: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:321: runtime index not present
+SKIPPED [1] tests\integration\test_p6_dry_run.py:344: runtime index not present
+SKIPPED [1] tests\integration\test_phase8_end_to_end.py:32: runtime/mock_api/ not seeded
+SKIPPED [4] tests\integration\test_phase8_reliability.py:32: runtime not seeded
+SKIPPED [1] tests\integration\test_phase8_reliability.py:93: runtime not seeded
+SKIPPED [5] tests\integration\test_phase8_tool_matrix.py:70: runtime/mock_api/ not seeded on this machine
+SKIPPED [30] tests\integration\test_phase8_tool_matrix.py:75: runtime/mock_api/ not seeded on this machine
+SKIPPED [5] tests\integration\test_phase8_tool_matrix.py:81: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:87: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:95: runtime/mock_api/ not seeded on this machine
+SKIPPED [9] tests\integration\test_phase8_tool_matrix.py:106: runtime/mock_api/ not seeded on this machine
+SKIPPED [5] tests\integration\test_phase8_tool_matrix.py:116: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:125: runtime/mock_api/ not seeded on this machine
+SKIPPED [11] tests\integration\test_phase8_tool_matrix.py:133: runtime/mock_api/ not seeded on this machine
+SKIPPED [4] tests\integration\test_phase8_tool_matrix.py:150: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:158: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:168: runtime/mock_api/ not seeded on this machine
+SKIPPED [8] tests\integration\test_phase8_tool_matrix.py:173: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:187: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:195: runtime/mock_api/ not seeded on this machine
+SKIPPED [7] tests\integration\test_phase8_tool_matrix.py:208: runtime/mock_api/ not seeded on this machine
+SKIPPED [6] tests\integration\test_phase8_tool_matrix.py:219: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_phase8_tool_matrix.py:229: runtime/mock_api/ not seeded on this machine
+SKIPPED [4] tests\integration\test_phase8_tool_matrix.py:239: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_procurement_store_m5.py:55: the M5 integrity manifest is kept outside the repository and is not on this machine
+SKIPPED [1] tests\integration\test_reliability_cli.py:56: runtime data not present
+SKIPPED [2] tests\integration\test_reliability_cli.py:74: runtime data not present
+SKIPPED [1] tests\integration\test_reliability_cli.py:92: runtime data not present
+SKIPPED [1] tests\integration\test_reliability_cli.py:111: runtime data not present
+SKIPPED [4] tests\integration\test_reliability_cli.py:119: runtime data not present
+SKIPPED [1] tests\integration\test_reliability_cli.py:129: runtime data not present
+SKIPPED [1] tests\integration\test_reliability_cli.py:142: runtime data not present
+SKIPPED [1] tests\integration\test_reliability_comparison_script.py:24: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:111: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:136: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_reliability_wiring.py:167: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:195: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:206: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:230: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:257: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:284: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:298: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:311: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:331: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [16] tests\integration\test_reliability_wiring.py:341: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:359: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:368: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:380: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:400: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:409: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:421: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:447: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:482: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:495: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_reliability_wiring.py:517: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [5] tests\integration\test_security_adversarial.py:139: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:154: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:165: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:173: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:183: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:190: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:197: runtime data not present
+SKIPPED [4] tests\integration\test_security_adversarial.py:209: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:224: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:232: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:256: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:271: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:283: runtime data not present
+SKIPPED [7] tests\integration\test_security_adversarial.py:296: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:312: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:327: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:347: runtime data not present
+SKIPPED [10] tests\integration\test_security_adversarial.py:360: runtime data not present
+SKIPPED [6] tests\integration\test_security_adversarial.py:381: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:393: runtime data not present
+SKIPPED [10] tests\integration\test_security_adversarial.py:403: runtime data not present
+SKIPPED [3] tests\integration\test_security_adversarial.py:419: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:430: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:439: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:454: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:465: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:479: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:488: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:500: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:517: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:525: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:543: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:569: runtime data not present
+SKIPPED [1] tests\integration\test_security_adversarial.py:583: runtime data not present
+SKIPPED [1] tests\integration\test_team_graph.py:124: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:144: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:171: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:194: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:213: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_team_graph.py:226: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_team_graph.py:238: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:247: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:258: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:278: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:292: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:315: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:338: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:356: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_team_graph.py:370: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:378: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:392: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:415: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:424: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:433: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_team_graph.py:450: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:466: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:485: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:497: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:511: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:524: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:536: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:552: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:573: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:581: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:589: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:599: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:619: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:635: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:648: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_graph.py:665: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:81: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_team_roles.py:93: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:107: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:115: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:121: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:131: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:140: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:152: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:165: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:172: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:184: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:191: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:200: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_team_roles.py:208: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:222: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:234: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:251: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:262: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [5] tests\integration\test_team_roles.py:279: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [11] tests\integration\test_team_roles.py:314: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:326: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:339: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:358: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:372: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:382: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_team_roles.py:397: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:44: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:55: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:62: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:68: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:91: runtime/mock_api/ not seeded on this machine
+SKIPPED [6] tests\integration\test_tools_on_runtime_data.py:103: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:128: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:135: runtime/mock_api/ not seeded on this machine
+SKIPPED [20] tests\integration\test_tools_on_runtime_data.py:168: runtime/mock_api/ not seeded on this machine
+SKIPPED [6] tests\integration\test_tools_on_runtime_data.py:176: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:195: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:204: runtime/mock_api/ not seeded on this machine
+SKIPPED [2] tests\integration\test_tools_on_runtime_data.py:211: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:262: runtime/mock_api/ not seeded on this machine
+SKIPPED [4] tests\integration\test_tools_on_runtime_data.py:270: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:303: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:313: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:318: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:330: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:352: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:363: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:376: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:401: runtime/mock_api/ not seeded on this machine
+SKIPPED [5] tests\integration\test_tools_on_runtime_data.py:448: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:456: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:468: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:476: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_tools_on_runtime_data.py:488: runtime/mock_api/ not seeded on this machine
+SKIPPED [1] tests\integration\test_workflow_approval.py:112: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:132: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_approval.py:148: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:163: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:175: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:189: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:200: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [6] tests\integration\test_workflow_approval.py:222: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:230: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:240: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:251: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:273: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:292: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [8] tests\integration\test_workflow_approval.py:306: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:324: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:351: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_approval.py:366: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_approval.py:381: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:393: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_workflow_approval.py:407: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:429: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:466: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:484: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:500: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_workflow_approval.py:515: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:544: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:572: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:593: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:613: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:637: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:657: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:674: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:693: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:712: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:731: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:756: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:771: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:786: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_approval.py:798: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:73: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:98: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:105: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:128: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:146: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:164: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:179: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:192: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:213: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:232: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [12] tests\integration\test_workflow_graph.py:284: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:309: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:320: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:331: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [6] tests\integration\test_workflow_graph.py:340: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:360: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:370: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:383: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:401: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_workflow_graph.py:413: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:429: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:439: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:448: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_workflow_graph.py:463: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:471: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:482: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_graph.py:493: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:153: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:164: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_workflow_nodes.py:172: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:187: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:203: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:218: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_workflow_nodes.py:231: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:239: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:249: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:261: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:271: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:284: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:293: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:304: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:315: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:330: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:345: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:363: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:371: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:382: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_nodes.py:391: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:402: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:416: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_workflow_nodes.py:425: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:435: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:444: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:459: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:467: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:478: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_nodes.py:487: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [4] tests\integration\test_workflow_nodes.py:498: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [3] tests\integration\test_workflow_nodes.py:518: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:529: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:545: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:557: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_nodes.py:568: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:75: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [5] tests\integration\test_workflow_offline.py:87: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:108: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:123: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:134: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:143: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:159: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:165: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:178: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:190: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:203: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:217: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [17] tests\integration\test_workflow_offline.py:232: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:258: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:273: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:288: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:294: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:325: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_offline.py:347: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:157: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:185: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:200: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:218: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:231: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:247: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:268: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:282: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:298: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:311: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:322: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:338: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:353: runtime data not present (seed_runtime, memory seed)
+SKIPPED [2] tests\integration\test_workflow_recovery.py:385: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:410: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:431: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:449: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:472: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:510: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:520: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_recovery.py:540: runtime data not present (seed_runtime, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:116: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_retry.py:126: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_retry.py:137: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:152: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:163: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:185: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_retry.py:205: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:221: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:231: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:241: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:254: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:270: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:294: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:321: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:350: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:364: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:374: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:393: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:418: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:436: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [1] tests\integration\test_workflow_retry.py:462: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [2] tests\integration\test_workflow_retry.py:504: runtime data not present (seed_runtime, ingest_corpus, memory seed)
+SKIPPED [6] tests\unit\test_api_sequence_allocation.py:194: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_front_door.py:318: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_log_redaction.py:141: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:113: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:117: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:127: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:133: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:142: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:146: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:156: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:168: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:172: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:178: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:197: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:213: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:224: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:232: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:243: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:260: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:268: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:275: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:288: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_a4_lifecycle.py:305: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:87: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:99: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:120: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [2] tests\unit\test_memory_agent.py:135: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:152: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:166: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:179: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:201: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:214: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:228: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:240: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:255: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:276: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:292: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:303: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:318: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:339: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:353: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:367: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:377: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:395: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:415: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_agent.py:435: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:62: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:104: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:117: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:143: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:163: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:208: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:220: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:234: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:248: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:260: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:279: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_evidence_export.py:294: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:44: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:56: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [3] tests\unit\test_memory_long_term.py:68: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:83: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:100: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:113: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:131: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:147: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:162: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:172: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:191: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:215: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:227: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:243: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:262: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:280: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [5] tests\unit\test_memory_long_term.py:293: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:307: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:313: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:330: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:342: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:354: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:366: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:395: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_long_term.py:429: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:116: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [3] tests\unit\test_memory_phase4c_fixes.py:139: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:166: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:185: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:230: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:249: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_phase4c_fixes.py:263: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_policy.py:34: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [2] tests\unit\test_memory_runner_checks.py:96: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:113: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:131: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:141: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:234: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:250: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_runner_checks.py:259: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:31: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:42: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:62: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:70: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:85: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:93: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_seed.py:102: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:20: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:35: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:42: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:50: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:62: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:73: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:85: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_session.py:95: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:53: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:73: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:88: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:97: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:111: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_t5_t7_fixes.py:129: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [3] tests\unit\test_memory_t5_t7_fixes.py:150: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_tools.py:67: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_user_note_reply.py:60: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_user_note_reply.py:75: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_memory_user_note_reply.py:86: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_phase8_fixes.py:76: runtime not seeded
+SKIPPED [1] tests\unit\test_phase8_gaps.py:130: private data package not present: runtime_seed (runtime/mock_api/seed_manifest.json)
+SKIPPED [1] tests\unit\test_phase8_gaps.py:144: runtime/mock_api/ not seeded
+SKIPPED [1] tests\unit\test_workflow_history.py:115: runtime memory database not present
+17 failed, 4670 passed, 992 skipped, 32 deselected, 3 xfailed, 2 warnings in 873.28s (0:14:33)
+exit=1

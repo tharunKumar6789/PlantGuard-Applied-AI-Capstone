@@ -1,0 +1,25 @@
+## step1
+id=sha256:ab697a0dbbfb0749fa063f2fe5e3cf51f16a29cba72f89d08c475f39dd601b2b size=848532133 os=linux/amd64
+uid=10001(plantguard) gid=10001(plantguard) groups=10001(plantguard)
+## step2
+No broken requirements found.
+pipcheck=0
+freeze=106 lock_minus_pywin32=106
+freeze_equals_lock
+## step3
+found_end
+configs
+data
+evaluation
+prompts
+pyproject.toml
+requirements-lock.txt
+runtime
+src
+/app/data/plantguard/mock_api: 0 entries
+/app/data/processed/plantguard: 0 entries
+/app/runtime/mock_api: 0 entries
+/app/runtime/memory: 0 entries
+/app/evaluation/reports/m8_final: 0 entries
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+history_no_secret

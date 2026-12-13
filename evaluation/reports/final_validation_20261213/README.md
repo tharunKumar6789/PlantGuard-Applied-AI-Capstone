@@ -1,0 +1,41 @@
+# Final validation of 2026-12-13: clean clones, Linux, Docker
+
+Local machine: Windows 11, CPython 3.13.14, Docker Desktop 29.10.1 (linux/amd64, WSL2 kernel). Every test run had
+**no API key** and **no outgoing network**: on Windows the scratch harness removed key variables, pointed proxies at a
+closed port and recorded every Python process with a socket and path guard (summaries in `*_guard*.txt`); the Linux
+container ran with `--network none`. The 32 `live` (paid) tests are deselected by the project's configuration: they
+were **not run and are not counted as passing**. Local paths are redacted (`<scratch>`, `<home>`).
+
+## Clean clones (Windows), `git clone --no-hardlinks` of the local repository, `origin` removed, fresh venvs with the 107 pins
+
+| Run | Commit | Data package | Result |
+|---|---|---|---|
+| A, first run | `4aa1dac` | none | 4,670 passed, **17 failed**, 992 skipped, 3 xfailed (`clean_clone/A_run1_at_4aa1dac_out.txt`) |
+| Baseline of those 17 | `91c166c` (before this pass) | none | the same 17 failed with the same `SeedError`: pre-existing (`A_baseline_91c166c_two_files_out.txt`) |
+| Fix `7bd2a10` checked | working tree | none / v3 | 17 skipped with the reason / 17 passed (`A_two_files_fixed_out.txt`, `B_two_files_fixed_out.txt`) |
+| **A, final** | `7bd2a10` | none | **4,670 passed, 0 failed, 0 errors**, 1,009 skipped (each with a "data not present" reason), 3 xfailed, 10 min 6 s; 127 processes, 0 guard violations, 0 external connections |
+| B, first run | `7bd2a10` | v3 (`bff46d3e…`, 82/82 files verified) | 5,734 passed, **1 failed** (a test read the untracked M6 demo transcript; pre-existing since `d7f369b`), 1 skipped; 728 processes, 0 violations (summary recomputed from the raw log: the harness step wrote an empty file) |
+| Fix `d1c3a53` checked | `d1c3a53` | v3 | M6 demo re-run offline: "Demo PASSED: 16 commands", transcripts byte-identical to the committed ones; `test_reliability_demo.py` 10 passed |
+| **B, final** | `d1c3a53` | v3 | **5,735 passed, 0 failed, 0 errors**, 1 skipped (the M5 manifest test, manifest outside the repository), 32 deselected (paid, not run, not counted), 3 xfailed; 42 min 49 s; 728 guarded processes, 0 violations, 0 external connections, no API key |
+
+Unpacking the v3 package changes two tracked files in a clone (`DATA_PACKAGE_SHA256SUMS.txt`, `data/plantguard/README.md`)
+by line endings only (`git diff --ignore-cr-at-eol` is empty).
+
+The one skip in the runs with data is the M5 manifest test: the manifest is kept outside the repository. It passes on
+the development machine (37/37 rows).
+
+## Linux (`linux/`)
+
+Image `linux/linux_test_image.Dockerfile`: `python:3.13.14-slim` plus the 107 pins (`--only-binary`, `pip check` clean).
+Clone of `d1c3a53` with the v3 package, copied into the container, `--network none`, run as an unprivileged user.
+
+| Run | Result |
+|---|---|
+| 1 (`run1_without_editable_install_out.txt`) | 5,606 passed, 53 failed, 76 errors. Cause: the package was only on `PYTHONPATH`; the MCP server and helper subprocesses start with `python -I`, which ignores `PYTHONPATH` (`ModuleNotFoundError: No module named 'capstone'`). A setup error of the run, not of the project: the documented install is `pip install -e .` |
+| **2** (`run2_at_d1c3a53_out.txt`) | with a `.pth` file pointing at `src/` (what an editable install writes; setuptools is not in the slim image, so `pip install -e` cannot run offline): **5,735 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed, 35 min 0 s |
+
+## Docker (`docker/`)
+
+The 11 checks of `docs/m8_deployment_guide.md` §11, image built from a clean clone of `4aa1dac` (application code is
+unchanged up to `d1c3a53`). Results are in the guide's §11. The demonstration key was generated for the check and does
+not appear in any file here; the state backup archive is not included.

@@ -174,7 +174,8 @@ accepted.
   mechanics, not real semantic retrieval quality.
 - **Option B:** recorded as an isolation failure (section 5), not as a passing run.
 - **Linux reproducibility unverified:** the official evaluator used Linux with CPython 3.13.18; every local verification
-  ran only on Windows 11 with CPython 3.13.14. Report files are written with CRLF on Windows, so raw hashes are
+  ran only on Windows 11 with CPython 3.13.14. (Update 2026-12-13: the full offline test suite, M3 tests included, passed
+  on Linux with CPython 3.13.14 in a container; the M3 T1–T9 runner itself was not run on Linux.) Report files are written with CRLF on Windows, so raw hashes are
   Windows-specific (export `b9277b58…8367`); compare the LF-normalised hashes recorded in the evidence manifests.
 - **HTTP 503 in the live run:** one provider error (`ServiceUnavailableError`) at process P5, turn 13, a filler turn of
   T9; not retried; T9's recall check still passed (proposal §22).

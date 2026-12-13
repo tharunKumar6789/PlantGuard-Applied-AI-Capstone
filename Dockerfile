@@ -1,5 +1,5 @@
-# PlantGuard API image (M8 phase F). STATUS: UNVERIFIED — this file has not been built or run (Docker is not
-# installed on the development machine). See docs/m8_deployment_guide.md.
+# PlantGuard API image (M8 phase F). STATUS: VERIFIED 2026-12-13 — built from a clean clone and run on Docker Desktop
+# 29.10.1 (linux/amd64); results of the 11 checks in docs/m8_deployment_guide.md section 11.
 #
 # The image holds code and dependencies only. It contains NO generated data, NO runtime databases, NO .env and NO
 # API key: the data are mounted read-only at run time, the state is a separate volume, the key is an environment

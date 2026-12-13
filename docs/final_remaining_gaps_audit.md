@@ -487,3 +487,26 @@ P3 = optional.
    - a push to `personal`, which needs Tharun's approval.
 
    Until the push, the evaluator's view remains `d7f369b`.
+
+## Status of the gaps on 2026-12-13 (added after the completion pass; the audit above is unchanged)
+
+Local commits only; nothing pushed. Authoritative matrix: [final_status_20261212.md](final_status_20261212.md).
+
+| Gap | Status | Evidence or reason |
+|---|---|---|
+| G01, G02 | **NOT STARTED: needs the owner's approval** | Push to `personal` and the tracking of `main` (still `origin`) are remote actions |
+| G03 | PASS | Key-like test literals split (commit `4aa1dac`) |
+| G04 | **PASS** | Full suite from fresh clones, network blocked: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the v3 package 5,735 passed, 0 failed, 0 errors. Two pre-existing clean-clone defects found and fixed (`7bd2a10`, `d1c3a53`). `evaluation/reports/final_validation_20261213/` |
+| G05 | PASS | User documentation committed |
+| G06 | PASS | Path redaction in committed evidence |
+| G07–G14 | PASS (local, offline) | Commits `cb072f3`–`5530864`; see the matrix |
+| G15 | PARTIAL | LLM-judge metric implemented and tested offline; **live run BLOCKED pending approval** (≈$0.02, cap $0.10) |
+| G16 | **BLOCKED: needs approval** | Paid M3 T1–T9 run with the corrected harness (≈$0.06, cap $0.20) |
+| G17 | PASS (local, offline) | A1 evidence committed (`cb072f3`) |
+| G18, G19 | **BLOCKED** | Official rubric wording not available; not invented |
+| G20 | PASS | PDF ingestion evidence committed (`4914214`) |
+| G21 | **NOT STARTED: needs a human reviewer** | Golden-set human review |
+| G22 | PASS | Status documents reconciled (`4aa1dac` and the validation commit of 2026-12-13) |
+| G23 | **PASS (local)** | Image built and the 11 checks run in Docker Desktop; full suite on Linux in a container: 5,735 passed, 0 failed, 0 errors. Not tested: another host, TLS, remote access |
+| G24 | PASS | AI4I 2020 dataset tracked byte for byte (`049d8c2`) |
+| G25 | NOT STARTED: optional, needs approval | Optional paid golden dense-only answer run |

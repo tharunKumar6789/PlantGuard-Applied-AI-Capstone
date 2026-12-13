@@ -1,0 +1,2 @@
+Demo PASSED: 16 commands. Transcript: <scratch>\cc\repoB2\evaluation\reports\team_workflow_demo\transcript.md
+exit=0

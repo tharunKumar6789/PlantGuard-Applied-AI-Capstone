@@ -90,7 +90,7 @@ recorded fallback whose only action is human review, with the asset class's alar
 `POST /runs/{id}/approve` and `/reject` (demonstration key in `X-API-Key`), `/dashboard`, `/docs`. The API is a thin
 layer over the M6 runner; it decides nothing itself. While it runs, outgoing connections other than loopback are
 refused. Details: [m8_api_guide.md](m8_api_guide.md); security: [m8_security_report.md](m8_security_report.md);
-container packaging (unverified): [m8_deployment_guide.md](m8_deployment_guide.md).
+container packaging (verified locally 2026-12-13): [m8_deployment_guide.md](m8_deployment_guide.md).
 
 ## 7. Evaluation and testing
 
@@ -105,5 +105,5 @@ container packaging (unverified): [m8_deployment_guide.md](m8_deployment_guide.m
 ## 8. Limitations of the architecture
 
 Offline stand-ins for M5–M8; mock ERP and purchasing; rule-based routing; breaker state per process; local tracing
-only; the API key is not authentication; the original request text stays in the checkpoint; Windows 11 only; Docker
-packaging unverified. Full list: README §14 and [project_closure.md](project_closure.md).
+only; the API key is not authentication; the original request text stays in the checkpoint; developed on Windows 11 (full suite
+also passed on Linux in a container, 2026-12-13); Docker packaging verified locally only. Full list: README §14 and [project_closure.md](project_closure.md).

@@ -12,6 +12,8 @@ Git: HEAD `d7f369b` (2026-11-28), committed and pushed to the project repository
 
 > **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; the live run awaits approval) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [final_status_20261212.md](final_status_20261212.md).
 
+> **Update 2026-12-13 (validation, local only).** Full test suite from fresh clones with no API key and no network: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the data package 5,735 passed, 0 failed, 0 errors; on Linux in a container 5,735 passed, 0 failed, 0 errors. Two pre-existing defects found by the clean clones were fixed (test skip markers; a missing committed transcript). The Docker image was built and the 11 deployment checks were run. Evidence: `evaluation/reports/final_validation_20261213/`. The 32 paid live tests were not run.
+
 ## Summary
 
 | Milestone | Status | Main open items |
@@ -23,7 +25,7 @@ Git: HEAD `d7f369b` (2026-11-28), committed and pushed to the project repository
 | M5 Workflow + checkpointing | **COMPLETED (local)** 2026-11-22: P0–P7 and P9 done, P8 (live demonstration) intentionally not implemented; README criteria R1–R12 all PASS with executed evidence (docs/m5_phase0_design.md §27); 607 workflow tests; offline demonstration PASSED | Commit with M1–M8; approver authentication and API in M8 |
 | M6 Multi-agent + MCP | **COMPLETED (local) 2026-11-25 — P0–P8** (dependencies, typed contracts, ERP lookup and MCP, five roles, procurement store, team graph, command line and acceptance, closure); not committed. Guide: `docs/m6_architecture.md`; closure: `docs/m6_p8_completion_report.md`. Records: `docs/m6_p1_closure_report.md`, `docs/m6_p2_completion_report.md`, `docs/m6_p3_completion_report.md`, `docs/m6_p4_completion_report.md`, `docs/m6_p5_completion_report.md`, `docs/m6_p6_completion_report.md`, `docs/m6_p7_completion_report.md`. Design 2026-11-23: `docs/m6_phase0_design.md` revision 2 (revision 3: decisions M6-D1–D27 recorded) | All phases done. Remaining: commit; one unconfirmed test failure recorded (ACCEPTED LIMITATION); approver authentication is the M8 demonstration key, not authentication |
 | M7 Observability + reliability | **COMPLETED (local) 2026-11-26** (phases A–C); not committed. Guide: `docs/m7_architecture.md`, `docs/m7_operator_guide.md`; closure: `docs/m7_completion_report.md`, `docs/m7_test_evidence.md` | Owner decisions M7-D1–D9 recorded (local JSON tracing, no LangFuse; limits proposed in the plan §7.2); depends on the M6 MCP client and team graph |
-| M8 Evaluation + guardrails + deployment | **Phases A–E COMPLETED (local)** 2026-11-26/27: front door, evaluation harness, FastAPI API and dashboard, adversarial security tests and approved remediation (D.1), frozen 20-scenario evaluation (0 safety failures; 11 mismatches analysed). **Phase F: Docker files implemented, UNVERIFIED.** Phase G: documentation completed 2026-11-27 | Docker verification or acceptance as UNVERIFIED (D1); commit and submission (D9, D10); see `project_closure.md` |
+| M8 Evaluation + guardrails + deployment | **Phases A–E COMPLETED (local)** 2026-11-26/27: front door, evaluation harness, FastAPI API and dashboard, adversarial security tests and approved remediation (D.1), frozen 20-scenario evaluation (0 safety failures; 11 mismatches analysed). **Phase F: Docker files implemented; verified locally 2026-12-13** (Docker Desktop; see `m8_deployment_guide.md` §11). Phase G: documentation completed 2026-11-27 | Docker verification (D1): done locally 2026-12-13; commit and submission (D9, D10); see `project_closure.md` |
 
 ## M4 work log (2026-11-20 to 2026-11-22)
 
@@ -182,7 +184,7 @@ the offline alternative.
 | C FastAPI API, dashboard, sequence | COMPLETED | `api/`; first full regression 5,227 passed; `docs/m8_api_guide.md` |
 | D adversarial tests; D.1 remediation | COMPLETED | 72 + 25 tests; D-1 fixed, E-1 partly fixed; `docs/m8_security_report.md` |
 | E freeze and final evaluation | COMPLETED | dataset `f4cebfd4…`, 0 safety failures, reproducible; regression 5,324 passed (5,344 on 2026-11-28); integrity passed; `docs/evaluation_report.md` §18 |
-| F Docker | **Implemented, UNVERIFIED** | `Dockerfile`, `docker-compose.yml`, `.dockerignore`; `docs/m8_deployment_guide.md` |
+| F Docker | **Implemented; verified locally 2026-12-13** (11 checks, `evaluation/reports/final_validation_20261213/docker/`) | `Dockerfile`, `docker-compose.yml`, `.dockerignore`; `docs/m8_deployment_guide.md` |
 | G documentation and closure | Documentation COMPLETED; commit and submission PENDING APPROVAL | `README.md`, `docs/project_closure.md` |
 
 The text below is the planning record from before M8 started; it is kept unchanged.

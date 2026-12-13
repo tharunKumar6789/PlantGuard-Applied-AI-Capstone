@@ -1,6 +1,10 @@
 # PlantGuard — container deployment guide (M8 phase F)
 
-> **STATUS: UNVERIFIED.** `Dockerfile`, `docker-compose.yml` and `.dockerignore` were written on a machine without
+> **STATUS: VERIFIED 2026-12-13** on Docker Desktop 29.10.1 (linux/amd64): image built from a clean clone of `4aa1dac`,
+> all checks of section 11 run; results in section 11 and `evaluation/reports/final_validation_20261213/docker/`. The application code did not change
+> between `4aa1dac` and the final commit of that day (only tests, evidence and documentation).
+>
+> Earlier status (2026-11-27, kept for history): **UNVERIFIED.** `Dockerfile`, `docker-compose.yml` and `.dockerignore` were written on a machine without
 > Docker or WSL. **No image has been built, no container has run, no health check has been observed in a container.**
 > Everything below about container behaviour is the intended design, checked only by reading the code, by running
 > the API outside a container, and by static checks of the files. Verification steps are in section 11.
@@ -142,7 +146,8 @@ interrupted run, copy the state out of the volume and run the command line on a 
 
 - Stop the service first (`docker compose stop`) so that the SQLite files are consistent, then archive the volume:
   `docker run --rm -v plantguard_plantguard-state:/state:ro -v "$PWD":/backup python:3.13.14-slim tar czf /backup/plantguard-state-YYYYMMDD.tgz -C /state .`
-  (the volume name is prefixed with the compose project name `plantguard`) [unverified].
+  (the volume name is prefixed with the compose project name `plantguard`) [verified 2026-12-13 with the project name
+  `pgverify`; a plain `tar xzf` run as root keeps the owner 10001, so no `chown` is needed].
 - Restore into an empty volume the same way (`tar xzf`), then start. Never restore over a running service.
 - A damaged sequence counter stops new requests (503 `sequence_unavailable`) instead of resetting; restore it from a
   backup rather than deleting it, or numbers could be reused.
@@ -181,3 +186,24 @@ interrupted run, copy the state out of the volume and run the command line on a 
 11. Optionally run `tests/acceptance/test_api_server.py` against the container's URL.
 
 Until these pass, the deployment remains **UNVERIFIED** and is reported as such.
+
+### Results of 2026-12-13
+
+Image `plantguard-api:verify-4aa1dac`, id `sha256:ab697a0d…`, 849 MB, built from a clean clone of `4aa1dac` (base
+`python:3.13.14-slim`, digest `sha256:9662417a…`). Evidence: `evaluation/reports/final_validation_20261213/docker/`.
+
+| Step | Result |
+|---|---|
+| 1 | PASS: build succeeded; `id` = uid 10001 (plantguard) |
+| 2 | PASS: `pip check` clean; `pip freeze` = the lock minus `pywin32` (106 = 106) |
+| 3 | PASS: no `.env`, no `*.sqlite3`; the five data mount points are empty; no key in the environment or `docker history` (`GPG_KEY` is the base image's public signing-key ID) |
+| 4 | PASS: `docker compose up -d` with the v3 data package as `PLANTGUARD_DATA_SOURCE`: `healthy`; `/health` 200; port published on `127.0.0.1:8000` only (reachability from another machine not tested) |
+| 5 | PASS: without the data mounts `unhealthy`; `/health` 503 naming the seeded tables and the corpus; `POST /runs` 503 `runtime_data_unavailable` |
+| 6 | PASS: `POST /runs` 201, `human_approval`, only `request_human_review`, no purchase; approve without key 401, wrong key 403; a rejection with the key 200 and nothing released. The exact-draft approval was not repeated in the container (covered by `tests/integration/test_api.py` on Linux) |
+| 7 | PASS: read-only memory mount; the run records no `plant_history_unavailable` |
+| 8 | PASS: after `docker compose restart` the next request got `PLANTGUARD-98002`; the earlier run is listed |
+| 9 | PASS (in the image, not in the running server process): with the application's lifespan active an outgoing connection is refused (`network access is disabled`) and loopback works |
+| 10 | PASS: backup of the stopped volume, restore into a new volume, a container on it lists the same two runs |
+| 11 | Not applicable as written (the test starts its own server); the whole suite, including `tests/acceptance/test_api_server.py`, passed in a Linux container: 5,735 passed, 0 failed, 0 errors |
+
+The demonstration key was generated for the check and appears in no log or response.

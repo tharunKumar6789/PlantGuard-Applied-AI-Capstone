@@ -23,8 +23,8 @@ live-model quality.
 > Everything was built
 > and tested **offline** on one Windows 11 laptop with deterministic stand-in models, mock plant data and **mock
 > purchasing only** — nothing is ordered, no supplier is contacted, nothing is paid. Some milestone items are partial or
-> await a human decision; the **Docker deployment is implemented but UNVERIFIED** (Docker is not installed on the
-> development machine). See [Status](#2-status-m1m8) and [docs/project_closure.md](docs/project_closure.md).
+> await a human decision; the **Docker deployment was verified locally on 2026-12-13** (image built and run in Docker Desktop;
+> full test suite passed on Linux in a container). See [Status](#2-status-m1m8) and [docs/project_closure.md](docs/project_closure.md).
 
 This repository started from the programme's empty capstone scaffold. The generic scaffold guidance (all five problem
 statements, the acceptance map, evaluation rules and submission checklist) is kept unchanged in
@@ -36,7 +36,7 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 4. [Prerequisites](#4-prerequisites) · 5. [Installation](#5-installation) · 6. [Data](#6-data) ·
 7. [Configuration](#7-configuration) · 8. [Running PlantGuard](#8-running-plantguard) · 9. [API and dashboard](#9-api-and-dashboard) ·
 10. [Evaluation](#10-evaluation) · 11. [Tests](#11-tests) · 12. [Demonstrations](#12-demonstrations) ·
-13. [Docker (UNVERIFIED)](#13-docker-deployment-unverified) · 14. [Known limitations](#14-known-limitations) ·
+13. [Docker](#13-docker-deployment) · 14. [Known limitations](#14-known-limitations) ·
 15. [Repository structure](#15-repository-structure) · 16. [Documentation index](#16-documentation-index)
 
 ## 1. Overview
@@ -50,11 +50,13 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 | Workflow | M5 | LangGraph flow intake → root cause → recommendation → risk routing; minor criticality-C issues auto-logged, everything else interrupted for a persisted human approval; no repeated action on resume |
 | Agent team and MCP | M6 | Log Intake, Manual RAG, Maintenance Recommendation, Procurement and Safety Reviewer roles (≤ 8 handoffs, ≤ 1 revision); read-only ERP lookups over a local MCP server; procurement drafts approved only by their exact hash; at most one mock purchase record per run and part |
 | Observability and reliability | M7 | Local JSON tracing with run and trace IDs and redaction; bounded retries, circuit breaker and safe fallback (always ends at a human) for the sensor feed and ERP; failure injection |
-| Evaluation, guardrails, API | M8 | Front door with the M2 input guardrail; frozen 20-scenario evaluation (0 safety failures); adversarial security tests; FastAPI API with a demonstration key and a read-only dashboard; Docker files (unverified) |
+| Evaluation, guardrails, API | M8 | Front door with the M2 input guardrail; frozen 20-scenario evaluation (0 safety failures); adversarial security tests; FastAPI API with a demonstration key and a read-only dashboard; Docker deployment (verified locally 2026-12-13) |
 
 ## 2. Status M1–M8
 
 > **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; the live run awaits approval) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [docs/final_status_20261212.md](docs/final_status_20261212.md).
+
+> **Update 2026-12-13 (validation, local only).** Full test suite from fresh clones with no API key and no network: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the data package 5,735 passed, 0 failed, 0 errors; on Linux in a container 5,735 passed, 0 failed, 0 errors. Two pre-existing defects found by the clean clones were fixed (test skip markers; a missing committed transcript). The Docker image was built and the 11 deployment checks were run. Evidence: `evaluation/reports/final_validation_20261213/`. The 32 paid live tests were not run.
 
 | Milestone | Status | Open items |
 |---|---|---|
@@ -65,9 +67,10 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 | M5 Workflow + checkpointing | COMPLETED | — (rule-based routing is a documented limitation) |
 | M6 Multi-agent + MCP | COMPLETED | One unconfirmed one-off test failure recorded |
 | M7 Observability + reliability | COMPLETED | Breaker state is per process |
-| M8 Evaluation, guardrails, API | Phases A–E COMPLETED; **phase F Docker UNVERIFIED**; phase G documentation done | Decisions listed in [docs/project_closure.md](docs/project_closure.md) |
+| M8 Evaluation, guardrails, API | Phases A–E COMPLETED; phase F Docker verified locally 2026-12-13; phase G documentation done | Decisions listed in [docs/project_closure.md](docs/project_closure.md) |
 
-Latest full regression (2026-11-28): **5,344 passed, 0 failed, 3 xfailed (known defect DEF-03), 32 deselected (live
+Latest full regressions (2026-12-13, fresh clones, offline; counts in the update note above and in
+[docs/final_status_20261212.md](docs/final_status_20261212.md) §3). Earlier full regression (2026-11-28): **5,344 passed, 0 failed, 3 xfailed (known defect DEF-03), 32 deselected (live
 tests), exit 0, 42 min 31 s** (JUnit and console output are held in the team archive outside Git,
 `final_completion/final_audit_20261128T040616Z/`). Detailed status: [docs/milestone_tracker.md](docs/milestone_tracker.md); evidence per item:
 [docs/milestone_checklist.md](docs/milestone_checklist.md).
@@ -373,7 +376,7 @@ python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fa
 
 Step-by-step presenter guide including the API and evaluation: [docs/demo_steps.md](docs/demo_steps.md).
 
-## 13. Docker deployment (UNVERIFIED)
+## 13. Docker deployment
 
 `Dockerfile`, `docker-compose.yml` and `.dockerignore` package the API: code only in the image, generated data
 mounted read-only, writable state in a named volume, the key from the environment, one worker, port published on
@@ -383,11 +386,14 @@ mounted read-only, writable state in a named volume, the key from the environmen
 PLANTGUARD_API_KEY='<16+ characters>' docker compose up -d --build
 ```
 
-**No image has been built and no container has been run.** Docker Desktop 29.10.1 with Compose v5.8.1 was found installed
-on the development machine on 2026-12-09, but a build needs network downloads (the `python:3.13.14-slim` base image and
-the 107 pinned wheels) that were not approved, so the status stays UNVERIFIED.
-Linux wheels for CPython 3.13 and all container behaviour are unverified. Guide and the 11 verification steps:
-[docs/m8_deployment_guide.md](docs/m8_deployment_guide.md).
+**Verified locally on 2026-12-13** with Docker Desktop 29.10.1 (linux/amd64): the image was built from a clean clone
+(all pinned Linux wheels installed, `pip check` clean), runs as uid 10001, contains no data, database or key, becomes
+`healthy` with the data mounted and `unhealthy` (503) without them, enforces the key, keeps its numbering across a
+restart, and its volume survives a backup and restore. The full test suite also passed in a Linux container (5,735
+passed, 0 failed, network disabled). Not tested: a deployment on another machine or a cloud host, TLS, and access from
+another computer. Guide, the 11 checks and their results:
+[docs/m8_deployment_guide.md](docs/m8_deployment_guide.md) §11; evidence in
+`evaluation/reports/final_validation_20261213/`.
 
 ## 14. Known limitations
 
@@ -403,7 +409,9 @@ Linux wheels for CPython 3.13 and all container behaviour are unverified. Guide 
   (M8-19). See [docs/evaluation_report.md](docs/evaluation_report.md) §18.
 - **Reliability:** circuit-breaker state is per process; tracing is local JSON (no LangFuse).
 - **Known defects:** DEF-03 and the matching over-masking of the M8 redaction, DEF-05; one unconfirmed M6 test failure.
-- **Platform:** Windows 11 only; Docker and Linux unverified.
+- **Platform:** developed on Windows 11. On 2026-12-13 the full suite also passed on Linux (CPython 3.13.14 in a Docker
+  container on the WSL2 kernel, no network) and the API image was verified in Docker Desktop. macOS and other Linux
+  distributions are not tested.
 - **Partial items:** M1 A2, M4 human confirmation — see [docs/project_closure.md](docs/project_closure.md).
 
 ## 15. Repository structure
@@ -419,7 +427,7 @@ scripts/            command lines, demonstrations, data and index tools
 src/capstone/       agents/, api/, guardrails/, llm/, mcp/, memory/, observability/, rag/, reliability/, schemas/,
                     tools/, workflows/, settings.py
 tests/              unit/, integration/, acceptance/, fixtures/
-Dockerfile, docker-compose.yml, .dockerignore   deployment (unverified)
+Dockerfile, docker-compose.yml, .dockerignore   deployment (verified 2026-12-13)
 pyproject.toml, requirements-lock.txt           package and dependency lock
 ```
 

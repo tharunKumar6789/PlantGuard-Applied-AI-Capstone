@@ -18,7 +18,7 @@ Expected outputs are those recorded on the development laptop (Windows 11, Pytho
 | 4:00–5:00 | M7 reliability: retries, circuit breaker, safe fallback, trace | `python scripts/demo_reliability.py` | `Reliability demo PASSED: … steps. Transcript: …` (in `evaluation/reports/reliability_demo/`) |
 | 5:00–7:30 | M8 API and dashboard | section 2 below | request waits for a human; refusals without key; dashboard counts |
 | 7:30–9:00 | M8 evaluation and security | `python scripts/run_m8_evaluation.py check`; open `docs/evaluation_report.md` §18 | `freeze_state: frozen`, 20 cases; 0 safety failures, 11 mismatches explained |
-| 9:00–10:00 | Limitations and status | README §2 and §14 | offline, mock purchasing, Docker unverified |
+| 9:00–10:00 | Limitations and status | README §2 and §14 | offline, mock purchasing, Docker verified locally only (2026-12-13) |
 
 Run the three demonstrations once before recording (each takes about one to two minutes) and keep the terminal font
 large.

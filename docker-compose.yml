@@ -1,4 +1,4 @@
-# PlantGuard API (M8 phase F). STATUS: UNVERIFIED — not run (Docker is not installed on the development machine).
+# PlantGuard API (M8 phase F). STATUS: VERIFIED 2026-12-13 (up, health, restart, stop on Docker Desktop 29.10.1).
 # See docs/m8_deployment_guide.md.
 #
 #   PLANTGUARD_API_KEY=<16+ characters> docker compose up -d --build
