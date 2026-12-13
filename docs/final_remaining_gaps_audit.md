@@ -502,7 +502,7 @@ Re-check of every checklist item and of these gaps after the paid runs: [indepen
 | G06 | PASS | Path redaction in committed evidence |
 | G07–G14 | PASS (local, offline) | Commits `cb072f3`–`5530864`; see the matrix |
 | G15 | PARTIAL | Live judge run 2026-12-13 (owner-approved): 20/20 judged (EV-011: provider 503 in part 1, judged by a separate call in part 3), $0.009507; the re-score after one change is not run (needs approval) |
-| G16 | PARTIAL | Paid M3 T1–T9 run 2026-12-13 (owner-approved): 8/9 PASS, T6 FAIL on the note label, $0.056852 (`51369ae`); product fix `6ed045b` offline 9/9, not reconfirmed live |
+| G16 | PASS | Three paid M3 T1–T9 runs 2026-12-13 (owner-approved): T6 fix confirmed live in runs 2 and 3; run 3 (`24d09de`) T1–T7, T9 PASS, T8 INCONCLUSIVE without any leak (see `independent_audit_20261213.md` §10) |
 | G17 | PASS (local, offline) | A1 evidence committed (`cb072f3`) |
 | G18, G19 | **BLOCKED** | Official rubric wording not available; not invented |
 | G20 | PASS | PDF ingestion evidence committed (`4914214`) |

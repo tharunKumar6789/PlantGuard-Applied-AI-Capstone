@@ -1,0 +1,1 @@
+{"ok":false,"error":"runtime_data_unavailable","reason":null,"message":"The seeded runtime tables are unavailable. Run the runtime seeding procedure and check GET /health."} http=503

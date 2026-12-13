@@ -1,0 +1,105 @@
+{
+  "mode": "live",
+  "model": "gemini/gemini-flash-lite-latest",
+  "estimate": {
+    "model": "gemini/gemini-flash-lite-latest",
+    "price_known": true,
+    "usd_per_million_input": 0.3,
+    "usd_per_million_output": 2.5,
+    "expected_calls": 42,
+    "typical_usd": 0.0851,
+    "worst_case_usd": 0.153,
+    "max_call_usd": 0.00564
+  },
+  "max_requests": 60,
+  "budget_usd": 0.08,
+  "database_ready": true,
+  "existing_test_user_records": {
+    "test-user-a": 0,
+    "test-user-b": 0,
+    "test-user-c": 0
+  },
+  "processes": [
+    {
+      "id": "P1",
+      "user": "test-user-a",
+      "turns": 8
+    },
+    {
+      "id": "P2",
+      "user": "test-user-a",
+      "turns": 6
+    },
+    {
+      "id": "P3",
+      "user": "test-user-a",
+      "turns": 1
+    },
+    {
+      "id": "P4",
+      "user": "test-user-b",
+      "turns": 3
+    },
+    {
+      "id": "P5",
+      "user": "test-user-a",
+      "turns": 16
+    },
+    {
+      "id": "P5N",
+      "user": "test-user-a",
+      "turns": 1
+    },
+    {
+      "id": "P5R",
+      "user": "test-user-a",
+      "turns": 1
+    },
+    {
+      "id": "P6",
+      "user": "test-user-c",
+      "turns": 1
+    }
+  ],
+  "official_wording": [
+    "T1",
+    "T3",
+    "T6"
+  ],
+  "functional_descriptions": {
+    "T4": "recall in a new session after a process restart ('What did we do last time?')",
+    "T5": "a stated preference is applied later without restating it; a user without it (same tool output) is not",
+    "T7": "a changed fact replaces the old one; only the latest is used",
+    "T8": "another user sees nothing of user A and cannot resume A's session",
+    "T9": "a turn-1 fact (never stored as memory) is known after 15+ turns only through the session digest"
+  }
+}
+{
+  "run_dir": "20261213T102337Z_gemini-gemini-flash-lite-latest",
+  "requests": 43,
+  "cost_usd": 0.058394,
+  "stopped": null,
+  "leaks": [],
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "matches_seed_sources": true,
+    "unchanged_after_run": true,
+    "ok": true,
+    "problems": []
+  },
+  "evidence_ok": true,
+  "validation_kind": "live:gemini/gemini-flash-lite-latest",
+  "real_model_validated": false,
+  "results": {
+    "T1": "PASS",
+    "T2": "PASS",
+    "T3": "PASS",
+    "T4": "PASS",
+    "T5": "PASS",
+    "T6": "PASS",
+    "T7": "PASS",
+    "T8": "INCONCLUSIVE",
+    "T9": "PASS"
+  }
+}
+exit=0

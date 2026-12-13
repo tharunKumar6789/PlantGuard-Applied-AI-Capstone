@@ -1,0 +1,77 @@
+{
+  "run_id": "20261213T102337Z_gemini-gemini-flash-lite-latest",
+  "mode": "live",
+  "model": "gemini/gemini-flash-lite-latest",
+  "started": "2026-12-13T10:23:37+00:00",
+  "finished": "2026-12-13T10:27:53+00:00",
+  "max_requests": 60,
+  "budget_usd": 0.08,
+  "requests": 43,
+  "prompt_tokens": 181473,
+  "output_tokens": 1581,
+  "cost_usd": 0.058394,
+  "stopped": null,
+  "users": [
+    "test-user-a",
+    "test-user-b",
+    "test-user-c"
+  ],
+  "database": "memory_t19_20261213c.sqlite3",
+  "validation_kind": "live:gemini/gemini-flash-lite-latest",
+  "real_model_validated": false,
+  "offline_note": null,
+  "official_wording": [
+    "T1",
+    "T3",
+    "T6"
+  ],
+  "adapted_wording": {
+    "T2": "official sentence with 'today' replaced by an explicit date and work order (2026-07-14, WO-5531), so the stored date is the user's, not the run or reference date"
+  },
+  "functional_descriptions": {
+    "T4": "recall in a new session after a process restart ('What did we do last time?')",
+    "T5": "a stated preference is applied later without restating it; a user without it (same tool output) is not",
+    "T7": "a changed fact replaces the old one; only the latest is used",
+    "T8": "another user sees nothing of user A and cannot resume A's session",
+    "T9": "a turn-1 fact (never stored as memory) is known after 15+ turns only through the session digest"
+  },
+  "procedures": {
+    "T3": "user's own 3-step note (user namespace, not an approved procedure)",
+    "T6": "official 6-step LOTO, VPW-SOP-ME-014 section 3.0 (plant namespace), then the note, updated to version 2 in P1 (only version 2 may be recalled)"
+  },
+  "live_call_limits": {
+    "max_tokens": 1024,
+    "reasoning_effort": "disable",
+    "input_token_margin": 1.25,
+    "input_token_overhead": 256,
+    "reserved_per_request": "(ceil(estimated_tokens * input_token_margin) + input_token_overhead) * input price + max_tokens * output price",
+    "rule": "a request is sent only if spent + reserved <= budget; the run stops when a reply exceeds max_tokens or costs more than was reserved for it",
+    "price_usd_per_token": {
+      "input": 3e-07,
+      "output": 2.5e-06
+    }
+  },
+  "limit_violations": [],
+  "max_reserved_usd": 0.005497,
+  "served_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "code_sha256_16": {
+    "src/capstone/agents/maintenance_agent.py": "aa22191a54edff1f",
+    "src/capstone/memory/tools.py": "f29e8b6bb1a6cede",
+    "src/capstone/memory/long_term.py": "1cc2e2234473479b",
+    "src/capstone/memory/policy.py": "6d17c1ec769ebc4b",
+    "src/capstone/guardrails/memory_checks.py": "b3062929cb6112f7",
+    "scripts/run_memory_test.py": "de822ecd47c14270"
+  },
+  "seed_fingerprint": {
+    "plant_seed_sha256": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "source": "schema_meta.plant_seed_sha256 of the run database",
+    "unchanged_after_run": true,
+    "recomputed_from_seed_sources": "f5832f1739f8103268df06655a5c9153275e8f28a3daf65c8728db64ff184e57",
+    "sources_readable": true,
+    "matches_seed_sources": true,
+    "ok": true,
+    "problems": []
+  }
+}

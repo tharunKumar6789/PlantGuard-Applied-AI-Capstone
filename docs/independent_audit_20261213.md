@@ -34,7 +34,7 @@ result (rubric v1.1, 2026-12-08, assessed at `d7f369b`) stays 15/32 until the ev
 | M3 T1–T9, corrected harness | `gemini/gemini-flash-lite-latest` | 42 | $0.056852 | $0.20 | **8/9 PASS; T6 FAIL** (one check: the note was given in full after the official steps but called "not an approved *site* procedure"; the check requires "not an approved procedure"). No provider error, nothing retried, no leak, seed fingerprint matched | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` (commit `51369ae`) |
 | M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 21 sent (20 cases) | $0.009507 | $0.10 | **20/20 judged**. EV-011 failed in part 1 with a provider HTTP 503 (high demand), was not retried automatically, and was judged by one separate call in part 3. Groundedness: 9/9 scored replies supported; behaviour 13 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commits `da1c21b`, `cb2dd58`) |
 
-Total spent: **$0.066359**. The M8 judge run was completed in three parts: part 1 stopped at the 503; part 2 sent
+Total spent in this first round: **$0.066359** (second round: section 10). The M8 judge run was completed in three parts: part 1 stopped at the 503; part 2 sent
 only the nine cases part 1 never sent (EV-012…EV-020); part 3 sent EV-011 once, on the owner's later instruction to
 complete the judge evaluation for every golden case ($0.000483, one attempt, within the original $0.10 judge cap).
 The part-1 failure stays in the record (`superseded_failures` in `judge_summary_combined.json`). The optional M8
@@ -42,8 +42,8 @@ re-score after one change was **not** run (needs separate approval).
 
 The T6 root cause was in the product, not the harness: rule 12 of the system prompt asked for the "site" wording.
 Fixed in `6ed045b` (one exact label in the prompt and the reply header; when a reply repeats the note without the
-label, the label is appended in code); offline T1–T9 9/9 after the fix. **Not confirmed on a real model**; the live
-verdict stays FAIL in the record and the check was not loosened.
+label, the label is appended in code); offline T1–T9 9/9 after the fix. The first live verdict stays FAIL in the
+record and the check was not loosened. **Confirmed on the real model later the same day** (section 10).
 
 ## 4. Evaluator simulation (clean clone, no data package, no network, no API key)
 
@@ -95,8 +95,8 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | C1 working memory with budget | ✓ | PASS | Live 2026-12-13: "context budget held for every request: True" | — |
 | C2 episodic | ✗ | PASS | Live 2026-12-13 T2 (user-dated event recalled) and T4 (recall after a process restart) PASS | — |
 | C3 semantic | ✗ | PASS | Live T1 (fact stored and recalled; user B sees nothing) and T5 (preference applied, not for another user) PASS | — |
-| C4 procedural | ✗ | **PARTIAL** | Live T3 PASS; live T6 FAIL (label wording, section 3); fix `6ed045b` tested offline | Needs one real-model T1–T9 run to confirm (≈$0.06) |
-| C5 persistent, namespaced | ✗ | PASS | Live T4 (new process) and T8 (user B cannot see or resume user A) PASS; T1–T9 transcript with store export committed | — |
+| C4 procedural | ✗ | PASS | Live T3 PASS in all three runs; T6 FAIL in run 1 (label wording), fixed in `6ed045b`, **PASS live in runs 2 and 3** (section 10) | — |
+| C5 persistent, namespaced | ✗ | PASS | Live T4 (new process) PASS in all three runs; T8 PASS in run 1. In run 2 user B, with no memory recalled and no data of user A sent, got a model-invented "You mentioned that P-101 is a critical asset" (T8 FAIL, T1 INCONCLUSIVE): fixed by a new output check in `24d09de`; run 3: no leak in any request or reply, T8 INCONCLUSIVE only because the guardrail replaced two replies (a fallback is never counted as proof) | Section 10 |
 | C6 semantic index | ✓ | PASS | `rag/index.py`; `evaluation/reports/m3_c6_real_retrieval/` | The real-embedding index is an external artefact (data package) |
 | A1 summarisation | ✗ | PASS | Live T9 PASS: a turn-1 fact never stored as memory is known after 15+ turns only through the digest (negative control passes) | — |
 | A2–A4 | ✓ | PASS | Live T7 (A2); budget policy (A3); `evaluation/reports/m3_a4_evidence/` (A4) | — |
@@ -148,7 +148,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | Item | Official | Local | Evidence checked | Note |
 |---|---|---|---|---|
 | C1, C3, C6 | ✓ | PASS | `evaluation/reports/m8_final/` | Unchanged |
-| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 20/20 judged, evidence complete | "Re-score after one change" not run (needs approval, ≈$0.04 per run) |
+| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 20/20 judged. Re-score (section 10): dense-only run A1-cmp 36/36 judged; baseline A1-main only 10/36 (provider 503s in four parts) | The like-for-like comparison covers 10 cases only (identical results); A1-main needs ≈26 more judge calls (≈$0.013) |
 | C4 clean-clone reproducibility | ✗ | PASS | Section 4; `evaluation/reports/final_validation_20261213/` | Real-embedding index still from the package |
 | C5 POST /runs without data | ✗ | PASS | 503 `runtime_data_unavailable` with a reason (`tests/integration/test_api.py`, `test_api_missing_data_offline.py`; Docker step 5) | — |
 | A1–A3 | ✓ | PASS | Docker deployment verified locally (11 checks) | — |
@@ -164,8 +164,8 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | FAIL | 0 | — |
 | NOT STARTED | 0 | — |
 
-Every core item (C1–C6) of every milestone is PASS locally except M3.C4 and M8.C2 (both PARTIAL, both waiting for a
-paid confirmation run). No level is claimed: the level rule is not published.
+Every core item (C1–C6) of every milestone is PASS locally except M8.C2 (PARTIAL: the re-score baseline is judged on
+10 of 36 cases; M3.C4 became PASS in section 10). No level is claimed: the level rule is not published.
 
 ## 6. What looks complete in documentation but is weaker in evidence
 
@@ -193,8 +193,8 @@ paid confirmation run). No level is claimed: the level rule is not published.
 | G05 user documentation | PASS | committed |
 | G06 path redaction | PASS | committed evidence scanned |
 | G07–G14 feedback items M3–M8 | PASS (local) | commits `cb072f3`–`5530864` |
-| G15 live LLM judge | PARTIAL | Live run done (20/20); re-score after one change not run |
-| G16 paid M3 run | PARTIAL | Run done (8/9); T6 fixed offline, not reconfirmed live |
+| G15 live LLM judge | PARTIAL | Live run done (20/20); re-score run, but the baseline is judged on 10/36 cases only (provider 503s) |
+| G16 paid M3 run | PASS | Three live runs (section 3 and 10); T6 fix confirmed live; T8 isolation held in every run (run 3 INCONCLUSIVE only because the guardrail replaced two replies) |
 | G17 A1 evidence | PASS | live T9 2026-12-13 and `cb072f3` |
 | G18, G19 rubric wording | BLOCKED | Not available |
 | G20 PDF evidence | PASS | `4914214` |
@@ -215,7 +215,7 @@ paid confirmation run). No level is claimed: the level rule is not published.
 | Human review of the 20 golden cases | G21 | reviewer time | a team member |
 | The rubric text for the BLOCKED items | 11 BLOCKED items | — | instructor |
 
-## 9. Final regression at the last code commit (`cb2dd58`)
+## 9. Final regression at the last code commits (`cb2dd58`, then `24d09de`)
 
 Fresh `git clone --no-hardlinks` of the local repository, `origin` removed, the 107 pinned dependencies, no API key,
 no outgoing network (Windows: scratch harness with a socket and path guard; Linux: `--network none`). The 32 `live`
@@ -228,4 +228,25 @@ no outgoing network (Windows: scratch harness with a socket and path guard; Linu
 | Windows B | `9d7aae4` | v3 package (82/82 verified) | 5,739 | 0 | 0 | 1 (M5 manifest, kept outside the repository) | 3 | 41 min 10 s | 728 processes, 0 violations, 0 external |
 | **Windows A, final** | `cb2dd58` | none | **4,674** | **0** | **0** | 1,010 (each "data not present") | 3 | 6 min 59 s | 125 processes, 0 violations, 0 external |
 | **Windows B, final** | `cb2dd58` | v3 package (82/82 verified) | **5,740** | **0** | **0** | 1 (M5 manifest) | 3 | 43 min 34 s | 728 processes, 0 violations, 0 external |
-| **Linux container, final** | `cb2dd58` | v3 package (82/82 verified) | **5,740** | **0** | **0** | 1 (M5 manifest) | 3 | 45 min 40 s | `--network none`, unprivileged user, CPython 3.13.14 |
+| Linux container | `cb2dd58` | v3 package (82/82 verified) | 5,740 | 0 | 0 | 1 (M5 manifest) | 3 | 45 min 40 s | `--network none`, unprivileged user, CPython 3.13.14 |
+| **Windows A, after `24d09de`** | `24d09de` | none | **4,678** | **0** | **0** | 1,010 (each "data not present") | 3 | 8 min 38 s | 127 processes, 0 violations, 0 external |
+| **Linux container, after `24d09de`** | `24d09de` | v3 package (82/82 verified) | **5,744** | **0** | **0** | 1 (M5 manifest) | 3 | 52 min 9 s | `--network none`, unprivileged user |
+| **Windows B, after `24d09de`** | `24d09de` | v3 package (82/82 verified) | **5,744** | **0** | **0** | 1 (M5 manifest) | 3 | 66 min 48 s (partly in parallel with Linux) | 729 processes, 0 violations, 0 external |
+
+## 10. Second paid round, 2026-12-13 afternoon (owner approval of up to $0.22)
+
+| Run | Requests | Cost | Result | Evidence |
+|---|---|---|---|---|
+| M3 T1–T9, run 2 (code `3cdaa8b`) | 42 | $0.056987 | **T6 PASS** (fix confirmed); T2–T5, T7, T9 PASS; **T1 INCONCLUSIVE, T8 FAIL**: user B, with no memory recalled and nothing of user A sent, got the model's invented "You mentioned that P-101 is a critical asset" | `evaluation/reports/memory_test/20261213T101237Z_gemini-gemini-flash-lite-latest/` |
+| M3 T1–T9, run 3 (code `24d09de`, new output check) | 43 | $0.058394 | **T1–T7 and T9 PASS; T8 INCONCLUSIVE**: no leak in any request or reply of user B; two of B's replies were replaced by the guardrail, and a fallback is never counted as proof of isolation | `evaluation/reports/memory_test/20261213T102337Z_gemini-gemini-flash-lite-latest/` |
+| M8 re-score after one change (dev A1-main vs A1-cmp) | 50 sent | $0.023044 | A1-cmp 36/36 judged; A1-main 10/36 (one 503 in each of four parts, not retried automatically). On the 10 shared cases the two runs score identically | `evaluation/reports/llm_judge/rescore_20261213/README.md` |
+
+Total of this round: **$0.138425**; the day's paid total **$0.204784** of the $0.30 combined cap.
+
+The fix between runs 2 and 3 (`24d09de`): a new output check replaces a reply that attributes content to the user
+("you mentioned / told me / said …") when that content is not in the user's own messages, the recalled memory or the
+tool results. Unit tests `tests/unit/test_output_user_attribution.py`; offline T1–T9 9/9.
+
+Status changes: **M3.C4 PARTIAL → PASS** (T6 confirmed on the real model). M3.C5 stays PASS (T4 PASS in all runs; T8
+PASS in run 1, isolation held in runs 2 and 3; the run-2 FAIL was a model-invented attribution, now guarded). **M8.C2
+stays PARTIAL** (the baseline of the re-score is incomplete). Totals: **65 PASS, 1 PARTIAL (M8.C2), 11 BLOCKED, 0 FAIL.**

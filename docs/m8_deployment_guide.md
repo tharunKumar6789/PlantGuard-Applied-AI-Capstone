@@ -2,8 +2,9 @@
 
 > **STATUS: VERIFIED 2026-12-13** on Docker Desktop 29.10.1 (linux/amd64). First built from a clean clone of `4aa1dac`;
 > after `6ed045b` changed application code (`src/capstone/agents/maintenance_agent.py`), rebuilt from a clean clone of
-> `cb2dd58` (the last commit that changes code) and checks 1–10 repeated, all PASS. Results in section 11,
-> `evaluation/reports/final_validation_20261213/docker/` and `.../docker_cb2dd58/`.
+> `cb2dd58` and checks 1–10 repeated, all PASS; rebuilt again from `24d09de` (new output check, the last commit that
+> changes code) and checks 1–10 repeated, all PASS. Results in section 11,
+> `evaluation/reports/final_validation_20261213/docker/`, `.../docker_cb2dd58/` and `.../docker_24d09de/`.
 >
 > Earlier status (2026-11-27, kept for history): **UNVERIFIED.** `Dockerfile`, `docker-compose.yml` and `.dockerignore` were written on a machine without
 > Docker or WSL. **No image has been built, no container has run, no health check has been observed in a container.**
@@ -230,3 +231,12 @@ mounts come from the v3 package. Script and full output: `evaluation/reports/fin
 
 A first attempt at this re-check lost the step-6 and step-8 response files to a path error in the verification script
 (the server answered 201; the follow-up calls used an empty run ID); the script was fixed and all steps were re-run.
+
+### Re-check at `24d09de` (2026-12-13, after the new output check)
+
+Image `plantguard-api:verify-24d09de`, id `sha256:2317eec2…`, 849 MB, built from a clean clone of `24d09de` with the
+same script (`evaluation/reports/final_validation_20261213/docker_24d09de/`). Steps 1–10: **all PASS**, with the same
+results as the table above (uid 10001; `pip check` clean, freeze = lock minus `pywin32`; no `.env`, database or key in
+the image; `healthy` and 200; 503 without data; 201, 401, 403, 200, 422; memory mount read-only; `PLANTGUARD-98002`
+after restart; outbound refused, loopback works; restore lists the same two runs). The image contains the new check
+(`unsupported_user_attribution`). The demonstration key appears in no output.

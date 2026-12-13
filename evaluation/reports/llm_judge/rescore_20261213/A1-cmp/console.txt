@@ -1,0 +1,14 @@
+15:49:20
+15:49:35 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-001: ok=True cost=0.0005131
+15:49:52 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+LLM call failed: model=gemini/gemini-flash-lite-latest attempt=1 error=ServiceUnavailableError
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+RAG-DEV-002: ok=False cost=None
+exit=1

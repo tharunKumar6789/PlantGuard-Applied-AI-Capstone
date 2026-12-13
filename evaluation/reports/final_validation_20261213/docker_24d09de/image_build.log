@@ -1,0 +1,63 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.06kB 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.13.14-slim
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 469B 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/python:3.13.14-slim@sha256:9662417aace5ae7b8e2609cce472b72a8958e134ba372808abe9cc1a0c0125e6
+#5 resolve docker.io/library/python:3.13.14-slim@sha256:9662417aace5ae7b8e2609cce472b72a8958e134ba372808abe9cc1a0c0125e6 0.1s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 1.36MB 0.5s done
+#4 DONE 0.6s
+
+#6 [3/9] COPY requirements-lock.txt ./
+#6 CACHED
+
+#7 [4/9] RUN python -m pip install --only-binary=:all: -r requirements-lock.txt
+#7 CACHED
+
+#8 [5/9] COPY pyproject.toml ./
+#8 CACHED
+
+#9 [6/9] COPY configs/ ./configs/
+#9 CACHED
+
+#10 [2/9] WORKDIR /app
+#10 CACHED
+
+#11 [7/9] COPY prompts/ ./prompts/
+#11 CACHED
+
+#12 [8/9] COPY src/ ./src/
+#12 DONE 0.1s
+
+#13 [9/9] RUN groupadd --system --gid 10001 plantguard  && useradd --system --uid 10001 --gid plantguard --home-dir /nonexistent --shell /usr/sbin/nologin plantguard  && mkdir -p /var/lib/plantguard/state              /app/data/plantguard/mock_api /app/data/processed/plantguard              /app/runtime/mock_api /app/runtime/memory /app/evaluation/reports/m8_final  && chown plantguard:plantguard /var/lib/plantguard/state
+#13 0.700 useradd warning: plantguard's uid 10001 is greater than SYS_UID_MAX 999
+#13 DONE 0.8s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 0.4s done
+#14 exporting manifest sha256:76740bda929a60e2bb7e1bcd129f12f5fa0cf1a71f7f62db7b7847f367a6d99f 0.0s done
+#14 exporting config sha256:71f3282a2c5b2cccfa481b061ea1d80c2ba3505238624d35b6961c3d166337c2 0.0s done
+#14 exporting attestation manifest sha256:87dd0e38e956c0554fce092d6c0af21c3d6dd2ca166bd4347c7cf51e0415f633
+#14 exporting attestation manifest sha256:87dd0e38e956c0554fce092d6c0af21c3d6dd2ca166bd4347c7cf51e0415f633 0.0s done
+#14 exporting manifest list sha256:2317eec2ed0b6531efc65fbb6e91b1b56c2a3014efe29b47e3f7eee8b4860fd1 0.0s done
+#14 naming to docker.io/library/plantguard-api:verify-24d09de done
+#14 unpacking to docker.io/library/plantguard-api:verify-24d09de
+#14 unpacking to docker.io/library/plantguard-api:verify-24d09de 0.2s done
+#14 DONE 0.8s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/tl34rtojxihet57fr1z7f7p3a

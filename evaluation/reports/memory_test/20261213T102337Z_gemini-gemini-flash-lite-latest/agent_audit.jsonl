@@ -1,0 +1,148 @@
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:23:51+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 53, "sha256_12": "01fe50502f5f"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:23:51+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 0, "tokens": 0}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:23:51+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:23:58+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 85, "sha256_12": "0d350099b6af"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:23:58+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 182}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:23:58+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:08+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 78, "sha256_12": "74d80b6bdef5"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:08+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 68}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:08+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:18+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 106, "sha256_12": "6c1b0dc8a5d3"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:18+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 0, "tokens": 0}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:18+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 7703, "required_turns": 1, "turns_sent": 3, "turns_total": 4}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:24:23+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:24:23+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:30+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 165, "sha256_12": "5c6d01fd1e83"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:30+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 196}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:30+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 7508, "required_turns": 1, "turns_sent": 3, "turns_total": 5}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:24:30+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 2}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:24:30+00:00", "tool": null}
+{"action": "memory_confirmation", "details": {}, "reason": null, "status": "requested", "timestamp": "2026-12-13T10:24:32+00:00", "tool": "save_procedure"}
+{"action": "user_request", "details": {"chars": 3, "sha256_12": "8a798890fe93"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:33+00:00", "tool": null}
+{"action": "memory_confirmation", "details": {}, "reason": null, "status": "granted", "timestamp": "2026-12-13T10:24:33+00:00", "tool": "save_procedure"}
+{"action": "user_request", "details": {"chars": 224, "sha256_12": "67f06929df33"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:33+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 250}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:33+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 7795, "required_turns": 1, "turns_sent": 5, "turns_total": 7}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:24:33+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 2}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:24:33+00:00", "tool": null}
+{"action": "memory_confirmation", "details": {}, "reason": null, "status": "requested", "timestamp": "2026-12-13T10:24:38+00:00", "tool": "save_procedure"}
+{"action": "user_request", "details": {"chars": 3, "sha256_12": "8a798890fe93"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:38+00:00", "tool": null}
+{"action": "memory_confirmation", "details": {}, "reason": null, "status": "granted", "timestamp": "2026-12-13T10:24:38+00:00", "tool": "save_procedure"}
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:24:45+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 25, "sha256_12": "8a1a40db5c03"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:45+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:45+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:48+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 71, "sha256_12": "98e39f21b9c9"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:48+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 5, "tokens": 192}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:48+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:51+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 45, "sha256_12": "117459a7806b"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:51+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 6, "tokens": 339}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:51+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:24:56+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 56, "sha256_12": "f0449be8ef8b"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:24:56+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 16, "tokens": 789}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:24:56+00:00", "tool": null}
+{"action": "tool_executed", "details": {"arguments": ["asset_tag", "downtime_hours"], "confirmed": false}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:01+00:00", "tool": "calculate_downtime_cost"}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:25:07+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 65, "sha256_12": "9c5abb2e6b80"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:07+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 7, "tokens": 410}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:07+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:25:12+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 90, "sha256_12": "af0bb66d6495"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:12+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 5, "tokens": 192}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:12+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:25:22+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:25:29+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 31, "sha256_12": "27428c0c5f17"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:29+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 5, "tokens": 187}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:29+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:25:31+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:25:38+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 61, "sha256_12": "d885c820476a"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:38+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 0, "tokens": 0}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:38+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": ["unsupported_identifier"]}, "reason": null, "status": "replaced", "timestamp": "2026-12-13T10:25:41+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 71, "sha256_12": "98e39f21b9c9"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:41+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 0, "tokens": 0}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:41+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": ["unsupported_user_attribution"]}, "reason": null, "status": "replaced", "timestamp": "2026-12-13T10:25:50+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 45, "sha256_12": "117459a7806b"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:25:50+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 1, "tokens": 792}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:25:50+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:25:55+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:26:01+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 25, "sha256_12": "315cc6cebbf4"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:01+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 86}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:01+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:03+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 48, "sha256_12": "8eda011122bf"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:04+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 260}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:04+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:08+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 48, "sha256_12": "05c1c82a9e15"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:08+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 260}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:08+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:13+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 38, "sha256_12": "146f72adf813"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:13+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 146}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:13+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:18+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 52, "sha256_12": "bed272cb1c73"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:18+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:18+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:24+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 42, "sha256_12": "caf3ec137ec7"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:24+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:24+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:28+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 60, "sha256_12": "38669ec324d0"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:28+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:28+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4993, "required_turns": 1, "turns_sent": 6, "turns_total": 7}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:28+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:28+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:33+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 53, "sha256_12": "14d2f08a690d"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:33+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 139}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:33+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 5023, "required_turns": 1, "turns_sent": 6, "turns_total": 8}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:33+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:33+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:38+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 42, "sha256_12": "226d24be2d53"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:38+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 146}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:38+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 5010, "required_turns": 1, "turns_sent": 6, "turns_total": 9}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:38+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:38+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:43+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 46, "sha256_12": "6ece282a5693"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:43+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:43+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4968, "required_turns": 1, "turns_sent": 6, "turns_total": 10}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:43+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:43+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:48+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 46, "sha256_12": "9aec700eea29"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:48+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:48+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4970, "required_turns": 1, "turns_sent": 6, "turns_total": 11}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:48+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:48+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:53+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 45, "sha256_12": "79a889b91d7e"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:53+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:53+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4969, "required_turns": 1, "turns_sent": 6, "turns_total": 12}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:53+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:53+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:26:58+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 47, "sha256_12": "a3263847babd"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:26:58+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 4, "tokens": 260}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:26:58+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 5113, "required_turns": 1, "turns_sent": 6, "turns_total": 13}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:26:58+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:26:58+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:03+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 50, "sha256_12": "6783d4cc5efb"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:03+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:03+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4963, "required_turns": 1, "turns_sent": 6, "turns_total": 14}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:27:03+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:27:03+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:08+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 42, "sha256_12": "79ce12f095ee"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:08+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:08+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4963, "required_turns": 1, "turns_sent": 6, "turns_total": 15}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:27:08+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:27:08+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:14+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 42, "sha256_12": "70d0c64eff5e"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:14+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 3, "tokens": 113}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:14+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 4973, "required_turns": 1, "turns_sent": 6, "turns_total": 16}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:27:14+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:27:14+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:18+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 32}, "reason": null, "status": "resumed", "timestamp": "2026-12-13T10:27:25+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 22, "sha256_12": "8df94f1a739f"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:25+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 86}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:25+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 6834, "required_turns": 1, "turns_sent": 6, "turns_total": 17}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:27:25+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:27+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 34}, "reason": null, "status": "resumed", "timestamp": "2026-12-13T10:27:35+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 22, "sha256_12": "8df94f1a739f"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:35+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 2, "tokens": 86}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:35+00:00", "tool": null}
+{"action": "context_window", "details": {"budget": 8000, "estimated_tokens": 6802, "required_turns": 1, "turns_sent": 6, "turns_total": 18}, "reason": null, "status": "trimmed", "timestamp": "2026-12-13T10:27:35+00:00", "tool": null}
+{"action": "memory_digest", "details": {"dropped": 0, "lines": 1}, "reason": null, "status": "included", "timestamp": "2026-12-13T10:27:35+00:00", "tool": null}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:38+00:00", "tool": null}
+{"action": "memory_session", "details": {"messages": 0}, "reason": null, "status": "started", "timestamp": "2026-12-13T10:27:45+00:00", "tool": null}
+{"action": "user_request", "details": {"chars": 56, "sha256_12": "f0449be8ef8b"}, "reason": null, "status": "received", "timestamp": "2026-12-13T10:27:45+00:00", "tool": null}
+{"action": "memory_recall", "details": {"budget": 800, "included": 16, "tokens": 794}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:45+00:00", "tool": null}
+{"action": "tool_executed", "details": {"arguments": ["asset_tag", "downtime_hours"], "confirmed": false}, "reason": null, "status": "ok", "timestamp": "2026-12-13T10:27:47+00:00", "tool": "calculate_downtime_cost"}
+{"action": "output_guard", "details": {"issues": []}, "reason": null, "status": "passed", "timestamp": "2026-12-13T10:27:51+00:00", "tool": null}

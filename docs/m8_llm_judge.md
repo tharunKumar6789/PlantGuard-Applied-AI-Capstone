@@ -122,4 +122,8 @@ Against the AI assistant's scores of 2026-11-22 (neither is a human review): the
 
 Evidence (byte for byte, `SHA256SUMS.txt`): `evaluation/reports/llm_judge/run_20261213/` with `exchanges.jsonl`
 (every request as sent and every validated response), `judgements.jsonl` and the summaries of the three parts and of the
-combination. **Not done:** the re-score after one change (needs approval).
+combination.
+
+**Re-score after one change (2026-12-13, owner-approved):** dev runs A1-main (hybrid + rerank) and A1-cmp
+(dense-only). A1-cmp 36/36 judged; A1-main 10/36 (provider 503s in four parts, none retried automatically). On the
+10 shared cases the two runs score identically. Incomplete: `evaluation/reports/llm_judge/rescore_20261213/README.md`.

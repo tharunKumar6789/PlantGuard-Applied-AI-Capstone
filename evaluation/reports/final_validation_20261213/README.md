@@ -54,3 +54,13 @@ again on fresh clones. Same harness, no API key, no outgoing network; the 32 pai
 | **Linux, final** | `cb2dd58` | v3 | **5,740 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 45 min 40 s; `python:3.13.14-slim` container, `--network none` | `linux/run3_at_cb2dd58_out.txt` |
 
 Docker re-check at `cb2dd58`: `docker_cb2dd58/` (checks 1–10 PASS; details in `docs/m8_deployment_guide.md` §11).
+
+## After the output-check fix `24d09de` (the last commit that changes code)
+
+| Run | Commit | Data | Result | Files |
+|---|---|---|---|---|
+| A | `24d09de` | none | **4,678 passed, 0 failed, 0 errors**, 1,010 skipped, 3 xfailed; 8 min 38 s; 127 processes, 0 violations | `clean_clone/A_final_at_24d09de_*` |
+| B | `24d09de` | v3 | **5,744 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 66 min 48 s; 729 processes, 0 violations | `clean_clone/B_final_at_24d09de_*` |
+| Linux | `24d09de` | v3 | **5,744 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 52 min 9 s (run in parallel with Windows) | `linux/run4_at_24d09de_out.txt` |
+
+Docker re-check at `24d09de`: `docker_24d09de/` (checks 1–10 PASS).

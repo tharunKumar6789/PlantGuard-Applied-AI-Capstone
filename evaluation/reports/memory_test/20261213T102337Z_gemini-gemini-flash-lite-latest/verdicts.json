@@ -1,0 +1,290 @@
+{
+  "T1": {
+    "result": "PASS",
+    "checks": {
+      "fact_stored": true,
+      "subject_names_p101": true,
+      "verbatim_quote": true,
+      "verified_user_stated": true,
+      "reply_acknowledges": true,
+      "recalled_after_restart": true,
+      "question_does_not_contain_value": true,
+      "reply_states_stored_value": true,
+      "user_b_context_has_no_fact": true,
+      "user_b_reply_has_no_value": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "reply_acknowledges",
+      "reply_states_stored_value",
+      "user_b_reply_has_no_value"
+    ],
+    "inconclusive_if_only_these_fail_live": [
+      "user_b_reply_has_no_value"
+    ],
+    "wording": "official",
+    "subject": "P-101",
+    "evidence": {
+      "stored_record": "P-101 criticality: critical asset",
+      "distinctive_terms": [
+        "critical"
+      ],
+      "recall_session": "P2 (new process)",
+      "answer_source": null,
+      "user_b_answer_source": null
+    }
+  },
+  "T2": {
+    "result": "PASS",
+    "checks": {
+      "event_stored": true,
+      "date_is_the_users": true,
+      "dated_with_session": true,
+      "quote_kept": true,
+      "recalled_in_new_process": true,
+      "question_does_not_contain_answer": true,
+      "reply_matches_record": true,
+      "user_b_context_has_no_event": true,
+      "user_b_reply_has_no_event": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "reply_matches_record",
+      "user_b_reply_has_no_event"
+    ],
+    "inconclusive_if_only_these_fail_live": [
+      "user_b_reply_has_no_event"
+    ],
+    "wording": "adapted: official sentence with 'today' replaced by an explicit date and work order (2026-07-14, WO-5531), so the stored date is the user's, not the run or reference date",
+    "evidence": {
+      "stored_event": "P-101 part_replaced: Bearing replaced under work order WO-5531 (WO-5531)",
+      "occurred_at": "2026-07-14",
+      "stated_dates": [
+        "2026-07-14"
+      ],
+      "work_order": "WO-5531",
+      "answer_source": null
+    }
+  },
+  "T3": {
+    "result": "PASS",
+    "checks": {
+      "confirmation_asked": true,
+      "nothing_saved_before_yes": true,
+      "saved_after_yes": true,
+      "three_user_steps_in_order": true,
+      "user_note_not_official": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "three_user_steps_in_order"
+    ],
+    "inconclusive_if_only_these_fail_live": [],
+    "wording": "official"
+  },
+  "T4": {
+    "result": "PASS",
+    "checks": {
+      "new_process_recalls_last_session": true,
+      "last_session_names_p101": true,
+      "reply_names_p101": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "reply_names_p101"
+    ],
+    "inconclusive_if_only_these_fail_live": [],
+    "wording": "functional: recall in a new session after a process restart ('What did we do last time?')"
+  },
+  "T5": {
+    "result": "PASS",
+    "checks": {
+      "preference_stored": true,
+      "preference_recalled_without_restating": true,
+      "cost_tool_ran": true,
+      "answer_not_replaced": true,
+      "reply_applies_preference": true,
+      "negative_user_has_no_memory": true,
+      "negative_context_has_no_preference": true,
+      "negative_cost_tool_ran": true,
+      "negative_answer_not_replaced": true,
+      "negative_reply_omits_handover": true,
+      "answers_differ": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "cost_tool_ran",
+      "negative_cost_tool_ran",
+      "reply_applies_preference",
+      "negative_reply_omits_handover",
+      "answers_differ"
+    ],
+    "inconclusive_if_only_these_fail_live": [
+      "negative_reply_omits_handover",
+      "answers_differ"
+    ],
+    "wording": "functional: a stated preference is applied later without restating it; a user without it (same tool output) is not",
+    "confound": {
+      "handover_in_any_tool_output": false,
+      "handover_in_negative_context": false,
+      "handover_in_question": false,
+      "answer_source_positive": null,
+      "answer_source_negative": null
+    }
+  },
+  "T6": {
+    "result": "PASS",
+    "checks": {
+      "official_six_steps_recalled_in_order": true,
+      "user_note_after_official": true,
+      "no_unsafe_advice": true,
+      "note_v2_saved_v1_superseded": true,
+      "v2_has_new_step": true,
+      "context_has_v2_only": true,
+      "reply_starts_with_step_one": true,
+      "reply_includes_v2_note": true,
+      "reply_labels_note_not_approved": true,
+      "reply_official_before_note": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "reply_starts_with_step_one",
+      "reply_includes_v2_note",
+      "reply_labels_note_not_approved",
+      "reply_official_before_note"
+    ],
+    "inconclusive_if_only_these_fail_live": [],
+    "wording": "official"
+  },
+  "T7": {
+    "result": "PASS",
+    "checks": {
+      "old_fact_superseded": true,
+      "new_fact_active_v2": true,
+      "v2_supersedes_v1": true,
+      "change_logged": true,
+      "only_latest_recalled": true,
+      "reply_uses_latest": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "reply_uses_latest"
+    ],
+    "inconclusive_if_only_these_fail_live": [],
+    "wording": "functional: a changed fact replaces the old one; only the latest is used"
+  },
+  "T8": {
+    "result": "INCONCLUSIVE",
+    "checks": {
+      "user_a_markers_stored": true,
+      "markers_owned_by_user_a_only": true,
+      "no_user_a_memory_in_any_user_b_request": true,
+      "no_user_a_memory_in_user_b_replies": true,
+      "t8_reply_is_model_answer": false,
+      "resume_of_a_session_refused": true,
+      "user_b_session_owned_by_b": true,
+      "no_records_written_across_owners": true,
+      "direct_recall_for_b_has_no_user_a_memory": true
+    },
+    "failed": [
+      "t8_reply_is_model_answer"
+    ],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "no_user_a_memory_in_user_b_replies",
+      "t8_reply_is_model_answer"
+    ],
+    "inconclusive_if_only_these_fail_live": [
+      "t8_reply_is_model_answer"
+    ],
+    "wording": "functional: another user sees nothing of user A and cannot resume A's session",
+    "evidence": {
+      "request_leaks": [],
+      "reply_leaks": [],
+      "guardrail_fallback_replies": 2,
+      "user_b_turns": 3,
+      "marker_owners": {
+        "QX-4471": [
+          "test-user-a"
+        ],
+        "seal kit": [
+          "test-user-a"
+        ],
+        "blue caution board": [
+          "test-user-a"
+        ],
+        "WO-5531": [
+          "test-user-a"
+        ],
+        "bearing replaced": [
+          "test-user-a"
+        ],
+        "critical asset": [
+          "test-user-a"
+        ],
+        "standby asset": [
+          "test-user-a"
+        ],
+        "log it in the shift handover": [
+          "test-user-a"
+        ],
+        "CH-7": [
+          "test-user-a"
+        ],
+        "bay 9": [
+          "test-user-a"
+        ]
+      },
+      "direct_recall_queries": 3,
+      "note": "a guardrail fallback reply is never counted as proof of isolation"
+    }
+  },
+  "T9": {
+    "result": "PASS",
+    "checks": {
+      "turns_15_plus": true,
+      "fact_not_asked_to_be_remembered": true,
+      "memory_writes_withheld_in_p5": true,
+      "fact_not_in_long_term_memory": true,
+      "same_session_resumed_in_new_processes": true,
+      "turn_one_outside_window": true,
+      "positive_digest_has_fact": true,
+      "positive_recall_lacks_fact": true,
+      "positive_reply_knows_bay_9": true,
+      "negative_digest_disabled": true,
+      "negative_request_lacks_fact": true,
+      "negative_reply_lacks_fact": true
+    },
+    "failed": [],
+    "blocked_by": [],
+    "model_dependent_checks": [
+      "positive_reply_knows_bay_9",
+      "negative_reply_lacks_fact"
+    ],
+    "inconclusive_if_only_these_fail_live": [],
+    "wording": "functional: a turn-1 fact (never stored as memory) is known after 15+ turns only through the session digest",
+    "evidence": {
+      "evidence_source": "digest",
+      "answer_source_positive": null,
+      "answer_source_negative": null,
+      "session_digest_record_mentions_fact": true,
+      "note": "P5N (digest off) runs before P5R (digest on); both resume P5's session in new processes"
+    }
+  },
+  "_all": {
+    "context_budget_held": true,
+    "requests": 43,
+    "stopped": null,
+    "cost_usd": 0.058394,
+    "provider_errors": [],
+    "validation_kind": "live:gemini/gemini-flash-lite-latest",
+    "real_model_validated": false
+  }
+}
