@@ -64,3 +64,23 @@ Docker re-check at `cb2dd58`: `docker_cb2dd58/` (checks 1–10 PASS; details in 
 | Linux | `24d09de` | v3 | **5,744 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 52 min 9 s (run in parallel with Windows) | `linux/run4_at_24d09de_out.txt` |
 
 Docker re-check at `24d09de`: `docker_24d09de/` (checks 1–10 PASS).
+
+## Final evaluator check at `c44a69e` (2026-12-13, evening)
+
+The pushed commit `c44a69e` (scripts, tests, a fixture and docs changed since `24d09de`; no application code under
+`src/`) was cloned fresh three times; no data package, no key, network blocked.
+
+| Clone | Commit | Data | Result | Files |
+|---|---|---|---|---|
+| A | `c44a69e` | none | **4,680 passed, 1 failed**, 1,010 skipped, 3 xfailed; 25 min 33 s; 130 processes, 0 violations, 0 external | `clean_clone/A_final_at_c44a69e_*` |
+| A, one file again | `c44a69e` | none | `tests/integration/test_mcp_erp.py` alone: **80 passed, 0 failed**; 2 min 46 s | `clean_clone/A_mcp_test_file_rerun_at_c44a69e_*` |
+| B | `c44a69e` | v3 | **not completed**: first attempt launched without the loopback proxy exception (a harness error, API-server tests errored; stopped and discarded); second attempt still running at the submission deadline, no failure seen | — |
+| Linux | `c44a69e` | v3 | **not completed**: stopped by the team at test 63 (machine overloaded by three suites in parallel), no failure seen | — |
+
+The one failure is `test_the_server_process_does_not_inherit_secrets`: the MCP server process did not start within
+its 20 s start timeout while three suites and an evaluator agent ran at once (`start_failed`); the same file passed
+80/80 on its own. `173de1e` gives this one test a 60 s start allowance; its assertions are unchanged. The last
+complete runs with the data package remain those at `24d09de` (above).
+
+An independent evaluator agent checked a fresh clone of `c44a69e` without the data package against the feedback PDF;
+its findings are summarised in `docs/independent_audit_20261213.md` §12.

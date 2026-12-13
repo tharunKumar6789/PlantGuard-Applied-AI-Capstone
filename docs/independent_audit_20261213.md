@@ -315,3 +315,29 @@ Evidence: `evaluation/reports/m7_live_trace/20261213T141203Z_live/` (`traces.jso
 The offline form (`--stand-in`) is tested in `tests/acceptance/test_live_trace_check.py` (3 passed; no network).
 Limit: one request on one model; the M5-M8 command lines still run stand-in models (their traces say so). The day's
 paid total becomes **$0.218084** of the $0.30 cap.
+
+## 12. Final evaluator check at the pushed commit (2026-12-13, evening)
+
+An independent evaluator agent (given only a fresh clone of `c44a69e`, the feedback PDF and the instruction not to
+trust this document) re-checked every feedback item and ran the README as a grader would, without the data package
+and offline. Verdict: every gap named in the feedback is closed by code and committed evidence; two close narrowly.
+
+| Feedback item | Evaluator verdict |
+|---|---|
+| M1.A2, M2.C1, M4.C5, M5.C1, M5.C4/C5, M6.C1, M6.C6, M7.C3, M7.C6, M8.C4/C5 | FIXED |
+| M3.C2–C5 | FIXED (offline 9/9 reproduced; latest live run T8 INCONCLUSIVE without a leak, disclosed) |
+| M6.C4/C5 | FIXED with a caveat: critical pump over MCP with kill/resume, purchase escalated, no completed critical purchase (disclosed) |
+| M7.C2/C4 | FIXED narrowly: one live model span (M1 intake call); team runs remain stand-ins |
+| M8.C2 | FIXED literally: live judge and re-score; judges stored M4 answers, not M8 end-to-end recommendations |
+
+Grader run on the clone, all exit 0: `seed_runtime.py` (+ `--check`), `memory_admin init`/`seed`, `ingest_corpus
+--check`, `demo_agent`, `demo_workflow` (31 commands, byte-identical), `demo_team_workflow` (16, byte-identical),
+`demo_kill_resume` (7/7, byte-identical), `demo_kpi_report`, `live_trace_check --stand-in`, `run_m8_evaluation
+check`, `run_reliability_comparison` (byte-identical), `run_memory_test --fake-model` (9/9), the API (health 200,
+POST 201, reject 200, dashboard 200) and 74 targeted tests. `demo_reliability` failed its first step once under heavy
+load (a real 2 s timeout) and passed 9/9 when re-run alone (documented in README §12).
+
+Documentation defects it listed (a placeholder, stale counts, contradictory status lines) were fixed in `173de1e`,
+except the Drive link in `DATA_PACKAGE.md`, which needs the uploaded package. Not changed before the deadline
+(outside the feedback): reducers on the M6 team state, wiring the LLM judge into the M8 harness. Regression results
+at `c44a69e`: `evaluation/reports/final_validation_20261213/README.md`, last section.
