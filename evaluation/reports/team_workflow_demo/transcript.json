@@ -1,0 +1,1887 @@
+{
+ "lookups": "mcp",
+ "outcome": "PASSED",
+ "steps": [
+  {
+   "checks": [
+    "the run completes with outcome 'logged'",
+    "four handoffs, in the designed order",
+    "the Safety Reviewer passed; every cited part is in stock; nothing to buy",
+    "one M5 log entry, no purchase record"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_belt_nothing_to_buy.json"
+   ],
+   "exit_code": 0,
+   "part": "1. Nothing to buy: reviewed, then auto-logged",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "log_minor_issue",
+       "review_id": null,
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "not_required",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "1f5af84f0f7326693d17ed8bd6310235b7ce6679d99747942fa36daa3300b0ce",
+      "in_stock": [
+       "VPW-P-00025",
+       "VPW-P-00029",
+       "VPW-P-00047"
+      ],
+      "lines": [],
+      "notes": [],
+      "policy_authorisation_level": null,
+      "record_kind": null,
+      "total_inr": 0
+     },
+     "draft_stored": null,
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": "logged",
+     "overlay": null,
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-conv-belt#s3-02"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Replace all dynamic elastomeric seals at the major overhaul [manual-conv-belt#s3-02]."
+     },
+     "recommendation_hash": "b19e45d05f91880c38170e006f2bb4d8b9c253659f2f155dfc86808e740482d4",
+     "record_id": "PLANTGUARD-96001",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset"
+     ],
+     "route": "auto_log",
+     "run_id": "RUN-5589FC19FAA2",
+     "team_status": "completed"
+    },
+    "scenario": "minor_belt_nothing_to_buy",
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "a criticality-C event with parts to buy is turned from auto_log into human_approval and waits",
+    "it was not auto-logged",
+    "the draft has two lines; above INR 200,000 it is a requisition",
+    "the approver is shown the complete draft and its hash"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_robot_rejected.json"
+   ],
+   "exit_code": 0,
+   "part": "2. Parts to buy: never auto-logged; approval is bound to the exact draft; rejection buys nothing",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "finished": false,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-ROBOT-WELD-03",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-robot-weld#s2-01",
+       "doc_slug": "manual-robot-weld",
+       "source": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP (VPW-SOP-MCH-042), 2. PREVENTATIVE MAINTENANCE SCHEDULE BY RUNNING HOURS, p. 3"
+      }
+     ],
+     "criticality": "C",
+     "draft_hash_required": true,
+     "procurement": {
+      "available": true,
+      "can_confirm": true,
+      "draft_hash": "0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642",
+      "line_count": 2,
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "text": "PROCUREMENT DRAFT FOR HUMAN APPROVAL (mock: nothing is ordered, no supplier is contacted)\nRun: RUN-0CC978BE35E7    Record: PLANTGUARD-96003\nAsset: VPW-ROBOT-WELD-03 (ROBOT-WELD)\nRecommendation hash: 8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c\nSafety Reviewer verdict on this draft: pass\nPurchase lines (2):\n  1. VPW-P-00000  Show coupling\n     quantity 9 x INR 1,200 = INR 10,800\n     supplier VPW-SUP-008 (tier T2), lead time 45 days\n     on hand 3, reorder point 11, minimum order quantity 5\n  2. VPW-P-00017  Ground belt\n     quantity 11 x INR 24,000 = INR 264,000\n     supplier VPW-SUP-004 (tier T1), lead time 45 days\n     on hand 4, reorder point 14, minimum order quantity 1\nIn stock, no purchase (2):\n  - VPW-P-00060  Health filter: on hand 25, reorder point 9\n  - VPW-P-00018  Against coupling: on hand 25, reorder point 13\nNotes (0):\nTotal: INR 274,800\nRecord if approved: mock purchase_requisition\nPolicy authorisation level: maintenance_manager (the policy's level for this total; it does not replace your approval)\nHuman approval: REQUIRED. Nothing is created without it.\nDraft hash (SHA-256): 0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642\nTo approve this exact draft, confirm this hash. A different draft has a different hash.\n",
+      "total_inr": 274800,
+      "verdict": "pass"
+     },
+     "recommendation": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-96003",
+     "review_id": "HR-4511C1445DBB",
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "run_id": "RUN-0CC978BE35E7"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-4511C1445DBB",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-03",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642",
+      "run_id": "RUN-0CC978BE35E7",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": null,
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96003",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-0CC978BE35E7",
+     "team_status": "awaiting_approval"
+    },
+    "scenario": "minor_robot_rejected",
+    "waiting": true
+   }
+  },
+  {
+   "checks": [
+    "an approval without the draft hash is refused"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "approve",
+    "RUN-0CC978BE35E7",
+    "--record-id",
+    "PLANTGUARD-96003",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao"
+   ],
+   "exit_code": 3,
+   "part": "2. Parts to buy: never auto-logged; approval is bound to the exact draft; rejection buys nothing",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "this run has a procurement draft: to approve, confirm the draft hash shown in the approval request; to decline the purchase, reject the run",
+    "ok": false,
+    "reason": null
+   }
+  },
+  {
+   "checks": [
+    "an approval with another draft hash is refused",
+    "nothing was written by either"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "approve",
+    "RUN-0CC978BE35E7",
+    "--record-id",
+    "PLANTGUARD-96003",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao",
+    "--draft-hash",
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+   ],
+   "exit_code": 3,
+   "part": "2. Parts to buy: never auto-logged; approval is bound to the exact draft; rejection buys nothing",
+   "result": {
+    "command": "approve",
+    "error": "DecisionRejected",
+    "exit_code": 3,
+    "message": "the draft hash is not the hash of this run's stored procurement draft",
+    "ok": false,
+    "reason": null
+   }
+  },
+  {
+   "checks": [
+    "the rejection closes the run; nothing is bought",
+    "no purchase record exists"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "reject",
+    "RUN-0CC978BE35E7",
+    "--record-id",
+    "PLANTGUARD-96003",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao",
+    "--reason",
+    "Not this week."
+   ],
+   "exit_code": 0,
+   "part": "2. Parts to buy: never auto-logged; approval is bound to the exact draft; rejection buys nothing",
+   "result": {
+    "command": "reject",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-4511C1445DBB",
+       "status": "created"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "reject",
+      "note": "Not this week.",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96003",
+      "run_id": "RUN-0CC978BE35E7"
+     },
+     "approval_status": "rejected",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-03",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "0b55b7ff4dc2fe583d9806d92d43d5229f2af00747fd0f7a64e140ed1bde7642",
+      "run_id": "RUN-0CC978BE35E7",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": "rejected",
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96003",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-0CC978BE35E7",
+     "team_status": "completed"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "the rejected run bought nothing, so the same parts are drafted for this run"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_robot_parts_to_buy.json"
+   ],
+   "exit_code": 0,
+   "part": "3. Approved with the draft hash: exactly one mock requisition",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "finished": false,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-ROBOT-WELD-02",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-robot-weld#s2-01",
+       "doc_slug": "manual-robot-weld",
+       "source": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP (VPW-SOP-MCH-042), 2. PREVENTATIVE MAINTENANCE SCHEDULE BY RUNNING HOURS, p. 3"
+      }
+     ],
+     "criticality": "C",
+     "draft_hash_required": true,
+     "procurement": {
+      "available": true,
+      "can_confirm": true,
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "line_count": 2,
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "text": "PROCUREMENT DRAFT FOR HUMAN APPROVAL (mock: nothing is ordered, no supplier is contacted)\nRun: RUN-9AE4A306EE08    Record: PLANTGUARD-96002\nAsset: VPW-ROBOT-WELD-02 (ROBOT-WELD)\nRecommendation hash: 8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c\nSafety Reviewer verdict on this draft: pass\nPurchase lines (2):\n  1. VPW-P-00000  Show coupling\n     quantity 9 x INR 1,200 = INR 10,800\n     supplier VPW-SUP-008 (tier T2), lead time 45 days\n     on hand 3, reorder point 11, minimum order quantity 5\n  2. VPW-P-00017  Ground belt\n     quantity 11 x INR 24,000 = INR 264,000\n     supplier VPW-SUP-004 (tier T1), lead time 45 days\n     on hand 4, reorder point 14, minimum order quantity 1\nIn stock, no purchase (2):\n  - VPW-P-00060  Health filter: on hand 25, reorder point 9\n  - VPW-P-00018  Against coupling: on hand 25, reorder point 13\nNotes (0):\nTotal: INR 274,800\nRecord if approved: mock purchase_requisition\nPolicy authorisation level: maintenance_manager (the policy's level for this total; it does not replace your approval)\nHuman approval: REQUIRED. Nothing is created without it.\nDraft hash (SHA-256): 4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662\nTo approve this exact draft, confirm this hash. A different draft has a different hash.\n",
+      "total_inr": 274800,
+      "verdict": "pass"
+     },
+     "recommendation": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-96002",
+     "review_id": "HR-6FC044880F57",
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "run_id": "RUN-9AE4A306EE08"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-6FC044880F57",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-02",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": null,
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96002",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-9AE4A306EE08",
+     "team_status": "awaiting_approval"
+    },
+    "scenario": "minor_robot_parts_to_buy",
+    "waiting": true
+   }
+  },
+  {
+   "checks": [
+    "the approval with the exact draft hash completes the run",
+    "one mock requisition for the draft total; policy level maintenance_manager",
+    "no error"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "approve",
+    "RUN-9AE4A306EE08",
+    "--record-id",
+    "PLANTGUARD-96002",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao",
+    "--draft-hash",
+    "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662"
+   ],
+   "exit_code": 0,
+   "part": "3. Approved with the draft hash: exactly one mock requisition",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-6FC044880F57",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "run_id": "RUN-9AE4A306EE08"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-02",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": "approved_recorded",
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "kind": "purchase_requisition",
+      "purchase_key": "e5ea47c4511a6afde4fdd90cbc39823ced8e4108c29f638a2d3f44bafc616817",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "required_authorisation": "maintenance_manager",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "total_inr": 274800
+     },
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96002",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-9AE4A306EE08",
+     "team_status": "completed"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "the same approval again changes nothing"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "approve",
+    "RUN-9AE4A306EE08",
+    "--record-id",
+    "PLANTGUARD-96002",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao",
+    "--draft-hash",
+    "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662"
+   ],
+   "exit_code": 0,
+   "part": "3. Approved with the draft hash: exactly one mock requisition",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 0,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-6FC044880F57",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "run_id": "RUN-9AE4A306EE08"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-02",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": "approved_recorded",
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "kind": "purchase_requisition",
+      "purchase_key": "e5ea47c4511a6afde4fdd90cbc39823ced8e4108c29f638a2d3f44bafc616817",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "required_authorisation": "maintenance_manager",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "total_inr": 274800
+     },
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96002",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-9AE4A306EE08",
+     "team_status": "completed"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "resume changes nothing"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "resume",
+    "RUN-9AE4A306EE08"
+   ],
+   "exit_code": 0,
+   "part": "3. Approved with the draft hash: exactly one mock requisition",
+   "result": {
+    "command": "resume",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 0,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-6FC044880F57",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "run_id": "RUN-9AE4A306EE08"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-02",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [
+       {
+        "line_total_inr": 10800,
+        "part_number": "VPW-P-00000",
+        "quantity": 9,
+        "supplier_id": "VPW-SUP-008",
+        "unit_cost_inr": 1200
+       },
+       {
+        "line_total_inr": 264000,
+        "part_number": "VPW-P-00017",
+        "quantity": 11,
+        "supplier_id": "VPW-SUP-004",
+        "unit_cost_inr": 24000
+       }
+      ],
+      "notes": [],
+      "policy_authorisation_level": "maintenance_manager",
+      "record_kind": "purchase_requisition",
+      "total_inr": 274800
+     },
+     "draft_stored": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "verdict": "pass"
+     },
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      }
+     ],
+     "outcome": "approved_recorded",
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_procurement_requires_approval"
+      ]
+     },
+     "purchase_record": {
+      "draft_hash": "4f1ce053cdaebf225b0191c2ff22b5b9ef8c9182505ffabbf711a6071f882662",
+      "kind": "purchase_requisition",
+      "purchase_key": "e5ea47c4511a6afde4fdd90cbc39823ced8e4108c29f638a2d3f44bafc616817",
+      "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+      "record_id": "PLANTGUARD-96002",
+      "required_authorisation": "maintenance_manager",
+      "run_id": "RUN-9AE4A306EE08",
+      "status": "created",
+      "total_inr": 274800
+     },
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96002",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [],
+       "revise_role": null,
+       "verdict": "pass"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_procurement_requires_approval"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-9AE4A306EE08",
+     "team_status": "completed"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "the first decision stands",
+    "exactly one purchase record with two lines exists",
+    "stock and orders were re-checked once, after the approval, and agreed with the draft"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "reject",
+    "RUN-9AE4A306EE08",
+    "--record-id",
+    "PLANTGUARD-96002",
+    "--hash",
+    "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+    "--approver",
+    "Asha Rao",
+    "--reason",
+    "Changed my mind."
+   ],
+   "exit_code": 3,
+   "part": "3. Approved with the draft hash: exactly one mock requisition",
+   "result": {
+    "command": "reject",
+    "error": "DecisionConflict",
+    "exit_code": 3,
+    "message": "decision_conflict: this run was already decided (approve); the first valid decision stands and nothing was written",
+    "ok": false,
+    "reason": null
+   }
+  },
+  {
+   "checks": [
+    "the Safety Reviewer escalates: a cited part already has an open order",
+    "handed to a human; no purchase line was drafted",
+    "there is no draft to confirm"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_belt_existing_order.json"
+   ],
+   "exit_code": 0,
+   "part": "4. Existing open order: escalated, nothing bought",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "finished": false,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-CONV-BELT-01",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-conv-belt#s3-01",
+       "doc_slug": "manual-conv-belt",
+       "source": "Main Line Belt Conveyor (CONV-BELT) Equipment Manual and SOP (VPW-SOP-CONV-BELT-04), 3. PREVENTIVE MAINTENANCE (PM) SCHEDULE, p. 4"
+      }
+     ],
+     "criticality": "C",
+     "draft_hash_required": false,
+     "procurement": null,
+     "recommendation": "Measure belt tracking deviation relative to idler centerlines [manual-conv-belt#s3-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-96004",
+     "review_id": "HR-FD004400E96E",
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_reviewer_escalation"
+     ],
+     "run_id": "RUN-07844D62057C"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-FD004400E96E",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "5dea5a1e165f62cc5d8f65aab0ad9285160d9d8d35f056f554769f736fa92ae9",
+      "in_stock": [
+       "VPW-P-00035",
+       "VPW-P-00028",
+       "VPW-P-00044",
+       "VPW-P-00025",
+       "VPW-P-00029",
+       "VPW-P-00016"
+      ],
+      "lines": [],
+      "notes": [
+       {
+        "code": "existing_purchase_order",
+        "kind": "possible_duplicate",
+        "part_number": "VPW-P-00040"
+       }
+      ],
+      "policy_authorisation_level": null,
+      "record_kind": null,
+      "total_inr": 0
+     },
+     "draft_stored": null,
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      },
+      {
+       "from": "safety_reviewer",
+       "purpose": "escalation",
+       "reason_codes": [
+        "safety_wording",
+        "possible_duplicate_procurement"
+       ],
+       "seq": 5,
+       "to": "human"
+      }
+     ],
+     "outcome": null,
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_reviewer_escalation"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-conv-belt#s3-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Measure belt tracking deviation relative to idler centerlines [manual-conv-belt#s3-01]."
+     },
+     "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+     "record_id": "PLANTGUARD-96004",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [
+        "safety_wording",
+        "possible_duplicate_procurement"
+       ],
+       "revise_role": null,
+       "verdict": "escalate"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_reviewer_escalation"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-07844D62057C",
+     "team_status": "awaiting_approval"
+    },
+    "scenario": "minor_belt_existing_order",
+    "waiting": true
+   }
+  },
+  {
+   "checks": [
+    "the human approves the recommendation; nothing is bought"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "approve",
+    "RUN-07844D62057C",
+    "--record-id",
+    "PLANTGUARD-96004",
+    "--hash",
+    "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+    "--approver",
+    "Asha Rao"
+   ],
+   "exit_code": 0,
+   "part": "4. Existing open order: escalated, nothing bought",
+   "result": {
+    "command": "approve",
+    "exit_code": 0,
+    "finished": true,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": null,
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-FD004400E96E",
+       "status": "created"
+      },
+      {
+       "action_type": "approved",
+       "review_id": null,
+       "status": "existing"
+      }
+     ],
+     "approval": {
+      "approver": "Asha Rao",
+      "decided_at": "<time>",
+      "decision": "approve",
+      "note": "",
+      "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+      "record_id": "PLANTGUARD-96004",
+      "run_id": "RUN-07844D62057C"
+     },
+     "approval_status": "approved",
+     "asset": {
+      "asset_tag": "VPW-CONV-BELT-01",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "5dea5a1e165f62cc5d8f65aab0ad9285160d9d8d35f056f554769f736fa92ae9",
+      "in_stock": [
+       "VPW-P-00035",
+       "VPW-P-00028",
+       "VPW-P-00044",
+       "VPW-P-00025",
+       "VPW-P-00029",
+       "VPW-P-00016"
+      ],
+      "lines": [],
+      "notes": [
+       {
+        "code": "existing_purchase_order",
+        "kind": "possible_duplicate",
+        "part_number": "VPW-P-00040"
+       }
+      ],
+      "policy_authorisation_level": null,
+      "record_kind": null,
+      "total_inr": 0
+     },
+     "draft_stored": null,
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      },
+      {
+       "from": "safety_reviewer",
+       "purpose": "escalation",
+       "reason_codes": [
+        "safety_wording",
+        "possible_duplicate_procurement"
+       ],
+       "seq": 5,
+       "to": "human"
+      }
+     ],
+     "outcome": "approved_recorded",
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_reviewer_escalation"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-conv-belt#s3-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Measure belt tracking deviation relative to idler centerlines [manual-conv-belt#s3-01]."
+     },
+     "recommendation_hash": "36beb62bceb9d304c4d75e29e0e7d59f5f8be4bd282e25d2a9ee735041acf6cf",
+     "record_id": "PLANTGUARD-96004",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [
+        "safety_wording",
+        "possible_duplicate_procurement"
+       ],
+       "revise_role": null,
+       "verdict": "escalate"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_reviewer_escalation"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-07844D62057C",
+     "team_status": "completed"
+    },
+    "waiting": false
+   }
+  },
+  {
+   "checks": [
+    "the parts bought in part 3 get no purchase line in a later run",
+    "the run is escalated to a human",
+    "still exactly one purchase record"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_robot_duplicate.json"
+   ],
+   "exit_code": 0,
+   "part": "5. A part already bought through M6 is not drafted again",
+   "result": {
+    "command": "start",
+    "exit_code": 0,
+    "finished": false,
+    "invocations": 1,
+    "mock": true,
+    "ok": true,
+    "request": {
+     "allowed_decisions": [
+      "approve",
+      "reject"
+     ],
+     "asset_tag": "VPW-ROBOT-WELD-04",
+     "can_approve": true,
+     "citations": [
+      {
+       "chunk_id": "manual-robot-weld#s2-01",
+       "doc_slug": "manual-robot-weld",
+       "source": "Six-Axis Welding Robot (ROBOT-WELD) Equipment Manual and SOP (VPW-SOP-MCH-042), 2. PREVENTATIVE MAINTENANCE SCHEDULE BY RUNNING HOURS, p. 3"
+      }
+     ],
+     "criticality": "C",
+     "draft_hash_required": false,
+     "procurement": null,
+     "recommendation": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01].",
+     "recommendation_generated": true,
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "recommendation_status": "answered",
+     "record_id": "PLANTGUARD-96005",
+     "review_id": "HR-390974737F02",
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_reviewer_escalation"
+     ],
+     "run_id": "RUN-A648C7D96586"
+    },
+    "run": {
+     "actions": [
+      {
+       "action_type": "request_human_review",
+       "review_id": "HR-390974737F02",
+       "status": "created"
+      }
+     ],
+     "approval": null,
+     "approval_status": "pending",
+     "asset": {
+      "asset_tag": "VPW-ROBOT-WELD-04",
+      "criticality": "C",
+      "known": true
+     },
+     "draft": {
+      "attempt": 1,
+      "draft_hash": "c62cf3c7672a5a470a90adf56a5c34a867ace20debd643f926b76687923f42a5",
+      "in_stock": [
+       "VPW-P-00060",
+       "VPW-P-00018"
+      ],
+      "lines": [],
+      "notes": [
+       {
+        "code": "earlier_m6_purchase",
+        "kind": "possible_duplicate",
+        "part_number": "VPW-P-00000"
+       },
+       {
+        "code": "earlier_m6_purchase",
+        "kind": "possible_duplicate",
+        "part_number": "VPW-P-00017"
+       }
+      ],
+      "policy_authorisation_level": null,
+      "record_kind": null,
+      "total_inr": 0
+     },
+     "draft_stored": null,
+     "errors": [],
+     "handoffs": [
+      {
+       "from": "log_intake",
+       "purpose": "evidence",
+       "reason_codes": [],
+       "seq": 1,
+       "to": "manual_rag"
+      },
+      {
+       "from": "manual_rag",
+       "purpose": "recommendation",
+       "reason_codes": [],
+       "seq": 2,
+       "to": "maintenance_recommendation"
+      },
+      {
+       "from": "maintenance_recommendation",
+       "purpose": "procurement_check",
+       "reason_codes": [],
+       "seq": 3,
+       "to": "procurement"
+      },
+      {
+       "from": "procurement",
+       "purpose": "review",
+       "reason_codes": [],
+       "seq": 4,
+       "to": "safety_reviewer"
+      },
+      {
+       "from": "safety_reviewer",
+       "purpose": "escalation",
+       "reason_codes": [
+        "possible_duplicate_procurement"
+       ],
+       "seq": 5,
+       "to": "human"
+      }
+     ],
+     "outcome": null,
+     "overlay": {
+      "original_route": "auto_log",
+      "rules": [
+       "m6_reviewer_escalation"
+      ]
+     },
+     "purchase_record": null,
+     "recommendation": {
+      "citations": [
+       "manual-robot-weld#s2-01"
+      ],
+      "reason": null,
+      "status": "answered",
+      "text": "Clean spatter build-up from the weld torch shroud [manual-robot-weld#s2-01]."
+     },
+     "recommendation_hash": "8329016f26b615d64b35afea235410207b90ae48002e0a248337bd6b61a2329c",
+     "record_id": "PLANTGUARD-96005",
+     "reviews": [
+      {
+       "attempt": 1,
+       "reason_codes": [
+        "possible_duplicate_procurement"
+       ],
+       "revise_role": null,
+       "verdict": "escalate"
+      }
+     ],
+     "revision_count": 0,
+     "risk_reasons": [
+      "minor_c_asset",
+      "m6_reviewer_escalation"
+     ],
+     "route": "human_approval",
+     "run_id": "RUN-A648C7D96586",
+     "team_status": "awaiting_approval"
+    },
+    "scenario": "minor_robot_duplicate",
+    "waiting": true
+   }
+  },
+  {
+   "checks": [
+    "five team runs are stored; one is waiting"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "pending"
+   ],
+   "exit_code": 0,
+   "part": "6. Pending runs and refusals",
+   "result": {
+    "command": "pending",
+    "exit_code": 0,
+    "ok": true,
+    "pending": [
+     {
+      "error": null,
+      "finished": false,
+      "outcome": null,
+      "record_id": "PLANTGUARD-96005",
+      "route": "human_approval",
+      "run_id": "RUN-A648C7D96586",
+      "team_status": "awaiting_approval",
+      "waiting": true
+     }
+    ],
+    "total_runs": 5,
+    "unreadable": []
+   }
+  },
+  {
+   "checks": [
+    "an unknown run is refused"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "status",
+    "RUN-000000000000"
+   ],
+   "exit_code": 3,
+   "part": "6. Pending runs and refusals",
+   "result": {
+    "command": "status",
+    "error": "RunNotFound",
+    "exit_code": 3,
+    "message": "no team checkpoint exists for RUN-000000000000",
+    "ok": false,
+    "reason": null
+   }
+  },
+  {
+   "checks": [
+    "an existing run is never restarted",
+    "1 log entry, 4 review requests, 3 decisions, 2 stored drafts, 1 confirmation, 1 purchase record"
+   ],
+   "command": [
+    "python",
+    "scripts/team_workflow.py",
+    "--state-dir",
+    "<state>",
+    "--json",
+    "--lookups",
+    "mcp",
+    "start",
+    "--offline-scenario",
+    "tests/fixtures/team/minor_belt_nothing_to_buy.json"
+   ],
+   "exit_code": 3,
+   "part": "6. Pending runs and refusals",
+   "result": {
+    "command": "start",
+    "error": "RunAlreadyExists",
+    "exit_code": 3,
+    "message": "RUN-5589FC19FAA2 already exists (status completed); it was not overwritten. Use resume or a decision command for an existing run",
+    "ok": false,
+    "reason": null
+   }
+  }
+ ]
+}
