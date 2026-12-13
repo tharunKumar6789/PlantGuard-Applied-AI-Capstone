@@ -1,0 +1,12 @@
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59978 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     172.17.0.1:43208 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     172.17.0.1:43216 - "POST /runs HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:59994 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54142 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54158 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:40624 - "GET /health HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:40636 - "GET /health HTTP/1.1" 503 Service Unavailable

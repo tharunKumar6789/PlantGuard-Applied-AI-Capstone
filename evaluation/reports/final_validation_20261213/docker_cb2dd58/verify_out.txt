@@ -1,0 +1,59 @@
+## step1 build
+build_exit=0
+id=sha256:f06ad18ff36bada772ef969f111a58d0df74bb5ffe53da5afb1668dd1956640c size=848536489 os=linux/amd64
+uid=10001(plantguard) gid=10001(plantguard) groups=10001(plantguard)
+## step2
+No broken requirements found.
+pipcheck=0
+freeze=106 lock_minus_pywin32=106
+freeze_equals_lock
+## step3
+found_end
+/app/data/plantguard/mock_api: 0 entries
+/app/data/processed/plantguard: 0 entries
+/app/runtime/mock_api: 0 entries
+/app/runtime/memory: 0 entries
+/app/evaluation/reports/m8_final: 0 entries
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+history_no_secret
+rule12_label_in_image=4
+## step4
+ Container pgverify-api-1 Created 
+ Container pgverify-api-1 Starting 
+ Container pgverify-api-1 Started 
+health=healthy
+{"status":"ok","version":"0.1.0","started_at":"2026-12-13T08:08:40+00:00","offline":true,"models":"offline deterministic stand-ins (scripted intake, extractive answer model); no live model is enabled","lookups":"local","checks":{"state_folder":{"ok":true,"required":true,"detail":"writable","ms":0.1},"mock_tables":{"ok":true,"required":true,"detail":"28 assets, 280 inventory rows","ms":16.4},"corpus":{"ok":true,"required":true,"detail":"135 chunks","ms":13.5},"configuration":{"ok":true,"required":true,"detail":"reliability limits valid; guardrail description matches the code","ms":10.0},"action_database":{"ok":true,"required":true,"detail":"not created yet","ms":0.1},"sequence":{"ok":true,"required":true,"detail":"range 98001-99999; last used: none","ms":0.0},"decisions":{"ok":true,"required":false,"detail":"API key configured"}}} http=200
+8000/tcp -> 127.0.0.1:8000
+## step5
+{"status":"degraded","version":"0.1.0","started_at":"2026-12-13T08:08:51+00:00","offline":true,"models":"offline deterministic stand-ins (scripted intake, extractive answer model); no live model is enabled","lookups":"local","checks":{"state_folder":{"ok":true,"required":true,"detail":"writable","ms":0.1},"mock_tables":{"ok":false,"required":true,"detail":"SeedError: no seeded runtime copy in /app/runtime/mock_api; run scripts/seed_runtime.py first","ms":3.7},"corpus":{"ok":false,"required":true,"detail":"VectorIndexError: corpus files missing; run scripts/ingest_corpus.py first (No such file or directory)","ms":3.1},"configuration":{"ok":true,"required":true,"detail":"reliability limits valid; guardrail description matches the code","ms":10.4},"action_database":{"ok":true,"required":true,"detail":"not created yet","ms":0.1},"sequence":{"ok":true,"required":true,"detail":"range 98001-99999; last used: none","ms":0.0},"decisions":{"ok":true,"required":false,"detail":"API key configured"}}} http=503
+{"ok":false,"error":"runtime_data_unavailable","reason":null,"message":"The seeded runtime tables are unavailable. Run the runtime seeding procedure and check GET /health."} http=503
+## step6
+create http=201
+('started', True, 'route', 'human_approval', 'team_status', 'awaiting_approval', 'approval', 'pending', 'actions', ['request_human_review'], 'purchase', None, False)
+approve_no_key http=401
+approve_wrong_key http=403
+reject_with_key http=200
+('completed', 'rejected', 'rejected', None)
+second_decision http=422
+## step7 (read-only memory mount)
+/app/runtime/memory rw=false
+## step8
+ Container pgverify-api-1 Started 
+health=healthy
+create_after_restart http=201
+('record_id', 'PLANTGUARD-98002', 'run', 'RUN-DB59EE6DFC3A')
+('listed', ['RUN-DB59EE6DFC3A', 'RUN-89440726F21E'])
+## step9
+outbound refused: RuntimeError network access is disabled: the PlantGuard API is offline only
+loopback: connected
+## step10
+ Container pgverify-api-1 Stopped 
+backup_ok
+10001:10001 /state
+restored_health=healthy
+original ['RUN-DB59EE6DFC3A', 'RUN-89440726F21E'] restored ['RUN-DB59EE6DFC3A', 'RUN-89440726F21E'] equal True
+## logs, key scan, cleanup
+key occurrences: 0
+image sha256:f06ad18ff36bada772ef969f111a58d0df74bb5ffe53da5afb1668dd1956640c 2026-12-13T08:06:36.323853128Z
+ Network pgverify_default Removed 
+no_pgverify_containers_left

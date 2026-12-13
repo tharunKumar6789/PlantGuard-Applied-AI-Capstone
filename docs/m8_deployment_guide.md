@@ -1,8 +1,9 @@
 # PlantGuard — container deployment guide (M8 phase F)
 
-> **STATUS: VERIFIED 2026-12-13** on Docker Desktop 29.10.1 (linux/amd64): image built from a clean clone of `4aa1dac`,
-> all checks of section 11 run; results in section 11 and `evaluation/reports/final_validation_20261213/docker/`. The application code did not change
-> between `4aa1dac` and the final commit of that day (only tests, evidence and documentation).
+> **STATUS: VERIFIED 2026-12-13** on Docker Desktop 29.10.1 (linux/amd64). First built from a clean clone of `4aa1dac`;
+> after `6ed045b` changed application code (`src/capstone/agents/maintenance_agent.py`), rebuilt from a clean clone of
+> `cb2dd58` (the last commit that changes code) and checks 1–10 repeated, all PASS. Results in section 11,
+> `evaluation/reports/final_validation_20261213/docker/` and `.../docker_cb2dd58/`.
 >
 > Earlier status (2026-11-27, kept for history): **UNVERIFIED.** `Dockerfile`, `docker-compose.yml` and `.dockerignore` were written on a machine without
 > Docker or WSL. **No image has been built, no container has run, no health check has been observed in a container.**
@@ -207,3 +208,25 @@ Image `plantguard-api:verify-4aa1dac`, id `sha256:ab697a0d…`, 849 MB, built fr
 | 11 | Not applicable as written (the test starts its own server); the whole suite, including `tests/acceptance/test_api_server.py`, passed in a Linux container: 5,735 passed, 0 failed, 0 errors |
 
 The demonstration key was generated for the check and appears in no log or response.
+
+### Re-check at `cb2dd58` (2026-12-13, after the application code changed in `6ed045b`)
+
+Image `plantguard-api:verify-cb2dd58`, id `sha256:f06ad18f…`, 849 MB, built from a clean clone of `cb2dd58`; the data
+mounts come from the v3 package. Script and full output: `evaluation/reports/final_validation_20261213/docker_cb2dd58/verify.sh`, `verify_out.txt`.
+
+| Step | Result |
+|---|---|
+| 1 | PASS: build succeeded; uid 10001; the image holds the new note label (`not an approved procedure`) |
+| 2 | PASS: `pip check` clean; `pip freeze` = the lock minus `pywin32` (106 = 106) |
+| 3 | PASS: no `.env`, no `*.sqlite3`; the five data mount points empty; no key in the environment or `docker history` |
+| 4 | PASS: `healthy`; `/health` 200; port on `127.0.0.1:8000` only |
+| 5 | PASS: without data `/health` 503 naming the tables and the corpus; `POST /runs` 503 `runtime_data_unavailable` |
+| 6 | PASS: `POST /runs` 201, `human_approval`, only `request_human_review`, no purchase; approve without key 401, wrong key 403; reject with the key 200, nothing released; a second decision 422 |
+| 7 | PASS: memory mount read-only; no `plant_history_unavailable` |
+| 8 | PASS: after `docker compose restart` the next request got `PLANTGUARD-98002`; both runs listed |
+| 9 | PASS: outgoing connection refused (`network access is disabled`), loopback works |
+| 10 | PASS: backup, restore into a new volume (owner 10001 kept), same two runs listed |
+| 11 | As above: covered by the full suite in the Linux container (see `evaluation/reports/final_validation_20261213/README.md`) |
+
+A first attempt at this re-check lost the step-6 and step-8 response files to a path error in the verification script
+(the server answered 201; the follow-up calls used an empty run ID); the script was fixed and all steps were re-run.

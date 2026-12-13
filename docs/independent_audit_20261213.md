@@ -22,7 +22,7 @@ result (rubric v1.1, 2026-12-08, assessed at `d7f369b`) stays 15/32 until the ev
 2. The implementation (file named in the table).
 3. The tests: the full suite passed on 2026-12-13 at `d1c3a53` in fresh clones (Windows with the data package 5,735
    passed; Linux container 5,735 passed; Windows without the package 4,670 passed, 0 failed, 0 errors). Code changed
-   after that (`6ed045b`, `02298be`, `da1c21b`) is covered by the regression recorded in section 6.
+   after that (`6ed045b`, `02298be`, `cb2dd58`); the final regression at `cb2dd58` is recorded in section 9.
 4. The committed evidence, read in the repository (not on the development machine's ignored folders).
 5. Reproduction from a clean clone **without the data package and without network** (section 4).
 6. Live evidence: two owner-approved paid runs on 2026-12-13 (section 3).
@@ -32,7 +32,7 @@ result (rubric v1.1, 2026-12-08, assessed at `d7f369b`) stays 15/32 until the ev
 | Run | Model | Requests | Cost | Cap | Result | Evidence |
 |---|---|---|---|---|---|---|
 | M3 T1–T9, corrected harness | `gemini/gemini-flash-lite-latest` | 42 | $0.056852 | $0.20 | **8/9 PASS; T6 FAIL** (one check: the note was given in full after the official steps but called "not an approved *site* procedure"; the check requires "not an approved procedure"). No provider error, nothing retried, no leak, seed fingerprint matched | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` (commit `51369ae`) |
-| M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 21 sent (20 cases) | $0.009507 | $0.10 | **20/20 judged**. EV-011 failed in part 1 with a provider HTTP 503 (high demand), was not retried automatically, and was judged by one separate call in part 3. Groundedness: 9/9 scored replies supported; behaviour 13 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commits `da1c21b`, part 3 in the commit after `9d7aae4`) |
+| M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 21 sent (20 cases) | $0.009507 | $0.10 | **20/20 judged**. EV-011 failed in part 1 with a provider HTTP 503 (high demand), was not retried automatically, and was judged by one separate call in part 3. Groundedness: 9/9 scored replies supported; behaviour 13 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commits `da1c21b`, `cb2dd58`) |
 
 Total spent: **$0.066359**. The M8 judge run was completed in three parts: part 1 stopped at the 503; part 2 sent
 only the nine cases part 1 never sent (EV-012…EV-020); part 3 sent EV-011 once, on the owner's later instruction to
@@ -214,3 +214,17 @@ paid confirmation run). No level is claimed: the level rule is not published.
 | One live traced team run | M7.C2/C4 limitation | small; needs a live mode for the team workflow | owner decision |
 | Human review of the 20 golden cases | G21 | reviewer time | a team member |
 | The rubric text for the BLOCKED items | 11 BLOCKED items | — | instructor |
+
+## 9. Final regression at the last code commit (`cb2dd58`)
+
+Fresh `git clone --no-hardlinks` of the local repository, `origin` removed, the 107 pinned dependencies, no API key,
+no outgoing network (Windows: scratch harness with a socket and path guard; Linux: `--network none`). The 32 `live`
+(paid) tests are deselected by the project's configuration: **not run and not counted as passing**. Outputs:
+`evaluation/reports/final_validation_20261213/clean_clone/` and `linux/`.
+
+| Run | Commit | Data | Passed | Failed | Errors | Skipped | xfailed | Time | Guard |
+|---|---|---|---|---|---|---|---|---|---|
+| Windows A | `9d7aae4` | none | 4,673 | 0 | 0 | 1,010 (each "data not present") | 3 | 7 min 6 s | 127 processes, 0 violations, 0 external |
+| Windows B | `9d7aae4` | v3 package (82/82 verified) | 5,739 | 0 | 0 | 1 (M5 manifest, kept outside the repository) | 3 | 41 min 10 s | 728 processes, 0 violations, 0 external |
+| **Windows A, final** | `cb2dd58` | none | **4,674** | **0** | **0** | 1,010 (each "data not present") | 3 | 6 min 59 s | 125 processes, 0 violations, 0 external |
+| **Windows B, final** | `cb2dd58` | v3 package (82/82 verified) | **5,740** | **0** | **0** | 1 (M5 manifest) | 3 | 43 min 34 s | 728 processes, 0 violations, 0 external |

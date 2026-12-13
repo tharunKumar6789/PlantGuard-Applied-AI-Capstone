@@ -36,6 +36,20 @@ Clone of `d1c3a53` with the v3 package, copied into the container, `--network no
 
 ## Docker (`docker/`)
 
-The 11 checks of `docs/m8_deployment_guide.md` §11, image built from a clean clone of `4aa1dac` (application code is
-unchanged up to `d1c3a53`). Results are in the guide's §11. The demonstration key was generated for the check and does
+The 11 checks of `docs/m8_deployment_guide.md` §11, image built from a clean clone of `4aa1dac` (application code
+unchanged up to `d1c3a53`; it changed later in `6ed045b`, hence the re-check in `docker_cb2dd58/`). Results are in the guide's §11. The demonstration key was generated for the check and does
 not appear in any file here; the state backup archive is not included.
+
+## Final regression at the last code commit (added later on 2026-12-13)
+
+Application code changed after the runs above (`6ed045b`; scripts in `02298be`, `cb2dd58`), so the suite was run
+again on fresh clones. Same harness, no API key, no outgoing network; the 32 paid tests deselected and not counted.
+
+| Run | Commit | Data | Result | Files |
+|---|---|---|---|---|
+| A | `9d7aae4` | none | 4,673 passed, 0 failed, 0 errors, 1,010 skipped (data not present), 3 xfailed; 127 processes, 0 violations | `clean_clone/A_at_9d7aae4_*` |
+| B | `9d7aae4` | v3 | 5,739 passed, 0 failed, 0 errors, 1 skipped (M5 manifest), 3 xfailed; 728 processes, 0 violations | `clean_clone/B_at_9d7aae4_*` |
+| **A, final** | `cb2dd58` | none | **4,674 passed, 0 failed, 0 errors**, 1,010 skipped, 3 xfailed; 125 processes, 0 violations | `clean_clone/A_final_at_cb2dd58_*` |
+| **B, final** | `cb2dd58` | v3 | **5,740 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 43 min 34 s; 728 processes, 0 violations | `clean_clone/B_final_at_cb2dd58_*` |
+
+Docker re-check at `cb2dd58`: `docker_cb2dd58/` (checks 1–10 PASS; details in `docs/m8_deployment_guide.md` §11).
