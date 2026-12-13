@@ -418,3 +418,23 @@ def test_the_api_modules_hold_no_workflow_rule_and_write_no_database_themselves(
             assert word not in source, (name, word)
     service = (ROOT / "src" / "capstone" / "api" / "service.py").read_text(encoding="utf-8")
     assert service.count("trn.start_team_run(") == 1 and service.count("trn.decide_team_run(") == 1
+
+
+def test_the_request_span_carries_a_pseudonymous_user_and_the_session_never_the_name(tmp_path, stand_in_answer):
+    # M7.C3: the X-PlantGuard-User and X-PlantGuard-Session headers reach the trace as a pseudonym and a session ID
+    from capstone.observability.model_calls import pseudonymous_user_id
+
+    client = TestClient(make_app(tmp_path / "state"))
+    named = client.post("/runs", json={"request": CONVEYOR},
+                        headers={"X-PlantGuard-User": "Ravi Demo", "X-PlantGuard-Session": "shift-b"})
+    unsafe = client.post("/runs", json={"request": CONVEYOR.replace(h.C_TAG, "VPW-CONV-BELT-03")},
+                         headers={"X-PlantGuard-Session": "not a safe id!"})
+    assert named.status_code == unsafe.status_code == 201, (named.text, unsafe.text)
+    text = (tmp_path / "state" / "logs" / "traces.jsonl").read_text(encoding="utf-8")
+    spans = [json.loads(line) for line in text.splitlines()]
+    roots = [s for s in spans if s.get("type") == "span" and s["parent_id"] is None]
+    assert len(roots) == 2, [s["name"] for s in roots]
+    first, second = (r["attributes"] for r in roots)
+    assert (first["user_id"], first["session_id"]) == (pseudonymous_user_id("Ravi Demo"), "shift-b")
+    assert second["user_id"] == "user-unknown" and second["session_id"].startswith("sess-")
+    assert "Ravi" not in text and "not a safe id" not in text

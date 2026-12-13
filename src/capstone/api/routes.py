@@ -37,6 +37,11 @@ FIXED_MESSAGES = {
 router = APIRouter()
 
 
+# M7.C3: optional trace identity. Only a pseudonym of the user value is written to the trace, never the value.
+USER_HEADER = "X-PlantGuard-User"
+SESSION_HEADER = "X-PlantGuard-Session"
+
+
 def _service(request: Request) -> Any:
     return request.app.state.service
 
@@ -130,7 +135,9 @@ async def create_run(request: Request) -> JSONResponse:
     if isinstance(body, JSONResponse):
         return body
     try:
-        result = await run_in_threadpool(_service(request).submit, body.request, body.source)
+        result = await run_in_threadpool(lambda: _service(request).submit(
+            body.request, body.source, user=request.headers.get(USER_HEADER),
+            session=request.headers.get(SESSION_HEADER)))
     except Exception as exc:
         return map_exception(exc)
     front = result["front_door"]
@@ -168,7 +175,8 @@ async def _decide(request: Request, run_id: str, x_api_key: str | None, decision
     try:
         result = await run_in_threadpool(lambda: _service(request).decide(
             run_id, decision, record_id=body.record_id, recommendation_hash=body.recommendation_hash,
-            approver=body.approver, note=note, draft_hash=draft_hash))
+            approver=body.approver, note=note, draft_hash=draft_hash, user=request.headers.get(USER_HEADER),
+            session=request.headers.get(SESSION_HEADER)))
     except Exception as exc:
         return map_exception(exc)
     return JSONResponse(result)

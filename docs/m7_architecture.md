@@ -211,3 +211,79 @@ Two approved, additive changes to M6 files; nothing else in M6 changed.
 | `DATA_UNAVAILABLE` covers both "service down" and "table unreadable" | Both are retried within the bound; a damaged table simply fails three times and falls back |
 | No trace viewer | The file is read with the helpers in `tracing.py` or any JSON tool |
 | One platform | Developed and tested on one Windows 11 machine |
+
+## 10. Additions of 2026-12-12 (evaluator feedback M7.C2, C3, C4, C6)
+
+### 10.1 Model-call spans (M7.C2)
+
+Every model call made while a request is traced is a span of kind `model`, nested in the request's trace
+(`capstone/observability/model_calls.py`):
+
+| Where | Span | Attributes |
+|---|---|---|
+| `llm/client.py` `complete_structured()` — one span per attempt (M1 intake, M2 agent, the LLM judge) | `model.structured_output` | `model`, `operation`, `schema`, `attempt`, `prompt_tokens`, `completion_tokens`, `total_tokens`, `cost_usd`, `served_model`, `injected_completion`, status, duration |
+| The M4 answer model handed to the M5/M6 workflow (`TracedAnswerModel`, a wrapper; the frozen M4 code is unchanged) | `model.answer` | the same, plus `stand_in` |
+
+Nothing is invented: a token count or a cost the provider did not report is `null` ("not reported"), never 0. The
+M5–M8 command lines and the API run only deterministic stand-in models, so they open the trace with
+`stand_in_models=True` and every model span there carries `stand_in: true`; its zero cost is not a price.
+`injected_completion` says whether the completion function was supplied by the caller (tests, offline stand-ins)
+rather than LiteLLM. Without an active tracer the span helper does nothing, so untraced code behaves exactly as before.
+
+### 10.2 User and session on the request (M7.C3)
+
+The request span and every model span carry `user_id` and `session_id`.
+
+- **`user_id`.** A pseudonym: `user-` followed by the first 16 hex digits of SHA-256 over a fixed domain string and the
+  operator name, with case and spacing ignored. The name itself is never written. Whoever knows a name can recompute
+  its pseudonym to find that person's requests.
+- **`session_id`.** Taken from the caller when it is a short safe code; otherwise it is a new random ID.
+- **Where the values come from.**
+  - Command line: `--user NAME --session-id ID` (`scripts/team_workflow.py`). A decision uses the approver's name
+    when `--user` is not given.
+  - API: the headers `X-PlantGuard-User` and `X-PlantGuard-Session`.
+
+### 10.3 Per-run KPI table (M7.C4)
+
+`python scripts/trace_kpis.py <state>/logs/traces.jsonl --out DIR` (`capstone/observability/kpis.py`) summarises a
+trace file per run ID:
+
+- requests, and how many succeeded;
+- request latency;
+- model calls, failed and stand-in;
+- tokens and cost, with the number of calls that did not report them;
+- dependency calls, attempts and retries;
+- fallbacks and failed spans;
+- the users and sessions seen.
+
+Committed example: `evaluation/reports/m7_kpis/`, made by `python scripts/demo_kpi_report.py`. It runs four traced
+team commands over MCP by two pseudonymous operators:
+
+| Run | What happens | Requests | Dependency calls failed | Retries | Fallbacks |
+|---|---|---|---|---|---|
+| A | Purchase draft, then approval | 2 | 0 | 0 | 0 |
+| B1 | The sensor feed fails twice | 1 | 0 | 2 | 0 |
+| B2 | The ERP lookups are down | 1 | 4 | 5 | 4 |
+
+All model calls there are stand-ins: tokens 0, cost 0, labelled `stand_in`. A real cost per request needs a live run,
+which is not enabled for M5–M8.
+
+### 10.4 With and without the wrappers (M7.C6)
+
+`python scripts/run_reliability_comparison.py` (`capstone/reliability/experiment.py`) sends the same 100 requests
+twice: once directly, and once through `ResilientLookups` / `ResilientTools` with the limits of
+`configs/reliability.yaml`. Both arms meet exactly the same injected faults: whether attempt *k* of request *i* fails is
+SHA-256(seed, dependency, i, k). The services behind the faults are the real seeded tables, and time is simulated.
+Committed result: `evaluation/reports/reliability_comparison/` (seed 20261212; identical on every run, which the tests
+check).
+
+| Profile | Dependency | Success without | Success with | Calls to the service (with) | Refused by the open breaker |
+|---|---|---|---|---|---|
+| Transient: each attempt fails with p = 0.30 | ERP | 66% | 99% | 147 | 0 |
+| Transient | Sensor feed | 71% | 96% | 141 | 0 |
+| Outage: requests 30–59 always fail, otherwise p = 0.05 | ERP | 64% | 70% | 94 | 24 |
+| Outage | Sensor feed | 66% | 70% | 93 | 24 |
+
+Retries recover transient failures. In an outage they cannot help inside the window. The breaker then refuses 24
+requests at once instead of calling a service that is down three times each. Every request that still fails carries an
+explicit fallback record.

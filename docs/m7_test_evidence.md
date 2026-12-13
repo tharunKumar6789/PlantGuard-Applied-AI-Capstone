@@ -1,7 +1,9 @@
 # PlantGuard M7 — test evidence (observability and reliability)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Dates: 2026-11-25 and 2026-11-26. Offline, Windows 11, Python 3.13.14, project `.venv`. No paid call, no network, no
-real failure: every failure is injected. Raw output: `C:\Users\Lenovo\PlantGuard-restore\m6_install\m7_phase_a\`,
+real failure: every failure is injected. Raw output: `<team-archive>\m6_install\m7_phase_a\`,
 `m7_phase_b\`, `m7_phase_c\`.
 
 ## 1. Runs

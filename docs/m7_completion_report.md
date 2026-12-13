@@ -1,5 +1,7 @@
 # PlantGuard M7 — completion report (observability and reliability)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Dates: 2026-11-25 and 2026-11-26. Design: [m7_architecture.md](m7_architecture.md). Operator guide:
 [m7_operator_guide.md](m7_operator_guide.md). Evidence: [m7_test_evidence.md](m7_test_evidence.md).
 
@@ -70,7 +72,7 @@ alone). It is documented in the evidence, with its output kept.
 
 ## 7. Backups and Git
 
-Backups before each phase, all verified (CRC and every member's hash), in `C:\Users\Lenovo\PlantGuard-restore\backups\`:
+Backups before each phase, all verified (CRC and every member's hash), in `<team-archive>\backups\`:
 `plantguard_pre_m7_phase_a_backup_20261125T161752Z.zip`, `plantguard_pre_m7_phase_b_backup_20261125T162837Z.zip`,
 `plantguard_pre_m7_phase_c_backup_20261126T052310Z.zip`. All thirteen ZIPs in the folder pass CRC with their recorded
 hashes. Git: HEAD `7e43b8b`, nothing staged, no commit, no push.

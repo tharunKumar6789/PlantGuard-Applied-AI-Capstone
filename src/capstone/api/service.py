@@ -187,8 +187,13 @@ class PlantGuardService:
 
             # The supplier register (M6.C6): the MCP resource erp://suppliers, or the local table.
             suppliers: Any = client if client is not None else LocalSupplierRegister(mock_dir)
+            from capstone.observability.model_calls import TracedAnswerModel
+
+            # M7.C2: each call of the (offline stand-in) answer model becomes a model span.
+            nodes = dataclasses.replace(m5.nodes,
+                                        answer_model=TracedAnswerModel(m5.nodes.answer_model, stand_in=True))
             try:
-                deps = TeamDeps(nodes=m5.nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
+                deps = TeamDeps(nodes=nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
                                 corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir,
                                 suppliers=suppliers)
                 yield resilient_team_deps(deps, self._reliability()) if guarded else deps
@@ -197,16 +202,22 @@ class PlantGuardService:
                     client.close()
 
     @contextmanager
-    def _traced(self, command: str, run_id: str | None) -> Iterator[Any]:
-        """One workflow operation: serialised, with a fresh trace and fallback list on the shared context."""
+    def _traced(self, command: str, run_id: str | None, *, user: str | None = None,
+                session: str | None = None) -> Iterator[Any]:
+        """One workflow operation: serialised, with a fresh trace and fallback list on the shared context. M7.C3: the
+        request span and the model spans carry a pseudonymous user_id and a session_id (headers
+        ``X-PlantGuard-User`` / ``X-PlantGuard-Session``, or the approver for a decision)."""
+        from capstone.observability.model_calls import request_identity, use_tracer
         from capstone.observability.tracing import Tracer
         from capstone.reliability.wiring import traced_request
 
+        identity = request_identity(user, session)
         with self._run_lock:
             context = self._reliability()
             context.tracer = Tracer(context.tracer.writer, run_id=run_id)
             context.fallbacks = []
-            with traced_request(context, command, lookups=self.lookups, via="api"):
+            with (traced_request(context, command, lookups=self.lookups, via="api", **identity.attributes()),
+                  use_tracer(context.tracer, identity, stand_in_models=True)):
                 yield context
 
     def _reliability_view(self, context: Any) -> dict[str, Any]:
@@ -233,7 +244,7 @@ class PlantGuardService:
         clock = datetime.now(UTC)
         return datetime(reference.year, reference.month, reference.day, clock.hour, clock.minute, clock.second, tzinfo=UTC)
 
-    def submit(self, request: str, source: str) -> dict[str, Any]:
+    def submit(self, request: str, source: str, *, user: str | None = None, session: str | None = None) -> dict[str, Any]:
         """Front door, then - only for a valid record - one new workflow run. Nothing is approved.
 
         Phase 1 fix E-01: a sequence number is allocated only after the front door has accepted the request. A
@@ -273,7 +284,7 @@ class PlantGuardService:
         paths = offline.StatePaths(self.state_dir)
         if offline.saved_scenario(paths, run_id) is None:  # lets the command line resume or inspect this run later
             offline.save_scenario(paths, scenario_copy_for_file(scenario))
-        with self._traced("start", run_id) as context:
+        with self._traced("start", run_id, user=user, session=session) as context:
             with self._deps(scenario, with_pipeline=True, run_id=run_id, guarded=True) as deps:
                 result = trn.start_team_run(record, deps, self.checkpoints)
             reliability = self._reliability_view(context)
@@ -281,7 +292,8 @@ class PlantGuardService:
                 "request": result.request, "invocations": result.invocations, "reliability": reliability}
 
     def decide(self, run_id: str, decision: str, *, record_id: str, recommendation_hash: str, approver: str,
-               note: str, draft_hash: str | None) -> dict[str, Any]:
+               note: str, draft_hash: str | None, user: str | None = None,
+               session: str | None = None) -> dict[str, Any]:
         """Pass the operator's bound decision to the M6 runner, which validates everything and records it through M5.
         Phase 1 fix C-01: the free-text note or reason is stored by M5 as typed, so secret-shaped text in it is
         masked here first (the binding values - record ID, hashes, approver name - are not touched)."""
@@ -291,7 +303,7 @@ class PlantGuardService:
 
         note, _ = redact(note)
         scenario = offline.saved_scenario(offline.StatePaths(self.state_dir), run_id)
-        with self._traced(decision, run_id) as context:
+        with self._traced(decision, run_id, user=user or approver, session=session) as context:
             with self._deps(scenario, with_pipeline=False, run_id=run_id, guarded=True) as deps:
                 result = trn.decide_team_run(run_id, deps, self.checkpoints, decision=decision, record_id=record_id,
                                              recommendation_hash_value=recommendation_hash, approver=approver,

@@ -1,0 +1,122 @@
+{
+  "source": "traces.jsonl of the four commands below",
+  "stand_in_models_only": true,
+  "operators": {
+    "Asha Demo": "user-b13b972966f97b42",
+    "Ravi Demo": "user-42491a62da050c7a"
+  },
+  "steps": [
+    {
+      "label": "A1 start (purchase draft)",
+      "run_id": "RUN-9AE4A306EE08",
+      "exit_code": 0
+    },
+    {
+      "label": "A2 approve",
+      "run_id": "RUN-9AE4A306EE08",
+      "exit_code": 0
+    },
+    {
+      "label": "B1 start, sensor feed fails twice",
+      "run_id": "RUN-5589FC19FAA2",
+      "exit_code": 0
+    },
+    {
+      "label": "B2 start, ERP lookups unavailable",
+      "run_id": "RUN-A648C7D96586",
+      "exit_code": 0
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "RUN-5589FC19FAA2",
+      "requests": 1,
+      "requests_ok": 1,
+      "request_success_rate": 1.0,
+      "request_latency_ms_max": 11771.286,
+      "request_latency_ms_mean": 11771.286,
+      "model_calls": 2,
+      "model_calls_failed": 0,
+      "stand_in_model_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "tokens_not_reported": 0,
+      "cost_usd": 0.0,
+      "cost_not_reported": 0,
+      "dependency_calls": 7,
+      "dependency_calls_failed": 0,
+      "dependency_attempts": 9,
+      "retries": 2,
+      "fallbacks": 0,
+      "failed_spans": 2,
+      "users": [
+        "user-42491a62da050c7a"
+      ],
+      "sessions": [
+        "shift-b"
+      ],
+      "run_label": "B1"
+    },
+    {
+      "run_id": "RUN-9AE4A306EE08",
+      "requests": 2,
+      "requests_ok": 2,
+      "request_success_rate": 1.0,
+      "request_latency_ms_max": 12862.586,
+      "request_latency_ms_mean": 9986.564,
+      "model_calls": 2,
+      "model_calls_failed": 0,
+      "stand_in_model_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "tokens_not_reported": 0,
+      "cost_usd": 0.0,
+      "cost_not_reported": 0,
+      "dependency_calls": 19,
+      "dependency_calls_failed": 0,
+      "dependency_attempts": 19,
+      "retries": 0,
+      "fallbacks": 0,
+      "failed_spans": 0,
+      "users": [
+        "user-b13b972966f97b42"
+      ],
+      "sessions": [
+        "shift-a"
+      ],
+      "run_label": "A2"
+    },
+    {
+      "run_id": "RUN-A648C7D96586",
+      "requests": 1,
+      "requests_ok": 1,
+      "request_success_rate": 1.0,
+      "request_latency_ms_max": 13529.241,
+      "request_latency_ms_mean": 13529.241,
+      "model_calls": 2,
+      "model_calls_failed": 0,
+      "stand_in_model_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "tokens_not_reported": 0,
+      "cost_usd": 0.0,
+      "cost_not_reported": 0,
+      "dependency_calls": 5,
+      "dependency_calls_failed": 4,
+      "dependency_attempts": 10,
+      "retries": 5,
+      "fallbacks": 4,
+      "failed_spans": 13,
+      "users": [
+        "user-42491a62da050c7a"
+      ],
+      "sessions": [
+        "shift-b"
+      ],
+      "run_label": "B2"
+    }
+  ]
+}

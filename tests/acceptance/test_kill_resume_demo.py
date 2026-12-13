@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 import pg_helpers as pg  # noqa: E402
 
-pytestmark = pg.requires("seed_tables")
+pytestmark = pg.requires("seed_tables", "runtime_seed")  # the CLIs read the seeded runtime copy
 
 
 @pytest.mark.parametrize("only", ["m5", "m6"])

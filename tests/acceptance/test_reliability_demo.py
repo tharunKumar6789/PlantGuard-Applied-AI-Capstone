@@ -103,7 +103,11 @@ def test_r2_an_entire_request_is_one_complete_trace_covering_every_role_and_look
     nodes = [line.split(" ")[0] for line in lines(normal, "node.")]
     assert nodes[:5] == [f"node.{role}" for role in ROLES] and nodes[-1] == "node.auto_log"
     assert len(lines(normal, "sensor_feed.get_sensor_history")) == 1 and len(lines(normal, "erp.")) == 6
-    assert trace["spans"] == 1 + len(nodes) + 2 * (1 + 6)  # root, nodes, and one attempt span under each dependency call
+    # M7.C2 (2026-12-12): each model call is a span too; here the two offline stand-ins (intake and answer)
+    models = sorted(line.split(" ")[0] for line in lines(normal, "model."))
+    assert models == ["model.answer", "model.structured_output"], models
+    # root, nodes, one attempt span under each dependency call, and the model calls
+    assert trace["spans"] == 1 + len(nodes) + 2 * (1 + 6) + len(models)
     assert normal["result"]["run"]["outcome"] == "logged"  # tracing changed nothing about the run
     approve = by_part[P[3]][1]  # a second command for one run: a second trace with the same run ID
     assert approve["trace"]["complete"] and approve["trace"]["roots"] == ["team.approve"]
@@ -204,7 +208,10 @@ def test_r6_logs_are_structured_correlated_and_free_of_sensitive_content(transcr
         "fallbacks", "handoffs", "injected", "limit_pressure_low_alarm_bar", "limit_pressure_nominal_bar",
         "limit_temp_trip_c", "limit_temp_warning_c", "limit_vibration_trip_mm_s", "limit_vibration_warning_mm_s",
         "lookups", "node", "outcome", "part_number", "reference_available", "route", "team_status", "tool", "updated",
-        "verdict"}  # identifiers, codes, counts and limits: no free text
+        "verdict",
+        # M7.C2 model spans and M7.C3 request identity (2026-12-12): model IDs, schema names, counts, pseudonyms
+        "completion_tokens", "cost_usd", "injected_completion", "model", "operation", "prompt_tokens", "schema",
+        "served_model", "session_id", "stand_in", "total_tokens", "user_id"}  # identifiers, codes, counts and limits: no free text
     traced = [step for steps in by_part.values() for step in steps if step["trace"]]
     assert len(traced) == 6 and all(step["trace"]["complete"] and len(step["trace"]["run_ids"]) == 1 for step in traced)
     # six traces over four run IDs: one record is run in both state folders, and one run is traced by two commands

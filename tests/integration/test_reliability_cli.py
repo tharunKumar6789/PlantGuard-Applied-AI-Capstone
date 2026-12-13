@@ -137,3 +137,17 @@ def test_the_trace_file_holds_no_record_text_recommendation_or_approver_name(tmp
                       "VPW-SUP", "24000"):
         assert forbidden not in text, forbidden
     assert run["run_id"] in text and "VPW-P-00017" in text and count(tmp_path, "m6_purchase_records") == 1
+
+
+def test_the_request_span_carries_a_pseudonymous_user_and_the_given_session(tmp_path):
+    # M7.C3 from the command line: --user and --session-id reach the trace only as a pseudonym and a session ID
+    from capstone.observability.model_calls import pseudonymous_user_id
+
+    code, _, _ = start(tmp_path, "minor_belt_nothing_to_buy", "--trace", "--user", "Asha Rao",
+                       "--session-id", "shift-a")
+    assert code == 0
+    roots = [s for s in trace(tmp_path) if s.get("type") == "span" and s["parent_id"] is None]
+    assert len(roots) == 1
+    attributes = roots[0]["attributes"]
+    assert (attributes["user_id"], attributes["session_id"]) == (pseudonymous_user_id("Asha Rao"), "shift-a")
+    assert "Asha" not in (tmp_path / "logs" / "traces.jsonl").read_text(encoding="utf-8")

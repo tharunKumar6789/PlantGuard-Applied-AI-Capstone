@@ -1,0 +1,155 @@
+{
+  "experiment": "m7_reliability_with_without_wrappers",
+  "seed": 20261212,
+  "requests_per_arm": 100,
+  "model_calls": 0,
+  "limits": {
+    "max_attempts": 3,
+    "waits_s": [
+      0.25,
+      0.5
+    ],
+    "breaker_failure_threshold": 3,
+    "breaker_open_seconds": 30
+  },
+  "profiles": [
+    {
+      "name": "transient",
+      "attempt_failure_rate": 0.3,
+      "outage_request_windows": []
+    },
+    {
+      "name": "outage",
+      "attempt_failure_rate": 0.05,
+      "outage_request_windows": [
+        [
+          30,
+          60
+        ]
+      ]
+    }
+  ],
+  "simulated_request_interval_s": 5.0,
+  "results": [
+    {
+      "profile": "transient",
+      "dependency": "erp",
+      "wrappers": false,
+      "requests": 100,
+      "succeeded": 66,
+      "failed": 34,
+      "success_rate": 0.66,
+      "calls_to_service": 100,
+      "injected_failures": 34,
+      "retries": 0,
+      "answered_without_a_call": 0,
+      "fallbacks": 0,
+      "simulated_wait_s": 0
+    },
+    {
+      "profile": "transient",
+      "dependency": "erp",
+      "wrappers": true,
+      "requests": 100,
+      "succeeded": 99,
+      "failed": 1,
+      "success_rate": 0.99,
+      "calls_to_service": 147,
+      "injected_failures": 48,
+      "retries": 47,
+      "answered_without_a_call": 0,
+      "fallbacks": 1,
+      "simulated_wait_s": 15.0
+    },
+    {
+      "profile": "transient",
+      "dependency": "sensor_feed",
+      "wrappers": false,
+      "requests": 100,
+      "succeeded": 71,
+      "failed": 29,
+      "success_rate": 0.71,
+      "calls_to_service": 100,
+      "injected_failures": 29,
+      "retries": 0,
+      "answered_without_a_call": 0,
+      "fallbacks": 0,
+      "simulated_wait_s": 0
+    },
+    {
+      "profile": "transient",
+      "dependency": "sensor_feed",
+      "wrappers": true,
+      "requests": 100,
+      "succeeded": 96,
+      "failed": 4,
+      "success_rate": 0.96,
+      "calls_to_service": 141,
+      "injected_failures": 45,
+      "retries": 41,
+      "answered_without_a_call": 0,
+      "fallbacks": 4,
+      "simulated_wait_s": 13.25
+    },
+    {
+      "profile": "outage",
+      "dependency": "erp",
+      "wrappers": false,
+      "requests": 100,
+      "succeeded": 64,
+      "failed": 36,
+      "success_rate": 0.64,
+      "calls_to_service": 100,
+      "injected_failures": 36,
+      "retries": 0,
+      "answered_without_a_call": 0,
+      "fallbacks": 0,
+      "simulated_wait_s": 0
+    },
+    {
+      "profile": "outage",
+      "dependency": "erp",
+      "wrappers": true,
+      "requests": 100,
+      "succeeded": 70,
+      "failed": 30,
+      "success_rate": 0.7,
+      "calls_to_service": 94,
+      "injected_failures": 24,
+      "retries": 18,
+      "answered_without_a_call": 24,
+      "fallbacks": 30,
+      "simulated_wait_s": 6.0
+    },
+    {
+      "profile": "outage",
+      "dependency": "sensor_feed",
+      "wrappers": false,
+      "requests": 100,
+      "succeeded": 66,
+      "failed": 34,
+      "success_rate": 0.66,
+      "calls_to_service": 100,
+      "injected_failures": 34,
+      "retries": 0,
+      "answered_without_a_call": 0,
+      "fallbacks": 0,
+      "simulated_wait_s": 0
+    },
+    {
+      "profile": "outage",
+      "dependency": "sensor_feed",
+      "wrappers": true,
+      "requests": 100,
+      "succeeded": 70,
+      "failed": 30,
+      "success_rate": 0.7,
+      "calls_to_service": 93,
+      "injected_failures": 23,
+      "retries": 17,
+      "answered_without_a_call": 24,
+      "fallbacks": 30,
+      "simulated_wait_s": 6.0
+    }
+  ]
+}

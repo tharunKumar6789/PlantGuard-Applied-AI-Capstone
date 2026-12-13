@@ -57,6 +57,7 @@ import re  # noqa: E402
 import socket  # noqa: E402
 import sys  # noqa: E402
 from collections.abc import Iterator, Mapping  # noqa: E402
+import dataclasses  # noqa: E402
 from contextlib import contextmanager  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
@@ -68,6 +69,7 @@ from capstone.observability.logging import (  # noqa: E402
     ObservabilityConfigError,
     load_observability_config,
 )
+from capstone.observability.model_calls import TracedAnswerModel, request_identity, use_tracer  # noqa: E402
 from capstone.observability.tracing import Tracer  # noqa: E402
 from capstone.reliability.retries import ReliabilityConfigError, load_reliability_config  # noqa: E402
 from capstone.reliability.wiring import (  # noqa: E402
@@ -120,6 +122,11 @@ def build_parser() -> argparse.ArgumentParser:
                         help="M7: write a local trace of this command and guard the sensor feed and the lookups")
     parser.add_argument("--inject-failure", type=Path, metavar="FILE", default=None,
                         help="M7: JSON file with controlled failures of the sensor feed or the lookups (tests, demo)")
+    parser.add_argument("--user", default=None, metavar="NAME",
+                        help="M7: who runs this command; only a pseudonymous user_id is written to the trace "
+                             "(default: the --approver of approve/reject)")
+    parser.add_argument("--session-id", default=None, metavar="ID",
+                        help="M7: session ID for the trace (letters, digits, _ . -; default: a new one per command)")
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     start = commands.add_parser("start", help="start a NEW team run for one maintenance event")
@@ -209,8 +216,10 @@ def team_deps(state_dir: Path, scenario: Any, *, with_pipeline: bool, lookups: s
         # The supplier register (M6.C6) comes the same way as the lookups: the MCP resource erp://suppliers, or the
         # local table for --lookups local.
         suppliers: Any = client if client is not None else LocalSupplierRegister(mock_dir)
+        # M7.C2: the answer model (an offline stand-in here) is wrapped so that each call is a model span.
+        nodes = dataclasses.replace(m5.nodes, answer_model=TracedAnswerModel(m5.nodes.answer_model, stand_in=True))
         try:
-            deps = TeamDeps(nodes=m5.nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
+            deps = TeamDeps(nodes=nodes, actions=m5.actions, procurement=ProcurementStore(m5.actions, erp),
                             corpus=CorpusEvidence(chunks), lookups=erp, lock_dir=m5.lock_dir, suppliers=suppliers)
             yield deps if _RELIABILITY is None else resilient_team_deps(deps, _RELIABILITY)
         finally:
@@ -417,7 +426,10 @@ def main(argv: list[str] | None = None, *, out: Any = None, err: Any = None) -> 
         if _RELIABILITY is None:
             view, code = _run(args)
         else:
-            with traced_request(_RELIABILITY, args.command, lookups=args.lookups):
+            # M7.C3: the request span and every model span carry a pseudonymous user_id and a session_id.
+            identity = request_identity(args.user or getattr(args, "approver", None), args.session_id)
+            with (traced_request(_RELIABILITY, args.command, lookups=args.lookups, **identity.attributes()),
+                  use_tracer(_RELIABILITY.tracer, identity, stand_in_models=True)):
                 view, code = _run(args)
             view = {**view, "m7": reliability_view(_RELIABILITY, args)}
     except Exception as error:

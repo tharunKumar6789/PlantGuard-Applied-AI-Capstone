@@ -25,6 +25,7 @@ from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from capstone.observability.model_calls import model_span, usage_attributes
 from capstone.settings import API_KEY_SUFFIX, Settings, get_settings
 
 logger = logging.getLogger(__name__)
@@ -86,6 +87,7 @@ def complete_structured(
     The caller's `messages` are not modified.
     """
     settings = settings or get_settings()
+    injected = completion is not None  # a caller-supplied completion (tests, offline stand-ins), not litellm's
     if completion is None or cost is None:
         litellm = _load_litellm()
         completion = completion or litellm.completion
@@ -100,14 +102,19 @@ def complete_structured(
     for attempt in range(1, max_attempts + 1):
         started = time.perf_counter()
         try:
-            response = completion(
-                model=llm.model,
-                messages=conversation,
-                temperature=llm.temperature,
-                timeout=llm.request_timeout_seconds,
-                response_format={"type": "json_object"},
-                num_retries=0,
-            )
+            # M7.C2: one model span per attempt in the active request's trace (a no-op when nothing is traced).
+            with model_span("structured_output", llm.model, schema=response_model.__name__, attempt=attempt,
+                            injected_completion=injected) as span:
+                response = completion(
+                    model=llm.model,
+                    messages=conversation,
+                    temperature=llm.temperature,
+                    timeout=llm.request_timeout_seconds,
+                    response_format={"type": "json_object"},
+                    num_retries=0,
+                )
+                call_cost = _safe_cost(cost, response)
+                span.set(**usage_attributes(response, cost_usd=call_cost))
         except Exception as exc:
             tally.latency += time.perf_counter() - started
             if _is_rejected_json(exc):
@@ -125,7 +132,7 @@ def complete_structured(
             logger.warning("LLM call failed: model=%s attempt=%d error=%s", llm.model, attempt, type(exc).__name__)
             return StructuredResult(False, None, tuple(errors), attempt, llm.model, tally.usage())
 
-        tally.add(response, time.perf_counter() - started, _safe_cost(cost, response))
+        tally.add(response, time.perf_counter() - started, call_cost)
         content = _content(response)
         try:
             value = response_model.model_validate(json.loads(_strip_fence(content)))
