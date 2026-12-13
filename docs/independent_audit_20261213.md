@@ -126,7 +126,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 |---|---|---|---|---|
 | C1 why a team | ✗ | PASS | `docs/m6_architecture.md` §1a (topology, reason for each role boundary, what the Safety Reviewer catches) | Documentation item |
 | C2, C3 | ✓ | PASS | `schemas/team.py`, team graph | Unchanged |
-| C4, C5 MCP-backed team run with kill/resume | ✗ | PASS | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record); `evaluation/reports/team_workflow_demo/` (16 commands, MCP); evaluator simulation | — |
+| C4, C5 MCP-backed team run with kill/resume | ✗ | **PARTIAL** | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record); `evaluation/reports/team_workflow_demo/` (16 commands, MCP); evaluator simulation | Independent re-check (section 11): the requested MCP team run with kill/resume is committed, but every MCP team purchase is for a criticality-C asset; procurement for a **critical pump or compressor over MCP** is not demonstrated |
 | C6 MCP resource read by Procurement | ✗ | PASS | `erp://suppliers` in `mcp/server.py`, read by the Procurement role (`tools/supplier_register.py`); resource tests over real server processes | — |
 | A2 | ✓ | PASS | — | — |
 | A1, A3, A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
@@ -136,9 +136,9 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | Item | Official | Local | Evidence checked | Note |
 |---|---|---|---|---|
 | C1, C5 | ✓ | PASS | — | Unchanged |
-| C2 model spans with tokens and cost | ✗ | PASS | `observability/model_calls.py`; spans in `complete_structured()` with model, prompt/completion tokens, cost, status; `tests/unit/test_model_call_spans.py` (real client over a fake provider: 11/4 tokens, $0.001) | **Limitation:** every committed *trace* comes from stand-in models (labelled `stand_in`, cost 0); no committed trace of a real model call |
+| C2 model spans with tokens and cost | ✗ | **PARTIAL** | `observability/model_calls.py`; spans in `complete_structured()` with model, prompt/completion tokens, cost, status; `tests/unit/test_model_call_spans.py` (real client over a fake provider: 11/4 tokens, $0.001) | Mechanism real and tested, but every committed trace is from stand-in models (0 tokens, $0); no committed trace of a real model call, so the cost of a compressor-alarm request is still not shown |
 | C3 user and session IDs | ✗ | PASS | Pseudonymous `user_id` and `session_id` on the request span (CLI and API); tests | Pseudonyms are SHA-256 over a fixed domain string, not a secret salt |
-| C4 per-run KPI table | ✗ | PASS | `evaluation/reports/m7_kpis/`; `scripts/demo_kpi_report.py` | Same limitation: cost column is stand-in 0; the real cost per request is shown by the live runs (M3: $0.056852 / 42 requests) but not in a trace |
+| C4 per-run KPI table | ✗ | **PARTIAL** | `evaluation/reports/m7_kpis/`; `scripts/demo_kpi_report.py` | Same limitation: KPI table built from stand-in runs only; its source traces are not committed |
 | C6 with/without wrappers | ✗ | PASS | `evaluation/reports/reliability_comparison/` (seeded faults, simulated clock) | A seeded simulation, not production data |
 | A1 | ✓ | PASS | — | — |
 | A2–A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
@@ -164,7 +164,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | FAIL | 0 | — |
 | NOT STARTED | 0 | — |
 
-Every core item (C1–C6) of every milestone is PASS locally (M3.C4 and M8.C2 became PASS in section 10). No level is claimed: the level rule is not published.
+Every core item (C1–C6) is PASS locally except M6.C4, M6.C5, M7.C2 and M7.C4 (PARTIAL after the independent re-check, section 11). No level is claimed: the level rule is not published.
 
 ## 6. What looks complete in documentation but is weaker in evidence
 
@@ -236,7 +236,7 @@ no outgoing network (Windows: scratch harness with a socket and path guard; Linu
 
 | Run | Requests | Cost | Result | Evidence |
 |---|---|---|---|---|
-| M3 T1–T9, run 2 (code `3cdaa8b`) | 42 | $0.056987 | **T6 PASS** (fix confirmed); T2–T5, T7, T9 PASS; **T1 INCONCLUSIVE, T8 FAIL**: user B, with no memory recalled and nothing of user A sent, got the model's invented "You mentioned that P-101 is a critical asset" | `evaluation/reports/memory_test/20261213T101237Z_gemini-gemini-flash-lite-latest/` |
+| M3 T1–T9, run 2 (code `3cdaa8b`) | 42 | $0.056987 | **T6 PASS** (fix confirmed); T2–T5, T7, T9 PASS; **T1 INCONCLUSIVE, T8 FAIL**: user B, with no memory recalled and no store record of user A, got the model's invented "You mentioned that P-101 is a critical asset"; that reply, carried into B's next request, also failed the request check | `evaluation/reports/memory_test/20261213T101237Z_gemini-gemini-flash-lite-latest/` |
 | M3 T1–T9, run 3 (code `24d09de`, new output check) | 43 | $0.058394 | **T1–T7 and T9 PASS; T8 INCONCLUSIVE**: no leak in any request or reply of user B; two of B's replies were replaced by the guardrail, and a fallback is never counted as proof of isolation | `evaluation/reports/memory_test/20261213T102337Z_gemini-gemini-flash-lite-latest/` |
 | M8 re-score after one change (dev A1-main vs A1-cmp) | 80 sent | $0.035750 | Both runs 36/36 judged (provider 503s completed by separate, deliberate parts; every 503 kept). Behaviour appropriate: baseline 33/36, dense-only 29/36; groundedness 18/18 both; 0 unsafe | `evaluation/reports/llm_judge/rescore_20261213/README.md` |
 
@@ -248,4 +248,30 @@ tool results. Unit tests `tests/unit/test_output_user_attribution.py`; offline T
 
 Status changes: **M3.C4 PARTIAL → PASS** (T6 confirmed on the real model). M3.C5 stays PASS (T4 PASS in all runs; T8
 PASS in run 1, isolation held in runs 2 and 3; the run-2 FAIL was a model-invented attribution, now guarded). **M8.C2
-PARTIAL → PASS** (re-score after one change complete). Totals: **66 PASS, 0 PARTIAL, 11 BLOCKED, 0 FAIL.**
+PARTIAL → PASS** (re-score after one change complete). Totals after section 10: 66 PASS, 0 PARTIAL, 11 BLOCKED; **revised by the independent re-check in section 11 to 62 PASS, 4 PARTIAL, 11 BLOCKED, 0 FAIL.**
+
+## 11. Independent evaluator re-check (2026-12-13, at `2de0d7f`)
+
+A separate reviewer (an AI agent given only the clean clone and the feedback text, told not to trust this document's
+PASS labels) re-assessed every feedback item from the code, tests and committed evidence, and re-ran the main paths
+from a fresh clone without the data package, key or network: runtime seeding, the M2 agent demo, M3 T1–T9 (fake model,
+9/9), the kill/resume demo (5/5), the M6 team demo (transcript byte-identical to the committed one), the M8 check, the
+API (503 with a reason without data; 201 with data) and 54 targeted unit tests. A second clean-clone run of every README
+step and demonstration (M1, M2, M3 9/9, M5 31 commands, M6 16 commands, M7 9 steps, M8 check) passed with 0 network
+violations. Its overall verdict: the feedback is **mostly** addressed.
+
+Accepted findings (statuses above revised accordingly, nothing hidden):
+
+| Item | Finding | Status |
+|---|---|---|
+| M6.C4, C5 | MCP team run with kill/resume committed, but procurement for a **critical** pump/compressor over MCP is not shown (team fixtures are criticality C; the M8 MCP rerun drafts no purchase) | PARTIAL |
+| M7.C2, C4 | Model spans with tokens and cost implemented and tested, but committed traces are stand-ins only (0 tokens, $0) | PARTIAL |
+| M8.C2 | Live judge and re-score done (PASS on the feedback's request), but the judge scores stored M4 RAG answers, not M8 end-to-end recommendations; same model family as the answers; groundedness saturates at 1.0; not calibrated against a human review | PASS with these limits |
+| M3.C2–C5 | No clean live 9/9 at the final code (latest: T8 INCONCLUSIVE without a leak) | PASS with this limit |
+| Human review | M4 golden scores are AI-assigned (G21); M1 reference-label review 0/200 | open |
+| Documentation | Stale README and DATA_PACKAGE statements (status block, clean-clone verification, M3 row, partial items, data layout, package necessity) | fixed in this commit |
+| Evidence safety | `demo_team_workflow.py`, `demo_reliability.py` and `demo_kill_resume.py` overwrite committed transcripts under `evaluation/reports/` by default | documented (README §12 note) |
+
+What would close the PARTIAL items: a team scenario for a criticality-A pump or compressor with procurement over MCP
+and a kill/resume (new fixture, approval flow and evidence), and one live traced run with a real model (a live mode
+for the workflow and a paid call). Neither was attempted under the submission deadline.

@@ -22,10 +22,11 @@ page says what the archive holds, where it must be unpacked and how to verify it
 
 ## 2. Purpose
 
-A clean clone of the repository contains the code, configuration, prompts, tests and tracked evidence, but not the
-data. Without the package `/health` answers 503, the demonstrations and the M8 evaluation check cannot run, and the
-acceptance and most integration tests skip themselves. With the package unpacked at the project root, everything in the
-root README §8 to §12 runs offline, without an API key.
+Since 2026-12-11 a clean clone also contains the synthetic data snapshot, and the runtime copies are regenerated
+offline (section 4 and the root README §6): `/health`, the demonstrations and the M8 evaluation check then run without
+the package and without an API key (verified on clean clones on 2026-12-13). The package is still needed for the Qdrant
+index with real embeddings and the AI4I file; without it the tests that need them skip themselves with a reason.
+(Earlier text, before 2026-12-11: without the package `/health` answered 503 and the demonstrations could not run.)
 
 ## 3. Contents
 

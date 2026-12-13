@@ -15,11 +15,10 @@ M5–M8 workflow, the five-role agent team, the API, the demonstrations and the 
 model); no live model is used there, so those results measure control logic (routing, approval, refusal, fallback), not
 live-model quality.
 
-> **Status (2026-12-11): implementation complete for M1–M8.** The submitted version is commit `d7f369b` (2026-11-28),
-> pushed to [github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone](https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone)
-> (`personal/main`). The post-feedback remediation commits of 2026-12-10 and 2026-12-11 are **local only and have not been
-> pushed**: at commit `387ea71`, local `main` was 10 commits ahead of `personal/main` and 11 commits ahead of `origin/main`
-> (the course starter repository, still at the scaffold commit `7e43b8b`). Nothing has been pushed since 2026-11-28.
+> **Status (2026-12-13): implementation complete for M1–M8.** The officially assessed version is commit `d7f369b`
+> (2026-11-28) on [github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone](https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone).
+> The post-feedback remediation (2026-12-10 to 2026-12-13) follows it on `main`; it has not been officially reassessed.
+> Feedback item by item, with evidence and remaining limitations: [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md).
 > Everything was built
 > and tested **offline** on one Windows 11 laptop with deterministic stand-in models, mock plant data and **mock
 > purchasing only** — nothing is ordered, no supplier is contacted, nothing is paid. Some milestone items are partial or
@@ -54,17 +53,17 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 
 ## 2. Status M1–M8
 
-> **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; the live run awaits approval) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [docs/final_status_20261212.md](docs/final_status_20261212.md).
+> **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; run live on 2026-12-13, next note) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [docs/final_status_20261212.md](docs/final_status_20261212.md).
 
 > **Update 2026-12-13 (validation, local only).** Full test suite from fresh clones with no API key and no network: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the data package 5,735 passed, 0 failed, 0 errors; on Linux in a container 5,735 passed, 0 failed, 0 errors. Two pre-existing defects found by the clean clones were fixed (test skip markers; a missing committed transcript). The Docker image was built and the 11 deployment checks were run. Evidence: `evaluation/reports/final_validation_20261213/`. The 32 paid live tests were not run. **Final regression at the last code commit `24d09de`:** without the package 4,678 passed, with it 5,744 passed on Windows and 5,744 on Linux, 0 failed, 0 errors in all three; Docker image rebuilt at `24d09de`, checks 1–10 PASS (details: `docs/independent_audit_20261213.md` §9).
 
-> **Update 2026-12-13, paid validations (owner-approved, $0.217490 of a $0.30 cap).** M3 T1–T9 on `gemini-flash-lite-latest`: run 1 8/9 PASS, T6 FAIL on the note's label (fixed in `6ed045b`); T6 PASS on the real model in runs 2 and 3; run 3 (with a new output check, `24d09de`) T1–T7 and T9 PASS, T8 INCONCLUSIVE without any leak. M8 LLM judge on the 20 golden cases: 20/20 judged (EV-011 hit a provider 503 in part 1, was not retried automatically, and was judged by one separate call in part 3). M8 re-score after one change: both runs 36/36 judged (behaviour appropriate 33/36 baseline, 29/36 dense-only). Independent re-check of all 77 checklist items: 66 PASS, 0 PARTIAL, 11 BLOCKED (rubric wording), 0 FAIL (local; not officially reassessed): [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md).
+> **Update 2026-12-13, paid validations (owner-approved, $0.217490 of a $0.30 cap).** M3 T1–T9 on `gemini-flash-lite-latest`: run 1 8/9 PASS, T6 FAIL on the note's label (fixed in `6ed045b`); T6 PASS on the real model in runs 2 and 3; run 3 (with a new output check, `24d09de`) T1–T7 and T9 PASS, T8 INCONCLUSIVE without any leak. M8 LLM judge on the 20 golden cases: 20/20 judged (EV-011 hit a provider 503 in part 1, was not retried automatically, and was judged by one separate call in part 3). M8 re-score after one change: both runs 36/36 judged (behaviour appropriate 33/36 baseline, 29/36 dense-only). Independent re-check of all 77 checklist items, revised after an independent evaluator re-check: 62 PASS, 4 PARTIAL (M6.C4, M6.C5, M7.C2, M7.C4), 11 BLOCKED (no stated reason), 0 FAIL (local; not officially reassessed): [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md).
 
 | Milestone | Status | Open items |
 |---|---|---|
 | M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
 | M2 Tool-enabled agent | PASS (offline, and approved live runs 6/6); **C1 clean clone met (2026-12-10)**: the 14 mock JSON tables are tracked and `scripts/demo_agent.py` records a transcript of the agent choosing tools for a pump alarm (§12) | DEF-03, DEF-05 (low); live Gemini transcript of 2026-12-10 tracked in `evaluation/reports/agent_demo/20261210T132751Z_live/` |
-| M3 Memory + index | **Official evaluation 2026-12-08: Level 1 (Beginning)** (assessed at `d7f369b`; C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits not officially reassessed. Later local evidence: live Gemini T1–T9 9/9 PASS on 2026-12-11 (`gemini/gemini-flash-lite-latest`, committed in `bcbe25e`); offline clean-clone verification of `bcbe25e` PASS (Windows 11, CPython 3.13.14); 2026-12-12: per-call live cost guard with tests, real Qdrant index audit and real-vector retrieval replay PASS (rankings identical to the November live runs), A4 offline lifecycle evidence PASS, isolated A1 digest check PASS (scripted model); a second live run (`gemini/gemini-3.6-flash`, $0.082783) was not a validation: 18 of 41 requests were rejected with HTTP 429 ([m3_evaluation_status.md](docs/m3_evaluation_status.md) §10) | Local status: C1, C5, C6, A2, A3, A4 PASS; A1 PASS offline with a scripted model only; C2–C4 PARTIAL (T2 reply check, T5 confounding, T6 reply omits the user's note); design decisions D1–D4 instead of instructor questions; official wording of T4, T5 and T7–T9 not in the repository; Linux reproducibility unverified |
+| M3 Memory + index | **Official evaluation 2026-12-08: Level 1 (Beginning)** (assessed at `d7f369b`; C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits not officially reassessed. Later local evidence: live Gemini T1–T9 9/9 PASS on 2026-12-11 (`gemini/gemini-flash-lite-latest`, committed in `bcbe25e`); offline clean-clone verification of `bcbe25e` PASS (Windows 11, CPython 3.13.14); 2026-12-12: per-call live cost guard with tests, real Qdrant index audit and real-vector retrieval replay PASS (rankings identical to the November live runs), A4 offline lifecycle evidence PASS, isolated A1 digest check PASS (scripted model); a second live run (`gemini/gemini-3.6-flash`, $0.082783) was not a validation: 18 of 41 requests were rejected with HTTP 429 ([m3_evaluation_status.md](docs/m3_evaluation_status.md) §10) | Local status (2026-12-13): C1–C6 and A1–A4 PASS; live T1–T9 runs of 2026-12-13 and the fixes between them in [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md) §3, §10 (latest run: T1–T7, T9 PASS, T8 INCONCLUSIVE without a leak); official wording of T4, T5 and T7–T9 not in the repository |
 | M4 Production RAG | PASS (real-model baseline recorded) | Golden reviewer scores await **human confirmation** |
 | M5 Workflow + checkpointing | COMPLETED | — (rule-based routing is a documented limitation) |
 | M6 Multi-agent + MCP | COMPLETED | One unconfirmed one-off test failure recorded |
@@ -326,8 +325,8 @@ localhost only. Guide: [docs/m8_api_guide.md](docs/m8_api_guide.md).
 | M8 development set | `python scripts/run_m8_evaluation.py run --dataset tests/fixtures/m8_eval/harness_check.json --development --out C:\Temp\m8_dev` | harness check |
 | M4 RAG baseline | `python -m evaluation.p6.harness plan` (estimates); offline: `python -m evaluation.rag_answer_eval --out evaluation/reports/<dir>` | real-model baseline recorded in the report |
 | M1 intake | `python scripts/run_evaluation.py --run-id <run>` | Gemini 200/200 valid |
-| M3 memory T1–T9 (offline, scripted fake model) | `python scripts/memory_admin.py --db <tmp>\memory.sqlite3 --audit <tmp>\audit.jsonl init`, then the same with `seed`, then `python scripts/run_memory_test.py --fake-model --db <tmp>\memory.sqlite3 --report-dir <tmp>\report` (needs the seeded `runtime/` folders of §6; `<tmp>` is a new folder and `report` must not exist yet) | 9/9 with 33 fake-model requests, $0 (2026-12-11): **mechanics verification only, not live-model validation**; C3/A2 were shown live on 2026-12-11 (next row) |
-| M3 memory T1–T9 (live, paid) | after the same `init` and `seed`: `python scripts/run_memory_test.py --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --db <tmp>\memory.sqlite3 --report-dir <tmp>\report` (needs a Gemini key in `.env` and owner approval) | 9/9 PASS, 33 requests, $0.045738, one HTTP 503 not retried (2026-12-11, Gemini `gemini/gemini-flash-lite-latest`); tracked in `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` |
+| M3 memory T1–T9 (offline, scripted fake model) | `python scripts/memory_admin.py --db <tmp>\memory.sqlite3 --audit <tmp>\audit.jsonl init`, then the same with `seed`, then `python scripts/run_memory_test.py --fake-model --db <tmp>\memory.sqlite3 --report-dir <tmp>\report` (needs the seeded `runtime/` folders of §6; `<tmp>` is a new folder and `report` must not exist yet) | 9/9 with 42 fake-model requests, $0 (re-checked on a clean clone of `2de0d7f`, 2026-12-13): **mechanics verification only, not live-model validation** (live runs: next row) |
+| M3 memory T1–T9 (live, paid) | after the same `init` and `seed`: `python scripts/run_memory_test.py --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --db <tmp>\memory.sqlite3 --report-dir <tmp>\report` (needs a Gemini key in `.env` and owner approval) | Latest, 2026-12-13 on the corrected harness (Gemini `gemini/gemini-flash-lite-latest`): run 3 at `24d09de` T1–T7 and T9 PASS, T8 INCONCLUSIVE without any leak (43 requests, $0.058394, `evaluation/reports/memory_test/20261213T102337Z_gemini-gemini-flash-lite-latest/`); runs 1 and 2 and the fixes between them: `docs/independent_audit_20261213.md` §3, §10. Earlier: 9/9 PASS on 2026-12-11 (33 requests, $0.045738; `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/`) |
 | M3 clean-clone verification (offline; downloads the 107 pinned packages from PyPI) | `python scripts/verify_m3_clean_clone.py --commit <sha> --work <new folder outside the repository>`; re-check the evidence folder (under the git-ignored `evaluation/reports/`, so tracked only if added with `git add -f`) with `python scripts/verify_m3_clean_clone.py --check-only --out evaluation/reports/m3_clean_clone/20261211_optionA_bcbe25e` | Option A 2026-12-11 (`bcbe25e`): PASS; 254 passed, 0 failed, 1 deselected (250 M3 memory tests and 4 M2 clean-clone seeding tests); T1–T9 9/9 in three fake-model runs; Windows only; C6 and the full suite not covered by Option A; full-run mode re-run PASS on 2026-12-12 (redacted evidence in `evaluation/reports/m3_clean_clone/20261212/fullrun/`) ([docs/m3_clean_clone_verification.md](docs/m3_clean_clone_verification.md)) |
 
 Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). `evaluation/reports/`
@@ -358,9 +357,9 @@ python -m pytest -m live tests/integration/test_agent_live.py   # live tests: re
 
 In a fresh clone, before the seeding steps of §6 (no `runtime/` folders, no Qdrant index), the suite still collects and
 runs: tests that need the seeded `runtime/` folders, the Qdrant index or other files that are not in Git are
-**skipped** with a reason naming the missing file (shared guard `tests/pg_helpers.py`, Phase 2 fix F-01). That such a
-run finishes with no failures and no errors is **pending final verification**: the full clean-clone regression has
-not been run yet. Tests marked `perf` assert wall-clock budgets; on a loaded runner exclude them with `-m 'not perf'`.
+**skipped** with a reason naming the missing file (shared guard `tests/pg_helpers.py`, Phase 2 fix F-01). Verified on
+2026-12-13 at `24d09de`: without the data package 4,678 passed, 0 failed, 0 errors, 1,010 skipped; with it 5,744 passed
+(Windows and Linux) (`evaluation/reports/final_validation_20261213/`). Tests marked `perf` assert wall-clock budgets; on a loaded runner exclude them with `-m 'not perf'`.
 
 4,197 unit, 1,085 integration and 65 acceptance tests ran in the last full regression (2026-11-28). The 3 xfails track M2 defect DEF-03;
 the 32 deselected tests are the live-provider tests (`-m live`).
@@ -375,6 +374,11 @@ python scripts/demo_workflow.py --report-dir evaluation/reports/workflow_demo_re
 python scripts/demo_team_workflow.py     # M6: 16 commands — team run, exact-draft approval, one mock purchase record
 python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fallback, traces
 ```
+
+Note: without an output option, `demo_team_workflow.py`, `demo_reliability.py` and `demo_kill_resume.py` overwrite
+their committed transcripts under `evaluation/reports/`. To keep the committed evidence untouched, pass
+`--report-dir <new folder>` (`--out <new folder>` for `demo_kill_resume.py`). `demo_agent.py` always writes a new
+timestamped folder (`--out-dir` to choose another).
 
 Step-by-step presenter guide including the API and evaluation: [docs/demo_steps.md](docs/demo_steps.md).
 
@@ -414,17 +418,17 @@ another computer. Guide, the 11 checks and their results:
 - **Platform:** developed on Windows 11. On 2026-12-13 the full suite also passed on Linux (CPython 3.13.14 in a Docker
   container on the WSL2 kernel, no network) and the API image was verified in Docker Desktop. macOS and other Linux
   distributions are not tested.
-- **Partial items:** M1 A2, M4 human confirmation — see [docs/project_closure.md](docs/project_closure.md).
+- **Open items (2026-12-13):** human confirmation of the AI-assigned M4 golden scores (G21) and of the M1 reference labels; the 11 checklist items failed without a stated reason; the limitations listed in [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md) §11.
 
 ## 15. Repository structure
 
 ```text
 configs/            application, retrieval, RAG, memory, workflow, reliability, observability, guardrail settings
-data/               generated data (git-ignored) and their READMEs
+data/               synthetic data snapshot (tracked, force-added) and READMEs; the rest git-ignored
 docs/               architecture, design records, reports, guides (index below)
 evaluation/         M1/M4 evaluators, M4 harness (p6/), M8 harness (m8/), datasets/ (M8 set + freeze record), reports/ (ignored)
 prompts/            intake and RAG prompts
-runtime/            seeded tables, memory, index, local state (git-ignored)
+runtime/            regenerated runtime copies, memory, index, local state (git-ignored)
 scripts/            command lines, demonstrations, data and index tools
 src/capstone/       agents/, api/, guardrails/, llm/, mcp/, memory/, observability/, rag/, reliability/, schemas/,
                     tools/, workflows/, settings.py
