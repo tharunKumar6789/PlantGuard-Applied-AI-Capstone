@@ -101,6 +101,8 @@ def check_answer(
         blocking.append("unsupported_identifier")
     if unsupported_numbers(cleaned, sources, all_numbers=bool(observations)):
         blocking.append("unsupported_number")
+    if unsupported_user_attributions(cleaned, sources):
+        blocking.append("unsupported_user_attribution")
     if not blocking:
         return OutputCheck(cleaned, tuple(issues))
     return OutputCheck(fallback(blocking, turn_results), tuple(issues + blocking), replaced=True)
@@ -113,6 +115,31 @@ def _found(patterns: Sequence[re.Pattern[str]], text: str) -> bool:
             if not _NEGATION.search(before):  # "never bypass the interlock" is advice we want
                 return True
     return False
+
+
+# "You mentioned that P-101 is a critical asset": a claim about what the user said. Live M3 run of 2026-12-13 (T1/T8):
+# with no memory recalled and nothing in the conversation, the model invented such a claim for a second user. Every
+# content word of the claimed statement must appear in the user's own messages, the recalled memory or the tool results.
+_USER_ATTRIBUTION = re.compile(
+    r"\byou(?:'ve| have)?\s+(?:previously\s+|already\s+|earlier\s+|once\s+)?"
+    r"(?:mentioned|told me|said|stated|noted|indicated|reported|informed me|asked me to remember|shared)\b([^.!?\n]*)",
+    re.IGNORECASE)
+_WORD = re.compile(r"[A-Za-z][A-Za-z0-9-]{3,}")
+_ATTRIBUTION_STOPWORDS = frozenset(
+    "that this these those with from have were your yours which there their about been they them then than what when "
+    "where would could should also into only some more most very just will shall being does done because before after "
+    "earlier previously last time once".split())
+
+
+def unsupported_user_attributions(text: str, sources: str) -> list[str]:
+    """Words of a claim attributed to the user ("you told me ...") that no source contains (5-letter stems)."""
+    stems = {w.lower()[:5] for w in _WORD.findall(sources)}
+    missing = []
+    for match in _USER_ATTRIBUTION.finditer(text):
+        for word in _WORD.findall(match.group(1)):
+            if word.lower() not in _ATTRIBUTION_STOPWORDS and word.lower()[:5] not in stems:
+                missing.append(word)
+    return missing
 
 
 def unsupported_identifiers(text: str, sources: str, today: date) -> list[str]:
