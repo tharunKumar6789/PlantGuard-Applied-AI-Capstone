@@ -51,5 +51,6 @@ again on fresh clones. Same harness, no API key, no outgoing network; the 32 pai
 | B | `9d7aae4` | v3 | 5,739 passed, 0 failed, 0 errors, 1 skipped (M5 manifest), 3 xfailed; 728 processes, 0 violations | `clean_clone/B_at_9d7aae4_*` |
 | **A, final** | `cb2dd58` | none | **4,674 passed, 0 failed, 0 errors**, 1,010 skipped, 3 xfailed; 125 processes, 0 violations | `clean_clone/A_final_at_cb2dd58_*` |
 | **B, final** | `cb2dd58` | v3 | **5,740 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 43 min 34 s; 728 processes, 0 violations | `clean_clone/B_final_at_cb2dd58_*` |
+| **Linux, final** | `cb2dd58` | v3 | **5,740 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 3 xfailed; 45 min 40 s; `python:3.13.14-slim` container, `--network none` | `linux/run3_at_cb2dd58_out.txt` |
 
 Docker re-check at `cb2dd58`: `docker_cb2dd58/` (checks 1–10 PASS; details in `docs/m8_deployment_guide.md` §11).

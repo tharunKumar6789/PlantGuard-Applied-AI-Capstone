@@ -228,3 +228,4 @@ no outgoing network (Windows: scratch harness with a socket and path guard; Linu
 | Windows B | `9d7aae4` | v3 package (82/82 verified) | 5,739 | 0 | 0 | 1 (M5 manifest, kept outside the repository) | 3 | 41 min 10 s | 728 processes, 0 violations, 0 external |
 | **Windows A, final** | `cb2dd58` | none | **4,674** | **0** | **0** | 1,010 (each "data not present") | 3 | 6 min 59 s | 125 processes, 0 violations, 0 external |
 | **Windows B, final** | `cb2dd58` | v3 package (82/82 verified) | **5,740** | **0** | **0** | 1 (M5 manifest) | 3 | 43 min 34 s | 728 processes, 0 violations, 0 external |
+| **Linux container, final** | `cb2dd58` | v3 package (82/82 verified) | **5,740** | **0** | **0** | 1 (M5 manifest) | 3 | 45 min 40 s | `--network none`, unprivileged user, CPython 3.13.14 |
