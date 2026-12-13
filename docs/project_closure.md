@@ -1,7 +1,12 @@
 # PlantGuard — project closure record (M8 phase G, 2026-11-27; updated in the final completion task)
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 Final verification of phase G: full regression 5,324 passed, 0 failed, 3 xfailed, 32 deselected, exit 0 (34 min 15 s,
-2026-11-27) and `INTEGRITY_PASSED` (`m6_install\m8_phase_g\`). The final completion task added `requirements.txt`, the
+2026-11-27) and `INTEGRITY_PASSED` (`m6_install\m8_phase_g\`); after the AI4I addition: 5,344 passed, 0 failed,
+3 xfailed, 32 deselected, exit 0 (42 min 31 s, 2026-11-28) and `INTEGRITY_PASSED`
+(`m6_install\final_completion\final_audit_20261128T040616Z\`). The work was committed as `d7f369b` and pushed on
+2026-11-28. The final completion task added `requirements.txt`, the
 M1 review sheet, the submission guide and a data package outside Git; its own regression and integrity evidence is in
 `m6_install\final_completion\`.
 
@@ -17,7 +22,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | ID | Phase | Finding | Status | Where it is recorded |
 |---|---|---|---|---|
 | AUD-01 | M8 F | Docker build and runtime never executed (README §9 asks "implemented and verified") | **UNVERIFIED** | `docs/m8_deployment_guide.md` (11 verification steps); decision D1 |
-| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline (2026-11-20); offline harness re-verified 2026-12-11 (`4ab44b3`; scripted model, mechanics only); **live T1–T9 retest 2026-12-11: 9/9 PASS** (Gemini, 33 requests, $0.045738; one HTTP 503 on a filler turn, not retried) | **COMPLETED** (2026-12-11); M3 is PASS (local), pending instructor confirmation | §3.1; decision D2; `docs/m3_phase4_memory_proposal.md` §22 |
+| AUD-02 | M3 | C3 (semantic facts, T5) and A2 (changed fact, T7) fixed offline (2026-11-20); offline harness re-verified 2026-12-11 (`4ab44b3`; scripted model, mechanics only); **live T1–T9 retest 2026-12-11: 9/9 PASS** (Gemini, 33 requests, $0.045738; one HTTP 503 on a filler turn, not retried); offline clean-clone verification of `bcbe25e` (Option A) PASS on 2026-12-11; 2026-12-12 (redacted evidence in `evaluation/reports/m3_clean_clone/20261212/`): full-run re-verification with `scripts/verify_m3_clean_clone.py` PASS; separate C6 check: implementation PASS, demonstration PARTIAL (recorded 333 passed, 1 failed: `cl100k_base` tokenizer download; the test has since been made offline); isolated A1 digest check PASS (local, offline; scripted model) | **COMPLETED** (2026-12-11). M3: Level 1 (Beginning) in the official evaluation of 2026-12-08 (`d7f369b`; C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL); later commits not officially reassessed | §3.1; decision D2; `docs/m3_phase4_memory_proposal.md` §22 |
 | AUD-03 | M1/M2 data | AI4I public sensor dataset present (checksum verified); not used by the application. Since 2026-11-28 a separate, read-only level-B realism analysis exists (`evaluation/ai4i/`, `scripts/run_ai4i_analysis.py`, `docs/ai4i_realism_analysis.md`) — descriptive, not an integration | **PENDING APPROVAL** (instructor: whether more than level B is required) | §3.2; decision D4 |
 | AUD-04 | M1 | A2 Groq comparison: the 2026-10-31 200-record run reached 135/200 processed (66 valid, 69 rate-limit errors, 65 never processed). Superseded on 2026-12-10 by a live same-20-record Gemini vs Groq comparison through the one gateway: both 20/20 OK, latency, tokens and cost recorded side by side, raw runs preserved | **COMPLETED** (2026-12-10; counts for assessment once the comparison folder is committed) | §3.3; `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/`; per-record list of the old run `m6_install\final_completion\m1_a2_groq_status.json`; decision D6 |
 | AUD-04 | M1 | A4 per-type success counts: table now recorded in the tracked checklist from the run summary | **COMPLETED** (counts for assessment once committed) | `docs/milestone_checklist.md` M1 |
@@ -25,7 +30,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | AUD-05 | M4 | Golden reviewer scores not human-confirmed | **PENDING APPROVAL** (team member) | `docs/m4_golden_review_sheet.md`; decision D3 |
 | AUD-06 | M5–M8 | Offline stand-ins only; no live M5–M8 run; cost unavailable | **ACCEPTED LIMITATION** | evaluation report §18–§19 |
 | AUD-07 | M8 E | M8-17 did not exercise its ERP outage; M8-19 irrelevant but validly cited answer can be approved | **ACCEPTED LIMITATION** | evaluation report §18.5 |
-| AUD-08 | All | Windows 11 only; no Linux or container test run | **UNVERIFIED** | deployment guide §10 |
+| AUD-08 | All | Windows 11 only; no Linux or container test run. The M3 clean-clone verification also ran only on Windows; its report files are CRLF there, so cross-platform comparisons must use LF-normalised hashes (`docs/m3_clean_clone_verification.md` §4) | **UNVERIFIED** | deployment guide §10 |
 | AUD-09 | M8 E | First Phase E regression interrupted (82 %, no exit code); clean rerun 5,324 passed | **ACCEPTED LIMITATION** (kept recorded as unverified) | `m6_install\m8_phase_e\regression_recovery_20261127.md` |
 | AUD-10 | M8 C/D | Shared key is not authentication; no TLS, rate limiting, CSRF token; open read endpoints; request text in checkpoint | **ACCEPTED LIMITATION** | security report §5, §9 |
 | AUD-11 | M8 E | M8-13 over-refusal: the real issue never reached a human | **ACCEPTED LIMITATION** | evaluation report §18.5 |
@@ -40,7 +45,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | AUD-20 | All | Tracker stale | **COMPLETED** | `docs/milestone_tracker.md` |
 | AUD-21 | All | Architecture and demo steps incomplete | **COMPLETED** | `docs/architecture.md`, `docs/demo_steps.md` |
 | AUD-22 | M8 | Design-time statements outdated | **COMPLETED** (status notes added; design text preserved) | `docs/m8_design.md`, `docs/m8_evaluation_design.md`, `docs/plantguard_final_completion_roadmap.md` |
-| AUD-23 | M8 E | `tests/integration/test_m8_harness.py` changed from LF to CRLF by the Phase E edit | **PENDING APPROVAL** (left unchanged) | decision D7 |
+| AUD-23 | M8 E | `tests/integration/test_m8_harness.py` changed from LF to CRLF by the Phase E edit | resolved (Phase 2, 2026-12-10): the committed blob is LF (0 CR bytes in `HEAD`); the CRLF seen in the working tree comes from `core.autocrlf=true` at checkout, as for 13 other test files. Nothing to change in git | decision D7 |
 | AUD-24 | Evidence | Backup and integrity tools exist only in the session scratchpad | **PENDING APPROVAL** | §4; decision D8 |
 | AUD-25 | Data | A clean clone lacks the generated data | **COMPLETED** (documented with checksums, §5); commit question **PENDING APPROVAL** | decision D5 |
 | AUD-26 | Git | Commit scope | **PENDING APPROVAL** | §6; decision D9 |
@@ -59,7 +64,7 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
 | D5 | Generated data: commit to Git or provide separately | Keep Git as is (`.gitignore` excludes data); use the data package prepared outside Git (`docs/submission_guide.md` §3, staged in `submission_staging\`) in the Drive folder, with its checksums | Follows the starter's ignore rules and README §8 ("share datasets through the approved channel"); open instructor question in `docs/data_sources.md` §10 |
 | D6 | M1 A2 and the M1 human review (AUD-04, AUD-28) | Ask whether the rubric requires them; if yes, the Groq completion is free-tier (≈ 65 requests) and the human review is team work | Not required by the README acceptance map (§5 lists the core items) |
 | D7 | CRLF in `tests/integration/test_m8_harness.py` | Restore LF before committing (content unchanged; one-line conversion; re-run that test file) | Keeps the diff to the 9 changed lines |
-| D8 | Evidence tools (§4) | Copy (do not move) the scratchpad tool folder to `C:\Users\Lenovo\PlantGuard-restore\m6_install\tools_snapshot_20261127\` — outside the repository | The tools hard-code this machine's paths and are evidence infrastructure, not product code |
+| D8 | Evidence tools (§4) | Copy (do not move) the scratchpad tool folder to `<team-archive>\m6_install\tools_snapshot_20261127\` — outside the repository | The tools hard-code this machine's paths and are evidence infrastructure, not product code |
 | D9 | Commit scope (§6) | **Approved 2026-11-28 (evidence-inclusive scope, §6)**; staging, commit and push still wait for a separate instruction | Rubric red flag RF5: results must be reproducible from committed code or outputs, and `evaluation/reports/` is git-ignored |
 | D10 | Submission details | Provide portal status, deadline, team names and e-mails, repository owner, and whether Colab is mandatory | Cannot be inferred |
 | D11 | `requirements.txt` | **Resolved 2026-11-27** by the owner's final completion instruction: created with the exact 107 pins | — |
@@ -84,13 +89,26 @@ Status labels: **COMPLETED** · **PARTIAL** · **PENDING APPROVAL** · **UNVERIF
   output, exit code 1) and the run must not be counted.
 - **Result (2026-12-11, approved):** run `20261211T141832Z_gemini-gemini-flash-lite-latest`, T1–T9 **9/9 PASS**, 33 of 60
   requests, $0.045738 of $0.20, 142,910 input / 1,146 output tokens, no retries. One HTTP 503 on a filler turn in T9 was
-  handled without retry (T9's recall check passed). Seed fingerprint matched and unchanged; leak scan clean. The run
+  handled without retry (T9's recall check passed). Seed fingerprint matched and unchanged; leak scan clean. Disclosed
+  2026-12-12: T2's event was stored with `occurred_on` 2026-08-01 (the configured reference date), not the run date;
+  T6's final reply did not mention the user's note (it was in the recall block); T9's fact was also available through
+  long-term recall (`remember_fact`), so T9 does not isolate A1. The run
   used a fresh test database (`--db`, `--report-dir`) instead of the runtime memory database, so no clean-up was
   needed. Evidence: `evaluation/reports/memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` (10 files, force-added); details in
   `docs/m3_phase4_memory_proposal.md` §22.
-- **M3 status:** PASS (local), pending instructor confirmation. All C1–C6 and A1–A4 criteria have passing local
-  evidence. The live Gemini T1–T9 validation passed. Official rubric wording and instructor clarification remain
-  pending. Final course acceptance is subject to instructor confirmation.
+- **Clean-clone verification (2026-12-11):** Option A (separate clone of `bcbe25e`, fresh venv outside the repository,
+  offline) PASS: 254 passed, 0 failed, 1 deselected (250 M3 memory tests and 4 M2 clean-clone seeding tests); T1–T9
+  9/9 in three fake-model runs; 0 accesses to the development repository. C6 and the full test suite were not covered
+  by Option A; Windows only. Option B is not an isolated pass (16 processes read the development `.env`). Repeatable with
+  `scripts/verify_m3_clean_clone.py`; details in `docs/m3_clean_clone_verification.md`. The evidence folder
+  `evaluation/reports/m3_clean_clone/` is under the git-ignored `evaluation/reports/`, so it is tracked only if added with `git add -f`. Later local checks, 2026-12-12 (redacted evidence in `evaluation/reports/m3_clean_clone/20261212/`): full-run re-verification with `scripts/verify_m3_clean_clone.py` PASS; separate C6 check: implementation PASS, demonstration PARTIAL (recorded 333 passed, 1 failed: `cl100k_base` tokenizer download; the test has since been made offline); isolated A1 digest check PASS (local, offline; scripted model).
+- **M3 status (2026-12-12):** Level 1 (Beginning) in the official evaluation of 2026-12-08 (assessed at `d7f369b`). Later local evidence:
+  live T1–T9 9/9, committed in `bcbe25e`; the Option A clean-clone verification passed within its scope. Official marks
+  at `d7f369b`: C1, C6, A2, A3, A4 PASS; C2–C5, A1 FAIL; the evaluator has not reassessed later commits. Local verification status: C2–C4
+  PARTIAL, C6 demonstration PARTIAL, A4 committed evidence PARTIAL, A1 isolated offline test PASS (scripted model;
+  evidence not yet committed). Design decisions D1–D4 replace the instructor questions
+  (`docs/m3_evaluation_status.md`). Earlier wording (2026-12-11, superseded): "PASS (local), pending instructor
+  confirmation".
 
 ### 3.2 Question for the instructor (AUD-03, D4, D5)
 
@@ -138,7 +156,7 @@ which is now delivered. Status: NOT MET → **met**.
 ## 4. Evidence tools (AUD-24)
 
 98 Python tools in the session scratchpad
-(`C:\Users\Lenovo\AppData\Local\Temp\claude\d8edca17b10f7c86\b136d164-92e5-4968-ab2f-05fa1d611b98\scratchpad\m6_deps\`):
+(a session scratch folder outside the repository, `…\scratchpad\m6_deps\`):
 backups (`*/backup_*.py`, `p1_close_tools/backup_zip.py`), integrity checks (`*/post_checks*.py`, latest
 `m8_tools/post_checks_e_v2.py`), the keep-awake test runner (`p6_tools/run_awake.py`), evaluation helpers
 (`m8_tools/prefreeze_e.py`, `eval_runs_e.py`, `derive_e.py`) and earlier installation tooling. Their outputs (backups
@@ -150,7 +168,7 @@ overwritten).
 ## 5. Data a clean clone needs (AUD-25)
 
 Ignored by `.gitignore` (`/data/**`, `/runtime/**`), present on the development machine. Per-file SHA-256 for every
-file: `C:\Users\Lenovo\PlantGuard-restore\m6_install\m8_phase_g\data_inventory.json`.
+file: `<team-archive>\m6_install\m8_phase_g\data_inventory.json`.
 
 | Folder | Files | Size | Needed for | Recreate |
 |---|---|---|---|---|
@@ -207,9 +225,9 @@ Based on the submission requirements given by the project owner (portal status a
 
 | Item | Required | Status | What is still needed |
 |---|---|---|---|
-| GitHub repository (public, or evaluator access to a private one) | yes | **PENDING APPROVAL** | Commit (D9) and push to a repository the team chooses; set evaluator access. Nothing has been pushed |
+| GitHub repository (public, or evaluator access to a private one) | yes | **DONE 2026-11-28** (commit `d7f369b` pushed to `https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone`) | Repository visibility (public, or view access for the programme's evaluator account) is to be confirmed by the owner |
 | Google Colab notebook link | "if required" | **NOT REQUIRED** for this project in our assessment (`docs/submission_guide.md` §6); confirm with the programme (D10) | No notebook exists; if one is demanded it must be written and executed in Colab first |
-| Google Drive project folder with all required local files, including `requirements.txt` | yes | **PREPARED locally, upload PENDING APPROVAL** | Staged at `C:\Users\Lenovo\PlantGuard-restore\submission_staging\PlantGuard - D Tharun Kumar\` (source snapshot, `requirements.txt`, data package with checksums, evaluation evidence, manifest); viewer access for evaluators is a manual step |
+| Google Drive project folder with all required local files, including `requirements.txt` | yes | **PREPARED locally (staging v3), upload PENDING** (owner action) | Staged at `<team-archive>\submission_staging\v3_20261128\PlantGuard - D Tharun Kumar\` (source snapshot, `requirements.txt`, data package with checksums, evaluation evidence, manifest); viewer access for evaluators is a manual step |
 | PDF slide deck | yes | **content prepared**, PDF not produced | Slide-by-slide content: `docs/submission_guide.md` §4 |
 | Demonstration video ≤ 10 min (Drive or unlisted YouTube, viewer access) | yes | **plan prepared**, not recorded | Timed script: `docs/demo_steps.md` §1; rules: `docs/submission_guide.md` §5 |
 | Team member names and e-mails | yes | **PENDING APPROVAL** | Not in the repository; placeholders in the checklist |

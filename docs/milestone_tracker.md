@@ -2,13 +2,15 @@
 
 Consolidated status against the repository's acceptance map (README §5 and §6.5). Detailed evidence stays in
 [milestone_checklist.md](milestone_checklist.md) and the design records it links. The official rubric is **not** in
-the repository, so no rubric-only items are listed. **PASS (local)** = verified but not yet committed; evidence
-counts for assessment only once committed (commits are postponed until M8 by project rule).
+the repository, so no rubric-only items are listed. **PASS (local)** = verified on the development machine; the code and
+the tracked evidence were committed in `d7f369b` on 2026-11-28 (the root README §10 lists which run folders are tracked).
 
-Last updated: **2026-11-27 (M8 phase G)**. Full offline suite: **5,324 passed, 0 failed, 3 xfailed (DEF-03), 32
-deselected (live)**, exit 0, 1 h 23 min 51 s (Phase E rerun; an earlier attempt was interrupted by an unexpected
-shutdown and stays unverified). M5 manifest 37/37; M4 freeze unchanged. Git: HEAD `7e43b8b` (scaffold), nothing
-staged or committed since; all work is uncommitted. Finding status and open decisions: [project_closure.md](project_closure.md).
+Last updated: **2026-12-09**. Full offline suite: **5,344 passed, 0 failed, 3 xfailed (DEF-03), 32 deselected (live)**,
+exit 0, 42 min 31 s (2026-11-28; the phase G run of 2026-11-27 gave 5,324 passed before the AI4I tests were added; an
+earlier attempt was interrupted by an unexpected shutdown and stays unverified). M5 manifest 37/37; M4 freeze unchanged.
+Git: HEAD `d7f369b` (2026-11-28), committed and pushed to the project repository; `presentation/` is not tracked. Finding status and open decisions: [project_closure.md](project_closure.md).
+
+> **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; the live run awaits approval) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [final_status_20261212.md](final_status_20261212.md).
 
 ## Summary
 
@@ -171,7 +173,7 @@ the offline alternative.
 
 ## M8 – Evaluation + guardrails + deployment (README: final evaluation of 20 scenarios; adversarial controls; FastAPI with status dashboard; reproducible setup and demo)
 
-**Status 2026-11-27 (phase G).** Completed locally, uncommitted:
+**Status 2026-11-27 (phase G); committed in `d7f369b` on 2026-11-28.**
 
 | Phase | Status | Evidence |
 |---|---|---|
@@ -179,7 +181,7 @@ the offline alternative.
 | B evaluation harness | COMPLETED | `evaluation/m8/`, `scripts/run_m8_evaluation.py`; `docs/m8_evaluation_design.md` |
 | C FastAPI API, dashboard, sequence | COMPLETED | `api/`; first full regression 5,227 passed; `docs/m8_api_guide.md` |
 | D adversarial tests; D.1 remediation | COMPLETED | 72 + 25 tests; D-1 fixed, E-1 partly fixed; `docs/m8_security_report.md` |
-| E freeze and final evaluation | COMPLETED | dataset `f4cebfd4…`, 0 safety failures, reproducible; regression 5,324 passed; integrity passed; `docs/evaluation_report.md` §18 |
+| E freeze and final evaluation | COMPLETED | dataset `f4cebfd4…`, 0 safety failures, reproducible; regression 5,324 passed (5,344 on 2026-11-28); integrity passed; `docs/evaluation_report.md` §18 |
 | F Docker | **Implemented, UNVERIFIED** | `Dockerfile`, `docker-compose.yml`, `.dockerignore`; `docs/m8_deployment_guide.md` |
 | G documentation and closure | Documentation COMPLETED; commit and submission PENDING APPROVAL | `README.md`, `docs/project_closure.md` |
 

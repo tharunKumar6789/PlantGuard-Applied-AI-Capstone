@@ -1,5 +1,8 @@
 # PlantGuard — final completion roadmap (M6 P2 → M8)
 
+> **Historical record (note added 2026-12-09).** Committed in `d7f369b` on 2026-11-28. Docker Desktop is now installed on
+> the development machine, but no image has been built and no container run (root README §13); Docker remains UNVERIFIED.
+
 > **Status update 2026-11-27.** This is the planning record of 2026-11-24 and is kept unchanged. Outcome: M6
 > completed 2026-11-25; M7 completed 2026-11-26; M8 phases A–E completed 2026-11-26/27; the Docker files (planned here
 > as "M8-D") were written in phase F and remain **UNVERIFIED** because Docker is not installed on this machine; the

@@ -1,6 +1,8 @@
 # PlantGuard — submission guide (prepared 2026-11-27)
 
-Prepared material for the official submission. **Nothing has been uploaded, shared, pushed or submitted.** The
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
+Prepared material for the official submission. **The repository was pushed on 2026-11-28 (`d7f369b`); nothing has been uploaded to Drive, shared or submitted.** The
 submission portal, deadline and evaluator e-mail addresses are not known here (decision D10 in
 `docs/project_closure.md`).
 
@@ -15,7 +17,7 @@ Folder name (format given by the owner: `[Problem Statement Name] - D Tharun Kum
 `PlantGuard — Maintenance & Supply Chain Operations - D Tharun Kumar`.
 
 A local copy of this structure is staged outside the repository at
-`C:\Users\Lenovo\PlantGuard-restore\submission_staging\PlantGuard - D Tharun Kumar\` with a `SUBMISSION_MANIFEST.txt`
+`<team-archive>\submission_staging\` (latest verified build: `v3_20261128\PlantGuard - D Tharun Kumar\`) with a `SUBMISSION_MANIFEST.txt`
 (SHA-256 of every file). Upload is a manual step for the team.
 
 ```text
@@ -53,8 +55,8 @@ the current working tree and to be repeated on the staged set before the commit:
 | Reproducibility information | README §4–§6, `requirements.txt`, `requirements-lock.txt`, data checksums (`docs/project_closure.md` §5) |
 | Evaluation evidence | reviewed summary tracked in `docs/evaluation_report.md` §18; full outputs in the Drive folder |
 
-Repository visibility (public or private with evaluator access) is the owner's choice; nothing has been created or
-pushed.
+Repository visibility (public or private with evaluator access) is the owner's choice; commit `d7f369b` was pushed to
+`https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone` on 2026-11-28, and visibility or evaluator access is the owner's step.
 
 ## 3. Data package (generated data, outside Git)
 

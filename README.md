@@ -8,6 +8,13 @@ citations, drafts spare-part procurement, and stops every safety-relevant action
 as a five-role agent team behind a LangGraph workflow, with local tracing, bounded retries, a circuit breaker and safe
 fallbacks, and is served through a FastAPI API with a status dashboard.
 
+**Model usage, stated plainly.** The M1 intake, the M2 tool-using agent and the M4 answer model call a real LLM
+through LiteLLM when a provider key is configured (the approved live runs are recorded in the evaluation reports). The
+M5–M8 workflow, the five-role agent team, the API, the demonstrations and the frozen M8 evaluation run on
+**deterministic offline stand-ins** (a scripted intake that extracts nothing from free text and an extractive answer
+model); no live model is used there, so those results measure control logic (routing, approval, refusal, fallback), not
+live-model quality.
+
 > **Status (2026-12-11): implementation complete for M1–M8.** The submitted version is commit `d7f369b` (2026-11-28),
 > pushed to [github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone](https://github.com/tharunKumar6789/PlantGuard-Applied-AI-Capstone)
 > (`personal/main`). The post-feedback remediation commits of 2026-12-10 and 2026-12-11 are **local only and have not been
@@ -47,6 +54,8 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 
 ## 2. Status M1–M8
 
+> **Update 2026-12-12 (completion pass, not officially reassessed).** The evaluator feedback items for M3–M8 were worked on locally: M3.C4 reply fix and committed A1 evidence; M5.C1 audit-list reducers; M5/M6 process-level kill-and-resume transcripts with MCP lookups (exactly one purchase record); the `erp://suppliers` MCP resource read by Procurement; M6 team rationale; M7 model spans with tokens and cost, pseudonymous user and session IDs, a per-run KPI table and a seeded with/without-wrappers comparison; an M8 LLM-judge metric (implemented and tested offline; the live run awaits approval) and a reproducibility re-run of the frozen evaluation. The official marks are unchanged. One matrix with official status, local status, tests, evidence and remaining limitations: [docs/final_status_20261212.md](docs/final_status_20261212.md).
+
 | Milestone | Status | Open items |
 |---|---|---|
 | M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
@@ -58,8 +67,9 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 | M7 Observability + reliability | COMPLETED | Breaker state is per process |
 | M8 Evaluation, guardrails, API | Phases A–E COMPLETED; **phase F Docker UNVERIFIED**; phase G documentation done | Decisions listed in [docs/project_closure.md](docs/project_closure.md) |
 
-Latest full regression (2026-11-27): **5,324 passed, 0 failed, 3 xfailed (known defect DEF-03), 32 deselected (live
-tests)**. Detailed status: [docs/milestone_tracker.md](docs/milestone_tracker.md); evidence per item:
+Latest full regression (2026-11-28): **5,344 passed, 0 failed, 3 xfailed (known defect DEF-03), 32 deselected (live
+tests), exit 0, 42 min 31 s** (JUnit and console output are held in the team archive outside Git,
+`final_completion/final_audit_20261128T040616Z/`). Detailed status: [docs/milestone_tracker.md](docs/milestone_tracker.md); evidence per item:
 [docs/milestone_checklist.md](docs/milestone_checklist.md).
 
 ## 3. Architecture
@@ -316,19 +326,26 @@ localhost only. Guide: [docs/m8_api_guide.md](docs/m8_api_guide.md).
 | M3 clean-clone verification (offline; downloads the 107 pinned packages from PyPI) | `python scripts/verify_m3_clean_clone.py --commit <sha> --work <new folder outside the repository>`; re-check the evidence folder (under the git-ignored `evaluation/reports/`, so tracked only if added with `git add -f`) with `python scripts/verify_m3_clean_clone.py --check-only --out evaluation/reports/m3_clean_clone/20261211_optionA_bcbe25e` | Option A 2026-12-11 (`bcbe25e`): PASS; 254 passed, 0 failed, 1 deselected (250 M3 memory tests and 4 M2 clean-clone seeding tests); T1–T9 9/9 in three fake-model runs; Windows only; C6 and the full suite not covered by Option A; full-run mode re-run PASS on 2026-12-12 (redacted evidence in `evaluation/reports/m3_clean_clone/20261212/fullrun/`) ([docs/m3_clean_clone_verification.md](docs/m3_clean_clone_verification.md)) |
 
 Reviewed summaries: [docs/evaluation_report.md](docs/evaluation_report.md) (M4 §1–§17, M8 §18–§19). `evaluation/reports/`
-is git-ignored, but seven run folders are tracked (force-added) as evidence: the final M8 run
+is git-ignored, but selected run folders are tracked (force-added) as evidence: the final M8 run
 `evaluation/reports/m8_final/` (its `execution_metadata.json` records the absolute state-folder paths of the run machine),
 the M4 golden baseline summary `rag_eval/20261122T061013Z_A2/`, the Gemini intake summary
 `intake_runs/20261030T141417Z_gemini-flash-lite-latest/`, the same-20-record Gemini vs Groq comparison
 `intake_runs/provider_comparison_20261210T111229Z/`, the live M2 agent transcript `agent_demo/20261210T132751Z_live/`,
-the M5 workflow reference transcript `workflow_demo/` (tracked since 2026-12-11) and the live M3 memory test
-`memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` (2026-12-11). All other run folders exist only
-on the development machine.
+the M5 workflow reference transcript `workflow_demo/` (tracked since 2026-12-11), the live M3 memory test
+`memory_test/20261211T141832Z_gemini-gemini-flash-lite-latest_live/` (2026-12-11) and the M3 clean-clone evidence in
+`m3_clean_clone/`: the Option A verification `20261211_optionA_bcbe25e/` and the Option B isolation finding
+`20261211_optionB_bcbe25e_env_finding/` (2026-12-11; local user-profile paths redacted, without the SQLite test
+databases), and the redacted full-run re-verification, C6 check and isolated A1 check of 2026-12-12 in `20261212/`
+(`fullrun/`, `c6/`, `a1/`). All other run folders exist only on the development machine.
+
+**What the M8 numbers measure.** The frozen evaluation runs offline on the deterministic stand-ins described in §1: it
+measures routing, refusal, approval, fallback and forbidden-content control, not live-model quality. Extraction 15/15 is
+the scripted stand-in (no reading is extracted from free text), and cost is not available.
 
 ## 11. Tests
 
 ```powershell
-python -m pytest -q                       # full offline suite: 5,324 passed, 3 xfailed, 32 deselected (≈ 85 min on the dev laptop)
+python -m pytest -q                       # full offline suite: 5,344 passed, 3 xfailed, 32 deselected (2026-11-28; ≈ 43 min on the dev laptop)
 python -m pytest -q tests/unit            # fast unit tests
 python -m pytest -q tests/integration/test_security_adversarial.py tests/integration/test_api.py   # M8 security and API
 python -m pytest -m live tests/integration/test_agent_live.py   # live tests: real provider calls, approval required
@@ -340,7 +357,7 @@ runs: tests that need the seeded `runtime/` folders, the Qdrant index or other f
 run finishes with no failures and no errors is **pending final verification**: the full clean-clone regression has
 not been run yet. Tests marked `perf` assert wall-clock budgets; on a loaded runner exclude them with `-m 'not perf'`.
 
-4,177 unit, 1,085 integration and 65 acceptance tests ran in the last regression. The 3 xfails track M2 defect DEF-03;
+4,197 unit, 1,085 integration and 65 acceptance tests ran in the last full regression (2026-11-28). The 3 xfails track M2 defect DEF-03;
 the 32 deselected tests are the live-provider tests (`-m live`).
 
 ## 12. Demonstrations
@@ -366,7 +383,9 @@ mounted read-only, writable state in a named volume, the key from the environmen
 PLANTGUARD_API_KEY='<16+ characters>' docker compose up -d --build
 ```
 
-**No image has been built and no container has been run** (Docker is not installed on the development machine).
+**No image has been built and no container has been run.** Docker Desktop 29.10.1 with Compose v5.8.1 was found installed
+on the development machine on 2026-12-09, but a build needs network downloads (the `python:3.13.14-slim` base image and
+the 107 pinned wheels) that were not approved, so the status stays UNVERIFIED.
 Linux wheels for CPython 3.13 and all container behaviour are unverified. Guide and the 11 verification steps:
 [docs/m8_deployment_guide.md](docs/m8_deployment_guide.md).
 
@@ -409,15 +428,16 @@ pyproject.toml, requirements-lock.txt           package and dependency lock
 | Topic | Document |
 |---|---|
 | Closure: finding status, decisions, data, commit scope, submission checklist | [docs/project_closure.md](docs/project_closure.md) |
-| Status and evidence | [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
+| Status and evidence | [docs/final_status_20261212.md](docs/final_status_20261212.md) (authoritative, 2026-12-12), [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
 | Architecture and demonstration | [docs/architecture.md](docs/architecture.md), [docs/demo_steps.md](docs/demo_steps.md) |
 | Evaluation | [docs/evaluation_report.md](docs/evaluation_report.md), [docs/m8_evaluation_design.md](docs/m8_evaluation_design.md) |
 | Security | [docs/m8_security_report.md](docs/m8_security_report.md); Phase 1 remediation (fixes and remaining limitations): [docs/phase1_security_remediation.md](docs/phase1_security_remediation.md) |
 | API and deployment | [docs/m8_api_guide.md](docs/m8_api_guide.md), [docs/m8_deployment_guide.md](docs/m8_deployment_guide.md), [docs/m8_phase_f_readiness.md](docs/m8_phase_f_readiness.md) |
-| Milestone records | M1 [m1_final_report.md](docs/m1_final_report.md); M2 [m2_architecture.md](docs/m2_architecture.md), [m2_known_limitations.md](docs/m2_known_limitations.md); M3 [m3_phase1_architecture.md](docs/m3_phase1_architecture.md), [m3_phase4_memory_proposal.md](docs/m3_phase4_memory_proposal.md); M4 [m4_phase0_design.md](docs/m4_phase0_design.md); M5 [m5_phase0_design.md](docs/m5_phase0_design.md); M6 [m6_architecture.md](docs/m6_architecture.md); M7 [m7_architecture.md](docs/m7_architecture.md), [m7_operator_guide.md](docs/m7_operator_guide.md); M8 [m8_design.md](docs/m8_design.md) |
+| Milestone records | M1 [m1_final_report.md](docs/m1_final_report.md); M2 [m2_architecture.md](docs/m2_architecture.md), [m2_known_limitations.md](docs/m2_known_limitations.md); M3 [m3_phase1_architecture.md](docs/m3_phase1_architecture.md), [m3_phase4_memory_proposal.md](docs/m3_phase4_memory_proposal.md), [m3_evaluation_status.md](docs/m3_evaluation_status.md), [m3_clean_clone_verification.md](docs/m3_clean_clone_verification.md); M4 [m4_phase0_design.md](docs/m4_phase0_design.md); M5 [m5_phase0_design.md](docs/m5_phase0_design.md); M6 [m6_architecture.md](docs/m6_architecture.md); M7 [m7_architecture.md](docs/m7_architecture.md), [m7_operator_guide.md](docs/m7_operator_guide.md); M8 [m8_design.md](docs/m8_design.md) |
 | M4 golden review sheet (human confirmation) | [docs/m4_golden_review_sheet.md](docs/m4_golden_review_sheet.md) |
 | M1 reference-label review sheet (human review) | [docs/m1_reference_review_sheet.md](docs/m1_reference_review_sheet.md) |
 | Submission: Drive folder, data package, slides, video, Colab | [docs/submission_guide.md](docs/submission_guide.md) |
 | Data provenance | [docs/data_sources.md](docs/data_sources.md) |
+| Data package: contents, required location, checksum verification, download-link field | [DATA_PACKAGE.md](DATA_PACKAGE.md), [DATA_PACKAGE_SHA256SUMS.txt](DATA_PACKAGE_SHA256SUMS.txt) |
 | AI4I 2020 realism analysis (descriptive; not an integration) | [docs/ai4i_realism_analysis.md](docs/ai4i_realism_analysis.md) |
 | Original scaffold guidance | [docs/scaffold_reference.md](docs/scaffold_reference.md) |

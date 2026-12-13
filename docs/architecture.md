@@ -99,8 +99,8 @@ container packaging (unverified): [m8_deployment_guide.md](m8_deployment_guide.m
   ([evaluation_report.md](evaluation_report.md) §1–§17).
 - **M8:** frozen 20-scenario evaluation through the front door and the team workflow, offline, evaluator fields never
   passed to the system ([evaluation_report.md](evaluation_report.md) §18–§19).
-- **Tests:** 4,177 unit, 1,085 integration, 65 acceptance (last full run 5,324 passed, 3 xfailed for DEF-03, 32 live
-  tests deselected). Acceptance tests drive the command lines and the API server as separate processes.
+- **Tests:** 4,197 unit, 1,085 integration, 65 acceptance (last full run 2026-11-28: 5,344 passed, 0 failed, 3 xfailed
+  for DEF-03, 32 live tests deselected). Acceptance tests drive the command lines and the API server as separate processes.
 
 ## 8. Limitations of the architecture
 

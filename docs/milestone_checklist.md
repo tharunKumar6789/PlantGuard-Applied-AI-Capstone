@@ -746,7 +746,8 @@ platform ([m7_completion_report.md](m7_completion_report.md) §8).
 
 ## M8: Evaluation + guardrails + deployment
 
-Phases A–F completed 2026-11-26/27; phase G (this documentation) 2026-11-27. Records: [m8_design.md](m8_design.md),
+Phases A–E completed 2026-11-26/27; phase F (Docker files) implemented but **UNVERIFIED**; phase G (this documentation)
+2026-11-27. Records: [m8_design.md](m8_design.md),
 [m8_evaluation_design.md](m8_evaluation_design.md), [evaluation_report.md](evaluation_report.md) §18–§19,
 [m8_security_report.md](m8_security_report.md), [m8_api_guide.md](m8_api_guide.md),
 [m8_deployment_guide.md](m8_deployment_guide.md), [project_closure.md](project_closure.md). Responsible team member:
@@ -764,7 +765,8 @@ _to be filled in by the team_.
 
 Commands: `python scripts/run_m8_evaluation.py check`; `python -m pytest -q tests/integration/test_security_adversarial.py tests/integration/test_api.py tests/acceptance/test_api_server.py`;
 `python -m uvicorn capstone.api.main:app`.
-Result: full suite **5,324 passed, 0 failed, 3 xfailed, 32 deselected, exit 0** (2026-11-27, 1 h 23 min 51 s); M5
+Result: full suite **5,324 passed, 0 failed, 3 xfailed, 32 deselected, exit 0** (2026-11-27, 1 h 23 min 51 s); rerun after
+the AI4I addition: **5,344 passed, 0 failed, 3 xfailed, 32 deselected, exit 0** (2026-11-28, 42 min 31 s); M5
 manifest 37/37; M4 freeze unchanged; integrity verification passed (`m6_install\m8_phase_e\post_phase_e_checks.json`).
 An earlier attempt of that regression was interrupted by an unexpected shutdown and stays recorded as unverified.
 Limitations: offline stand-ins and mock ERP; the key is not authentication; no TLS or rate limiting; request text kept

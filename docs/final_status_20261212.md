@@ -1,0 +1,84 @@
+# PlantGuard — final status after the 2026-12-12 completion pass
+
+This is the authoritative status page for the work done after the official evaluation. Other documents (README,
+milestone tracker, per-milestone reports) link here.
+
+## 1. How to read this page
+
+- **Official status** is the evaluator's checklist mark from the feedback of 2026-12-08 (rubric v1.1, assessed commit
+  `d7f369b`). The ✓ and ✗ glyphs are recorded as PASS and FAIL. The official marks are **unchanged**: the evaluator has
+  not reassessed any later commit, and this page does not give or estimate a new score.
+- **Local implementation status** and **Test status** describe this repository after the completion pass:
+  - PASS: implemented and verified here;
+  - PARTIAL: done in part, or verified only offline where the criterion needs a real model;
+  - BLOCKED: cannot be done without something outside the team's control (an approval or the official rubric text);
+  - FAIL: verified as not working.
+- **Offline is not live.** M5–M8 run on deterministic stand-in models. Results there measure control logic (routing,
+  approval, refusal, fallback, tracing), not live-model quality. Nothing on this page claims a real-model validation
+  that did not happen.
+- **No paid call** was made in this pass. Paid work that the owner still has to approve is listed in section 4.
+
+## 2. Evaluation matrix
+
+Only the criteria of M3–M8 are listed, plus the two earlier items that failed officially (M1.A2, M2.C1). The
+criteria that passed officially and were not touched keep their official PASS; they are listed for completeness.
+
+| Milestone | Criterion | Official status | Local implementation status | Test status | Evidence | Remaining limitation |
+|---|---|---|---|---|---|---|
+| M1 | A2 provider comparison | FAIL | PASS (committed before this pass) | PASS | `docs/final_remaining_gaps_audit.md` §1.2 | Not reassessed |
+| M2 | C1 agent from a clean clone | FAIL | PASS (committed before this pass: data package and seed script) | PASS | `DATA_PACKAGE.md`; clean-clone runs (section 3) | Not reassessed |
+| M3 | C1 working memory | PASS | PASS | PASS | `docs/m3_evaluation_status.md` §6 | — |
+| M3 | C2 episodic memory | FAIL | PARTIAL | PASS (offline T1–T9 9/9, scripted model) | `docs/m3_evaluation_status.md` §11–12; `evaluation/reports/m3_clean_clone/` | No full real-model PASS of the corrected T2; needs the paid run in section 4 |
+| M3 | C3 semantic memory | FAIL | PARTIAL | PASS (offline) | As C2 | T1 and T5 not yet run against a real model |
+| M3 | C4 procedural memory | FAIL | PARTIAL | PASS (`tests/unit/test_memory_user_note_reply.py`) | `docs/m3_evaluation_status.md` §12 | The reply now always carries the user's saved note (deterministic appendix when the model leaves it out). Verified offline only |
+| M3 | C5 persistent namespaced store | FAIL | PASS (local) | PASS | `docs/m3_evaluation_status.md` §6 | Not reassessed |
+| M3 | C6 semantic index | PASS | PASS (local) | PASS | `docs/m3_evaluation_status.md` §9–10 | Real-embedding index is an external artefact (`DATA_PACKAGE.md` §7) |
+| M3 | A1 summarisation | FAIL | PARTIAL | PASS (isolated offline digest check) | `evaluation/reports/m3_clean_clone/20261212/a1/` (now committed) | Live T9 not run with the corrected harness |
+| M3 | A2–A4 | PASS | PASS | PASS | `docs/m3_evaluation_status.md` §6 | — |
+| M4 | C1–C4 | PASS | PASS | PASS | `docs/evaluation_report.md` | — |
+| M4 | C5 before/after on committed files | FAIL | PASS (local, commit `91c166c`) | PASS | `evaluation/reports/m4_baseline_vs_change/` | The configured pipeline trades dev Hit@1 23/28 → 21/28 and MRR 0.863 → 0.845 against dense-only, for better coverage (`docs/evaluation_report.md` table at line 60) |
+| M4 | A1–A3 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` §2 | Failed without a reason; rubric wording not available |
+| M4 | A4 | PASS | PASS | PASS | — | — |
+| M5 | C1 reducers for audit lists | FAIL | PASS (local) | PASS (`tests/unit/test_workflow_reducers.py`, incl. two parallel branches both keeping their entries and the no-reducer control) | `src/capstone/schemas/state.py`; `docs/m5_manifest_update_20261212.md` | Frozen M5 manifest updated (9 rows, documented). A retry of a failed run starts with empty lists through an explicit reset marker (`fresh_attempt_input`), as before the reducers |
+| M5 | C2, C3, C6 | PASS | PASS | PASS | — | — |
+| M5 | C4 restart / C5 approve-reject | FAIL | PASS (local) | PASS (`tests/acceptance/test_kill_resume_demo.py`) | `evaluation/reports/kill_resume_demo/` (process killed mid-decision, resumed in a new process, repeat changes nothing) | Windows only; offline stand-in models |
+| M5 | A1–A3 | PASS | PASS | PASS | — | — |
+| M5 | A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
+| M6 | C1 why a team | FAIL | PASS (local) | n/a (documentation) | `docs/m6_architecture.md` §1a | — |
+| M6 | C2, C3 | PASS | PASS | PASS | — | — |
+| M6 | C4 / C5 MCP-backed team run with kill and resume | FAIL | PASS (local) | PASS (`tests/acceptance/test_kill_resume_demo.py`, `tests/integration/test_reliability_cli.py`) | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record: exactly one purchase record each); `evaluation/reports/m8_rerun_20261212/mcp_lookups/` | The team scenarios use a criticality-C welding robot, not a critical pump |
+| M6 | C6 MCP resource read by Procurement | FAIL | PASS (local) | PASS (`tests/unit/test_mcp_supplier_resource.py`, `tests/integration/test_mcp_supplier_resource_processes.py`, `tests/unit/test_procurement_agent.py` §8) | `erp://suppliers` in `src/capstone/mcp/server.py`; `src/capstone/tools/supplier_register.py` | Register is a projection of the seeded supplier table (no names or prices) |
+| M6 | A2 | PASS | PASS | PASS | — | — |
+| M6 | A1, A3, A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
+| M7 | C1, C5 | PASS | PASS | PASS | — | — |
+| M7 | C2 model span with tokens and cost | FAIL | PASS (local) | PASS (`tests/unit/test_model_call_spans.py`) | `docs/m7_architecture.md` §10.1 | Committed traces come from stand-in models (labelled `stand_in`, tokens and cost 0); no live trace |
+| M7 | C3 user and session IDs | FAIL | PASS (local) | PASS (`tests/unit/test_model_call_spans.py`; CLI and API tests in `tests/integration/test_reliability_cli.py`, `tests/integration/test_api.py`) | `docs/m7_architecture.md` §10.2 | User IDs are pseudonyms (SHA-256 over a fixed domain string and the name, not a secret salt); anyone who knows a name can recompute its pseudonym |
+| M7 | C4 per-run KPI table | FAIL | PASS (local) | PASS | `evaluation/reports/m7_kpis/`; `docs/m7_architecture.md` §10.3 | Cost per request needs a live run |
+| M7 | C6 seeded with/without comparison | FAIL | PASS (local) | PASS (`tests/unit/test_reliability_experiment.py`, `tests/integration/test_reliability_comparison_script.py`) | `evaluation/reports/reliability_comparison/`; `docs/m7_architecture.md` §10.4 | Simulated clock and seeded faults over the real seeded tables, not a production outage |
+| M7 | A1 | PASS | PASS | PASS | — | — |
+| M7 | A2–A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
+| M8 | C1, C3, C6 | PASS | PASS | PASS | — | — |
+| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | PASS (offline fake judge and injected-call tests, `tests/unit/test_llm_judge.py`; evaluator isolation kept) | `evaluation/llm_judge.py`; `docs/m8_llm_judge.md`; plan in `evaluation/reports/llm_judge/` | **Live judge run BLOCKED pending approval** (section 4); no judge score exists yet |
+| M8 | C4 / C5 clean clone and 503 | FAIL | PASS (local) | PASS | Clean-clone runs (section 3); `evaluation/reports/m8_rerun_20261212/` (re-run of the frozen evaluation: identical summary, 0 differing cases with local and MCP lookups) | Real-embedding index still delivered outside Git |
+| M8 | A1–A3 | PASS | PASS | PASS | — | — |
+| M8 | A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
+
+## 3. Cross-milestone validation
+
+| Check | Result |
+|---|---|
+| Full offline regression (working tree of the final code, separate copy, network guard on, no API key) | **5,732 passed, 0 failed, 0 errors**, 1 skipped (the M5 manifest test: the manifest is outside the repository; run separately on the development machine: PASS, 37/37 rows, combined `5efa940a…`), 32 deselected (`live`, paid; not run, not counted as passing), 3 xfailed (known defect DEF-03); 40 min 9 s, 2026-12-13; 729 guarded processes, 0 external network connections |
+| Defects found and fixed by the regressions of this pass | (1) a retry of a failed M5 run kept the failed attempt's audit lists under the new reducers (fixed: `fresh_attempt_input`); (2) three test fixtures built the Procurement role without the supplier register (fixed in the fixtures, no assertion changed); (3) `evaluation/llm_judge.py` imported the LLM client, which the evaluator-isolation test forbids (fixed: the model call is injected by the runner; the isolation test is unchanged); (4) two new tests needed the seeded runtime without declaring it (now skip with a reason) |
+| Clean clone without the data package, network blocked | Pending: recorded by the validation commit |
+| Clean clone with the data package | Pending: recorded by the validation commit |
+| Docker / Linux | Pending: recorded by the validation commit |
+
+## 4. Paid work prepared, not run (needs the owner's approval)
+
+| Run | Model | Requests | Estimate | Cap | Delay | Output | Why |
+|---|---|---|---|---|---|---|---|
+| M3 T1–T9 with the corrected harness | `gemini/gemini-flash-lite-latest` (the model of the 2026-12-11 9/9 run) | ≈42 (offline count), hard limit 60 | ≈$0.06 (2026-12-11: 33 requests, $0.045738) | `--budget-usd 0.20` | `--delay 5` (default) | `evaluation/reports/memory_test/<run id>/` | Turns M3.C2–C4 and A1 from offline PASS into a real-model result |
+| M8 LLM judge on the golden run A2 | `gemini/gemini-flash-lite-latest` | 20, hard limit 60 | ≈$0.02 (≈22,600 prompt tokens) | `--max-cost-usd 0.10` | `--delay-s 15` | `evaluation/reports/llm_judge/` | M8.C2 needs a judge score on a live run |
+| M8 re-score after one change | as above | 36 + 36 (dev A1-cmp and A1-main) | ≈$0.04 per run | $0.10 per run | 15 s | as above | M8.C2 "re-score after one change" |
+
+Commands are in `docs/m3_evaluation_status.md` §12 and `docs/m8_llm_judge.md`. No run is retried automatically.
