@@ -184,3 +184,70 @@ def test_the_script_plans_by_default_and_refuses_to_execute_without_approval(tmp
     with pytest.raises(SystemExit):
         script.main([*common, "--execute"])  # no approval reference
     assert calls == []
+
+
+def test_an_executed_run_keeps_every_request_and_response_as_evidence(tmp_path, monkeypatch):
+    """The paid run's evidence (exchanges.jsonl): the exact messages sent per case and the validated verdict, model
+    and usage that came back; the judgements and the cost agree with it. Offline: a fake provider behind the real
+    ``complete_structured``; nothing is retried."""
+    script = load_script()
+    per_case, golden, chunks = tmp_path / "per_case.jsonl", tmp_path / "golden.json", tmp_path / "chunks.jsonl"
+    per_case.write_text("".join(json.dumps(r) + "\n" for r in ROWS), encoding="utf-8")
+    golden.write_text(json.dumps(GOLDEN), encoding="utf-8")
+    chunks.write_text("".join(json.dumps({"chunk_id": k, "text": v}) + "\n" for k, v in CHUNKS.items()),
+                      encoding="utf-8")
+    fake = FakeJudge(GOOD, {**GOOD, "groundedness": "not_applicable", "citation_relevance": "not_applicable"})
+    monkeypatch.setattr(cfg, "load_settings", lambda **kwargs: SETTINGS)
+    monkeypatch.setattr(script, "judge_call", lambda settings: (
+        lambda messages, model: llm_client.complete_structured(messages, model, settings=SETTINGS, completion=fake,
+                                                              cost=lambda r: 0.0005)))
+    out = tmp_path / "o"
+    assert script.main(["--per-case", str(per_case), "--golden", str(golden), "--chunks", str(chunks), "--out", str(out),
+                        "--execute", "--approval-id", "test-approval", "--delay-s", "0"]) == 0
+    exchanges = [json.loads(line) for line in (out / "exchanges.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [e["case_id"] for e in exchanges] == ["C-1", "C-2"] and len(fake.requests) == 2
+    assert [e["wire_messages_first_attempt"] for e in exchanges] == [r["messages"] for r in fake.requests]
+    assert all(e["wire_messages_first_attempt"][1:] == e["messages"] for e in exchanges)
+    assert exchanges[0]["response"] == lj.JudgeVerdict.model_validate(GOOD).model_dump() and exchanges[0]["ok"] is True
+    assert all(e["attempts"] == 1 and e["errors"] == [] for e in exchanges)
+    summary = json.loads((out / "judge_summary.json").read_text(encoding="utf-8"))
+    assert summary["judged"] == 2 and summary["spent_usd"] == 0.001 and summary["stopped"] is None
+    assert summary["approval_id"] == "test-approval"
+
+
+def write_inputs(tmp_path):
+    per_case, golden, chunks = tmp_path / "per_case.jsonl", tmp_path / "golden.json", tmp_path / "chunks.jsonl"
+    per_case.write_text("".join(json.dumps(r) + "\n" for r in ROWS), encoding="utf-8")
+    golden.write_text(json.dumps(GOLDEN), encoding="utf-8")
+    chunks.write_text("".join(json.dumps({"chunk_id": k, "text": v}) + "\n" for k, v in CHUNKS.items()),
+                      encoding="utf-8")
+    return ["--per-case", str(per_case), "--golden", str(golden), "--chunks", str(chunks)]
+
+
+def test_a_stopped_run_is_completed_with_the_cases_never_sent_and_combined_offline(tmp_path, monkeypatch):
+    """A provider outage stops part 1 after C-1 (C-1 judged); part 2 sends only C-2, which was never sent; the
+    combined summary covers both, refuses a case judged twice and lists cases no part holds. No retry anywhere."""
+    script = load_script()
+    common = write_inputs(tmp_path)
+    fake = FakeJudge(GOOD, {**GOOD, "groundedness": "not_applicable", "citation_relevance": "not_applicable"})
+    monkeypatch.setattr(cfg, "load_settings", lambda **kwargs: SETTINGS)
+    monkeypatch.setattr(script, "judge_call", lambda settings: (
+        lambda messages, model: llm_client.complete_structured(messages, model, settings=SETTINGS, completion=fake,
+                                                              cost=lambda r: 0.0005)))
+    paid = ["--execute", "--approval-id", "test-approval", "--delay-s", "0"]
+    assert script.main([*common, *paid, "--out", str(tmp_path / "p1"), "--cases", "C-1"]) == 0
+    assert script.main([*common, *paid, "--out", str(tmp_path / "p2"), "--cases", "C-2"]) == 0
+    assert len(fake.requests) == 2  # each case sent once
+    with pytest.raises(SystemExit):
+        script.main([*common, *paid, "--out", str(tmp_path / "x"), "--cases", "C-9"])  # unknown case: nothing sent
+    assert len(fake.requests) == 2
+    assert script.main([*common, "--combine", str(tmp_path / "p1"), str(tmp_path / "p2"),
+                        "--out", str(tmp_path / "all")]) == 0
+    combined = json.loads((tmp_path / "all" / "judge_summary_combined.json").read_text(encoding="utf-8"))
+    assert (combined["cases"], combined["judged"], combined["failed"]) == (2, 2, 0)
+    assert combined["spent_usd"] == 0.001 and combined["not_run"] == [] and combined["failed_cases"] == []
+    assert script.main([*common, "--combine", str(tmp_path / "p1"), "--out", str(tmp_path / "half")]) == 0
+    assert json.loads((tmp_path / "half" / "judge_summary_combined.json").read_text(encoding="utf-8"))["not_run"] == ["C-2"]
+    with pytest.raises(SystemExit):
+        script.main([*common, "--combine", str(tmp_path / "p1"), str(tmp_path / "p1"), "--out", str(tmp_path / "d")])
+    assert len(fake.requests) == 2  # combining never calls the provider
