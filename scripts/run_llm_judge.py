@@ -77,11 +77,18 @@ def select(cases: list[Any], wanted: str | None) -> list[Any]:
 
 
 def combine(parts: list[Path], out: Path, planned: list[str]) -> dict[str, Any]:
-    """Offline: one summary over the judgements of several parts of one run (no provider call). A case judged in
-    two parts is refused; cases of the plan that no part holds are listed as not run."""
+    """Offline: one summary over the judgements of several parts of one run (no provider call). Cases of the plan
+    that no part holds are listed as not run. A case may appear again in a later part only if every earlier attempt
+    at it failed (for example a provider 503 that was not retried): the later judgement counts, and each earlier
+    failure stays listed under ``superseded_failures`` with its part and errors (its cost still counts). A case
+    judged successfully twice, a failure after a success, or the same part given twice is refused."""
     from evaluation.llm_judge import Judgement, JudgeVerdict, summarise
 
-    judgements, spent, sources = [], 0.0, []
+    if len({p.resolve() for p in parts}) != len(parts):
+        raise SystemExit("--combine: the same part is given more than once")
+    judgements: dict[str, Any] = {}
+    superseded: list[dict[str, Any]] = []
+    spent, sources = 0.0, []
     for part in parts:
         summary = json.loads((part / "judge_summary.json").read_text(encoding="utf-8"))
         spent += summary.get("spent_usd") or 0.0
@@ -91,16 +98,21 @@ def combine(parts: list[Path], out: Path, planned: list[str]) -> dict[str, Any]:
             if line.strip():
                 row = json.loads(line)
                 verdict = JudgeVerdict.model_validate(row["verdict"]) if row["verdict"] is not None else None
-                judgements.append(Judgement(row["case_id"], row["ok"], verdict, tuple(row["errors"]),
-                                            row["attempts"], row["model"], row["cost_usd"],
-                                            row["prompt_tokens"], row["completion_tokens"]))
-    seen = [j.case_id for j in judgements]
-    if len(set(seen)) != len(seen):
-        raise SystemExit("--combine: a case appears in more than one part")
-    report = summarise(judgements).as_json()
+                judgement = Judgement(row["case_id"], row["ok"], verdict, tuple(row["errors"]), row["attempts"],
+                                      row["model"], row["cost_usd"], row["prompt_tokens"], row["completion_tokens"])
+                earlier = judgements.get(judgement.case_id)
+                if earlier is not None:
+                    if earlier[0].ok:
+                        raise SystemExit(f"--combine: {judgement.case_id} was already judged in {earlier[1]}")
+                    superseded.append({"case_id": earlier[0].case_id, "part": earlier[1],
+                                       "errors": list(earlier[0].errors), "superseded_by": relative(part)})
+                judgements[judgement.case_id] = (judgement, relative(part))
+    final = [j for j, _ in judgements.values()]
+    report = summarise(final).as_json()
     report.update({"parts": sources, "spent_usd": round(spent, 6),
-                   "failed_cases": [j.case_id for j in judgements if not j.ok],
-                   "not_run": [c for c in planned if c not in set(seen)]})
+                   "failed_cases": [j.case_id for j in final if not j.ok],
+                   "superseded_failures": superseded,
+                   "not_run": [c for c in planned if c not in judgements]})
     out.mkdir(parents=True, exist_ok=True)
     (out / "judge_summary_combined.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (out / "judge_summary_combined.md").write_text(

@@ -501,7 +501,7 @@ Re-check of every checklist item and of these gaps after the paid runs: [indepen
 | G05 | PASS | User documentation committed |
 | G06 | PASS | Path redaction in committed evidence |
 | G07–G14 | PASS (local, offline) | Commits `cb072f3`–`5530864`; see the matrix |
-| G15 | PARTIAL | Live judge run 2026-12-13 (owner-approved): 19/20 judged, EV-011 provider 503 not retried, $0.009024 (`da1c21b`); the re-score after one change is not run (needs approval) |
+| G15 | PARTIAL | Live judge run 2026-12-13 (owner-approved): 20/20 judged (EV-011: provider 503 in part 1, judged by a separate call in part 3), $0.009507; the re-score after one change is not run (needs approval) |
 | G16 | PARTIAL | Paid M3 T1–T9 run 2026-12-13 (owner-approved): 8/9 PASS, T6 FAIL on the note label, $0.056852 (`51369ae`); product fix `6ed045b` offline 9/9, not reconfirmed live |
 | G17 | PASS (local, offline) | A1 evidence committed (`cb072f3`) |
 | G18, G19 | **BLOCKED** | Official rubric wording not available; not invented |

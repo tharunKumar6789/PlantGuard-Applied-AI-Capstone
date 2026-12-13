@@ -53,3 +53,26 @@ def test_the_pack_holds_question_reply_excerpts_ai_score_and_judge_and_leaves_th
     assert "secret detail" not in text  # only the error type is shown
     assert text.count("**Human score:** ______ **Reviewer / date:** ______ **Note:** ______") == 2
     assert "Nothing here is a human decision" in text
+    # a later part that judges the failed case: its verdict is shown, the earlier failure is named
+    later = tmp_path / "judge" / "part2"
+    later.mkdir()
+    (later / "judgements.jsonl").write_text(json.dumps(
+        {"case_id": "PLANTGUARD-EV-002", "ok": True, "verdict": {**GOOD, "groundedness": "not_applicable"},
+         "errors": []}) + "\n", encoding="utf-8")
+    verdicts = script.judge_verdicts(tmp_path / "judge")
+    assert verdicts["PLANTGUARD-EV-002"]["ok"] and verdicts["PLANTGUARD-EV-002"]["failed_parts"] == ["part1"]
+    assert verdicts["PLANTGUARD-EV-001"]["failed_parts"] == []
+    # a failure after a success never hides the success
+    (tmp_path / "judge" / "part3").mkdir()
+    (tmp_path / "judge" / "part3" / "judgements.jsonl").write_text(json.dumps(
+        {"case_id": "PLANTGUARD-EV-001", "ok": False, "verdict": None, "errors": ["attempt 1: provider error: X"]})
+        + "\n", encoding="utf-8")
+    verdicts = script.judge_verdicts(tmp_path / "judge")
+    assert verdicts["PLANTGUARD-EV-001"]["ok"] and verdicts["PLANTGUARD-EV-001"]["failed_parts"] == ["part3"]
+    assert script.main(["--per-case", str(tmp_path / "per_case.jsonl"), "--golden", str(tmp_path / "golden.json"),
+                        "--chunks", str(tmp_path / "chunks.jsonl"), "--sheet", str(tmp_path / "sheet.md"),
+                        "--judge", str(tmp_path / "judge"), "--out", str(out)]) == 0
+    one, two = out.read_text(encoding="utf-8").split("## EV-002")
+    assert "groundedness `not_applicable`" in two and "no verdict" not in two
+    assert "An earlier judge call for this case failed (part1; not retried automatically)" in two
+    assert "groundedness `supported`" in one and "failed (part3" in one

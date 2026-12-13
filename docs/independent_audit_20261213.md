@@ -32,11 +32,13 @@ result (rubric v1.1, 2026-12-08, assessed at `d7f369b`) stays 15/32 until the ev
 | Run | Model | Requests | Cost | Cap | Result | Evidence |
 |---|---|---|---|---|---|---|
 | M3 T1–T9, corrected harness | `gemini/gemini-flash-lite-latest` | 42 | $0.056852 | $0.20 | **8/9 PASS; T6 FAIL** (one check: the note was given in full after the official steps but called "not an approved *site* procedure"; the check requires "not an approved procedure"). No provider error, nothing retried, no leak, seed fingerprint matched | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` (commit `51369ae`) |
-| M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 20 sent | $0.009024 | $0.10 | **19/20 judged**; EV-011 failed with a provider HTTP 503 (high demand), not retried. Groundedness: 8/8 scored replies supported; behaviour 12 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commit `da1c21b`) |
+| M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 21 sent (20 cases) | $0.009507 | $0.10 | **20/20 judged**. EV-011 failed in part 1 with a provider HTTP 503 (high demand), was not retried automatically, and was judged by one separate call in part 3. Groundedness: 9/9 scored replies supported; behaviour 13 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commits `da1c21b`, part 3 in the commit after `9d7aae4`) |
 
-Total spent: **$0.065876**. The M8 judge run was completed in two parts: part 1 stopped at the 503; part 2 sent only
-the nine cases part 1 never sent (EV-012…EV-020). EV-011 was not re-sent (that would have been a retry). The optional
-M8 re-score after one change was **not** run (needs separate approval).
+Total spent: **$0.066359**. The M8 judge run was completed in three parts: part 1 stopped at the 503; part 2 sent
+only the nine cases part 1 never sent (EV-012…EV-020); part 3 sent EV-011 once, on the owner's later instruction to
+complete the judge evaluation for every golden case ($0.000483, one attempt, within the original $0.10 judge cap).
+The part-1 failure stays in the record (`superseded_failures` in `judge_summary_combined.json`). The optional M8
+re-score after one change was **not** run (needs separate approval).
 
 The T6 root cause was in the product, not the harness: rule 12 of the system prompt asked for the "site" wording.
 Fixed in `6ed045b` (one exact label in the prompt and the reply header; when a reply repeats the note without the
@@ -146,7 +148,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | Item | Official | Local | Evidence checked | Note |
 |---|---|---|---|---|
 | C1, C3, C6 | ✓ | PASS | `evaluation/reports/m8_final/` | Unchanged |
-| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 19/20 judged, evidence complete | "Re-score after one change" not run (needs approval, ≈$0.04 per run); EV-011 unjudged (provider 503) |
+| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 20/20 judged, evidence complete | "Re-score after one change" not run (needs approval, ≈$0.04 per run) |
 | C4 clean-clone reproducibility | ✗ | PASS | Section 4; `evaluation/reports/final_validation_20261213/` | Real-embedding index still from the package |
 | C5 POST /runs without data | ✗ | PASS | 503 `runtime_data_unavailable` with a reason (`tests/integration/test_api.py`, `test_api_missing_data_offline.py`; Docker step 5) | — |
 | A1–A3 | ✓ | PASS | Docker deployment verified locally (11 checks) | — |
@@ -191,7 +193,7 @@ paid confirmation run). No level is claimed: the level rule is not published.
 | G05 user documentation | PASS | committed |
 | G06 path redaction | PASS | committed evidence scanned |
 | G07–G14 feedback items M3–M8 | PASS (local) | commits `cb072f3`–`5530864` |
-| G15 live LLM judge | PARTIAL | Live run done (19/20); re-score after one change not run |
+| G15 live LLM judge | PARTIAL | Live run done (20/20); re-score after one change not run |
 | G16 paid M3 run | PARTIAL | Run done (8/9); T6 fixed offline, not reconfirmed live |
 | G17 A1 evidence | PASS | live T9 2026-12-13 and `cb072f3` |
 | G18, G19 rubric wording | BLOCKED | Not available |

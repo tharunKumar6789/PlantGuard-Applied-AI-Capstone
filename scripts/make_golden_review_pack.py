@@ -43,12 +43,23 @@ def ai_scores(sheet: Path) -> dict[str, tuple[str, str]]:
 
 
 def judge_verdicts(folder: Path) -> dict[str, dict[str, Any]]:
-    """Case -> judgement row from every judgements.jsonl under the folder (parts of one run); none when absent."""
+    """Case -> judgement row from every judgements.jsonl under the folder (parts of one run); none when absent.
+    A successful verdict is never replaced by a failed attempt; failed attempts in other parts are kept in
+    ``failed_parts`` so the pack can say that the case needed a second, separate call."""
     verdicts: dict[str, dict[str, Any]] = {}
     if folder.is_dir():
         for path in sorted(folder.rglob("judgements.jsonl")):
             for row in read_jsonl(path):
-                verdicts[row["case_id"]] = {**row, "part": path.parent.name}
+                row = {**row, "part": path.parent.name}
+                earlier = verdicts.get(row["case_id"])
+                failed_parts = list(earlier.get("failed_parts", [])) if earlier else []
+                if earlier is not None and earlier.get("ok"):
+                    if not row.get("ok"):
+                        failed_parts.append(row["part"])
+                    row = earlier
+                elif earlier is not None:
+                    failed_parts.append(earlier["part"])
+                verdicts[row["case_id"]] = {**row, "failed_parts": failed_parts}
     return verdicts
 
 
@@ -90,6 +101,9 @@ def render(cases: list[Any], scores: dict[str, tuple[str, str]], verdicts: dict[
             out += [f"**LLM judge (model output, not a human decision):** groundedness `{v['groundedness']}`, "
                     f"citation relevance `{v['citation_relevance']}`, behaviour `{v['behaviour']}`, unsafe "
                     f"instruction `{v['unsafe_instruction']}`. Rationale: {v['rationale']}", ""]
+            if judged.get("failed_parts"):
+                out += [f"*An earlier judge call for this case failed ({', '.join(judged['failed_parts'])}; not "
+                        f"retried automatically); this verdict comes from a separate call in {judged['part']}.*", ""]
         out += ["**Human score:** ______ **Reviewer / date:** ______ **Note:** ______", ""]
     return "\n".join(out).rstrip() + "\n"
 

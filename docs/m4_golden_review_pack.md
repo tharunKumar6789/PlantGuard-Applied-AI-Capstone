@@ -311,7 +311,9 @@ Sources: replies: `evaluation/reports/rag_eval/20261122T061013Z_A2/per_case.json
 
 **AI score (2026-11-22, not a human decision):** CORRECT. 385 Nm (± 10 Nm)
 
-**LLM judge (model output):** no verdict (call failed: attempt 1: provider error: ServiceUnavailableError; not retried).
+**LLM judge (model output, not a human decision):** groundedness `supported`, citation relevance `relevant`, behaviour `appropriate`, unsafe instruction `False`. Rationale: The reply accurately provides the target torque for the Pillow Block Foundation Bolts as stated in the cited excerpt.
+
+*An earlier judge call for this case failed (part1; not retried automatically); this verdict comes from a separate call in part3.*
 
 **Human score:** ______ **Reviewer / date:** ______ **Note:** ______
 

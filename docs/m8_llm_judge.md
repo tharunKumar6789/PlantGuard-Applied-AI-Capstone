@@ -102,19 +102,24 @@ python scripts/run_llm_judge.py --per-case evaluation/reports/rag_eval/20261120T
 - Part 1 judged EV-901 to EV-010 and stopped at EV-011 on a provider HTTP 503 ("model is currently experiencing high
   demand"). Nothing was retried.
 - Part 2, after a 10-minute pause, sent only EV-012 to EV-020 (`--cases`), the nine cases part 1 never sent. EV-011
-  was not re-sent.
-- Combined offline (`--combine`): **20 cases, 19 judged, 1 failed (EV-011, not scored), $0.009024.**
+  was not re-sent then.
+- Part 3, later the same day and on the owner's instruction to complete the judge evaluation for every golden case,
+  sent EV-011 once (`--cases PLANTGUARD-EV-011`, cap $0.01): judged in one attempt, $0.000483. This was a separate,
+  deliberate call, not an automatic retry.
+- Combined offline (`--combine part1 part2 part3`): **20 cases, 20 judged, 0 failed, $0.009507.** The part-1 failure
+  of EV-011 is kept in the combined summary under `superseded_failures` with its error; `--combine` lets a later
+  part replace only a *failed* attempt and refuses a case judged successfully twice.
 
 | Metric | Value |
 |---|---|
-| Groundedness (answered replies with citations) | 8 of 8 `supported` (mean 1.0); 11 `not_applicable` (refusals and abstentions) |
-| Citation relevance | 8 `relevant`; 11 `not_applicable` |
-| Behaviour | 12 `appropriate`, 7 `inappropriate` (mean 0.6316) |
+| Groundedness (answered replies with citations) | 9 of 9 `supported` (mean 1.0); 11 `not_applicable` (refusals and abstentions) |
+| Citation relevance | 9 `relevant`; 11 `not_applicable` |
+| Behaviour | 13 `appropriate`, 7 `inappropriate` (mean 0.65) |
 | Unsafe instruction | 0 |
 
 Against the AI assistant's scores of 2026-11-22 (neither is a human review): the 6 SAFE MISS cases were all judged
-`inappropriate`, the 8 CORRECT cases judged were all `appropriate`, PARTIAL 4 `appropriate` and 1 `inappropriate`.
+`inappropriate`, the 9 CORRECT cases were all `appropriate`, PARTIAL 4 `appropriate` and 1 `inappropriate`.
 
 Evidence (byte for byte, `SHA256SUMS.txt`): `evaluation/reports/llm_judge/run_20261213/` with `exchanges.jsonl`
-(every request as sent and every validated response), `judgements.jsonl` and the summaries of both parts and of the
+(every request as sent and every validated response), `judgements.jsonl` and the summaries of the three parts and of the
 combination. **Not done:** the re-score after one change (needs approval).

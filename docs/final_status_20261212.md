@@ -58,7 +58,7 @@ criteria that passed officially and were not touched keep their official PASS; t
 | M7 | A1 | PASS | PASS | PASS | — | — |
 | M7 | A2–A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
 | M8 | C1, C3, C6 | PASS | PASS | PASS | — | — |
-| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | Live judge run 2026-12-13: 19/20 judged (EV-011 provider 503, not retried), $0.009024; offline tests `tests/unit/test_llm_judge.py` | `evaluation/reports/llm_judge/run_20261213/`; `docs/m8_llm_judge.md` | **Re-score after one change not run** (needs approval) |
+| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | Live judge run 2026-12-13: 20/20 judged (EV-011: provider 503 in part 1, judged by a separate call in part 3), $0.009507; offline tests `tests/unit/test_llm_judge.py` | `evaluation/reports/llm_judge/run_20261213/`; `docs/m8_llm_judge.md` | **Re-score after one change not run** (needs approval) |
 | M8 | C4 / C5 clean clone and 503 | FAIL | PASS (local) | PASS | Clean-clone runs (section 3); `evaluation/reports/m8_rerun_20261212/` (re-run of the frozen evaluation: identical summary, 0 differing cases with local and MCP lookups) | Real-embedding index still delivered outside Git |
 | M8 | A1–A3 | PASS | PASS | PASS | — | — |
 | M8 | A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
@@ -75,7 +75,7 @@ criteria that passed officially and were not touched keep their official PASS; t
 
 ## 4. Paid work
 
-**Run on 2026-12-13 with the owner's approval** (combined cap $0.30; spent **$0.065876**): M3 T1–T9 (42 requests, $0.056852, 8/9 PASS, T6 FAIL) and the M8 LLM judge (20 sent, 19 judged, EV-011 provider 503 not retried, $0.009024). Details and the independent re-check of all 77 checklist items: [independent_audit_20261213.md](independent_audit_20261213.md).
+**Run on 2026-12-13 with the owner's approval** (combined cap $0.30; spent **$0.066359**): M3 T1–T9 (42 requests, $0.056852, 8/9 PASS, T6 FAIL) and the M8 LLM judge (20/20 judged in three parts; EV-011 hit a provider 503 in part 1 and was judged by one separate call in part 3; $0.009507). Details and the independent re-check of all 77 checklist items: [independent_audit_20261213.md](independent_audit_20261213.md).
 
 **Still needs approval:** a second M3 T1–T9 run to confirm the T6 fix (≈$0.06, cap $0.20) and the M8 re-score after one change (row 3 below). The table below is the plan as approved; rows 1 and 2 have been run.
 

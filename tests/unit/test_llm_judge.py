@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import types
 from pathlib import Path
 
@@ -251,3 +252,44 @@ def test_a_stopped_run_is_completed_with_the_cases_never_sent_and_combined_offli
     with pytest.raises(SystemExit):
         script.main([*common, "--combine", str(tmp_path / "p1"), str(tmp_path / "p1"), "--out", str(tmp_path / "d")])
     assert len(fake.requests) == 2  # combining never calls the provider
+
+
+def test_a_case_that_failed_on_a_provider_error_can_be_completed_in_a_later_part_and_keeps_its_history(
+        tmp_path, monkeypatch):
+    """Part 1: C-1 fails on a provider error (not retried, the run stops, C-2 is never sent). Part 2 sends C-2; part 3
+    sends C-1 once more by an explicit decision. The combined summary counts part 3's verdict for C-1, keeps the
+    part-1 failure listed with its error, and counts every part's cost. A second success for a case is refused."""
+    script = load_script()
+    common = write_inputs(tmp_path)
+    fake = FakeJudge(RuntimeError("HTTP 503 overloaded"), GOOD,
+                     {**GOOD, "groundedness": "not_applicable", "citation_relevance": "not_applicable"})
+    monkeypatch.setattr(cfg, "load_settings", lambda **kwargs: SETTINGS)
+    monkeypatch.setattr(script, "judge_call", lambda settings: (
+        lambda messages, model: llm_client.complete_structured(messages, model, settings=SETTINGS, completion=fake,
+                                                              cost=lambda r: 0.0005)))
+    paid = ["--execute", "--approval-id", "test-approval", "--delay-s", "0"]
+    script.main([*common, *paid, "--out", str(tmp_path / "p1")])
+    part1 = json.loads((tmp_path / "p1" / "judge_summary.json").read_text(encoding="utf-8"))
+    assert part1["stopped"] and part1["failed"] == 1 and len(fake.requests) == 1  # stopped, nothing retried
+    assert script.main([*common, *paid, "--out", str(tmp_path / "p2"), "--cases", "C-2"]) == 0
+    assert script.main([*common, *paid, "--out", str(tmp_path / "p3"), "--cases", "C-1"]) == 0
+    parts = [str(tmp_path / p) for p in ("p1", "p2", "p3")]
+    assert script.main([*common, "--combine", *parts, "--out", str(tmp_path / "all")]) == 0
+    combined = json.loads((tmp_path / "all" / "judge_summary_combined.json").read_text(encoding="utf-8"))
+    assert (combined["cases"], combined["judged"], combined["failed"]) == (2, 2, 0)
+    assert combined["failed_cases"] == [] and combined["not_run"] == []
+    [history] = combined["superseded_failures"]
+    assert history["case_id"] == "C-1" and history["part"].endswith("p1") and history["superseded_by"].endswith("p3")
+    assert any("provider error" in e and "503" in e for e in history["errors"])
+    assert combined["spent_usd"] == round(sum(json.loads((tmp_path / p / "judge_summary.json").read_text(
+        encoding="utf-8"))["spent_usd"] or 0.0 for p in ("p1", "p2", "p3")), 6)
+    # without part 3 the failure stays a failure: it is never counted as judged
+    assert script.main([*common, "--combine", *parts[:2], "--out", str(tmp_path / "two")]) == 0
+    two = json.loads((tmp_path / "two" / "judge_summary_combined.json").read_text(encoding="utf-8"))
+    assert two["failed_cases"] == ["C-1"] and two["judged"] == 1 and two["superseded_failures"] == []
+    shutil.copytree(tmp_path / "p3", tmp_path / "p3-copy")
+    with pytest.raises(SystemExit, match="already judged"):  # a case judged successfully in two parts is refused
+        script.main([*common, "--combine", *parts, str(tmp_path / "p3-copy"), "--out", str(tmp_path / "dup")])
+    with pytest.raises(SystemExit, match="more than once"):  # the same part twice, however it is spelled
+        script.main([*common, "--combine", *parts, parts[2] + "/../p3", "--out", str(tmp_path / "dup2")])
+    assert len(fake.requests) == 3
