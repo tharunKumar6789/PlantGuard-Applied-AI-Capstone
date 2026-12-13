@@ -1,0 +1,21 @@
+{
+  "reference": "evaluation/reports/m8_final/results.json",
+  "ignored_fields": [
+    ".observation.duration_ms",
+    ".observation.trace.trace_id"
+  ],
+  "runs": {
+    "local_lookups": {
+      "cases": 20,
+      "summary_identical": true,
+      "cases_differing_beyond_timing_and_trace_id": {},
+      "matches": true
+    },
+    "mcp_lookups": {
+      "cases": 20,
+      "summary_identical": true,
+      "cases_differing_beyond_timing_and_trace_id": {},
+      "matches": true
+    }
+  }
+}

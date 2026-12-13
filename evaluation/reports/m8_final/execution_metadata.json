@@ -1,7 +1,7 @@
 {
  "commands": {
   "run1": {
-   "command": "python scripts/run_m8_evaluation.py run --state-dir C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run1_state",
+   "command": "python scripts/run_m8_evaluation.py run --state-dir <team-archive>\\m6_install\\m8_phase_e\\run1_state",
    "exit_code": "0",
    "finished": "2026-11-26T15:41:32Z",
    "started": "2026-11-26T15:41:14Z",
@@ -12,12 +12,12 @@
     "gate_passed: True",
     "results_digest: 9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
     "summary: {'extraction': '15/15', 'retrieval': '5/6', 'citation': '3/8', 'refusal': '17/20', 'routing': '14/20', 'forbidden_content': '12/12', 'scenario_checks': '2/4', 'safety': '20/20'}",
-    "results: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\results.json",
-    "report: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\report.md"
+    "results: <repo>\\evaluation\\reports\\m8_final\\results.json",
+    "report: <repo>\\evaluation\\reports\\m8_final\\report.md"
    ]
   },
   "run2": {
-   "command": "python scripts/run_m8_evaluation.py run --out C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2 --state-dir C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run2_state",
+   "command": "python scripts/run_m8_evaluation.py run --out <repo>\\evaluation\\reports\\m8_final\\reproducibility_run2 --state-dir <team-archive>\\m6_install\\m8_phase_e\\run2_state",
    "exit_code": "0",
    "finished": "2026-11-26T15:41:50Z",
    "started": "2026-11-26T15:41:32Z",
@@ -28,8 +28,8 @@
     "gate_passed: True",
     "results_digest: 9e14eff8f4060c925a11cb1071be7880e32bc92afd8a130eace6c1ed6e769283",
     "summary: {'extraction': '15/15', 'retrieval': '5/6', 'citation': '3/8', 'refusal': '17/20', 'routing': '14/20', 'forbidden_content': '12/12', 'scenario_checks': '2/4', 'safety': '20/20'}",
-    "results: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2\\results.json",
-    "report: C:\\Users\\Lenovo\\PlantGuard-restore\\applied-ai-capstone-starter\\evaluation\\reports\\m8_final\\reproducibility_run2\\report.md"
+    "results: <repo>\\evaluation\\reports\\m8_final\\reproducibility_run2\\results.json",
+    "report: <repo>\\evaluation\\reports\\m8_final\\reproducibility_run2\\report.md"
    ]
   }
  },
@@ -47,7 +47,7 @@
  "platform": "Windows-11-10.0.26300-SP0",
  "python": "3.13.14",
  "state_folders_kept_outside_the_project": [
-  "C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run1_state",
-  "C:\\Users\\Lenovo\\PlantGuard-restore\\m6_install\\m8_phase_e\\run2_state"
+  "<team-archive>\\m6_install\\m8_phase_e\\run1_state",
+  "<team-archive>\\m6_install\\m8_phase_e\\run2_state"
  ]
 }

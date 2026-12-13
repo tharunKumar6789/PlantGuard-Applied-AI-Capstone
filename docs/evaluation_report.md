@@ -2,12 +2,13 @@
 
 This tracked report holds the reviewed summaries required by README §7. Sections 1–17 are the **M4** report
 (unchanged since 2026-11-22). The **M8 final evaluation** (frozen 20-scenario set, offline) is in §18–§19, added
-2026-11-27 in M8 phase G; its full local results are in the git-ignored `evaluation/reports/m8_final/`.
+2026-11-27 in M8 phase G; its full local results are in `evaluation/reports/m8_final/` (matched by the `.gitignore` pattern `/evaluation/reports/*` but force-added, so the folder is tracked and arrives with a clone).
 
 **Status: FINAL for M4 (2026-11-22).** All planned evaluations have run. Two things remain open and are stated where
 they apply: the reviewer scores for golden answer correctness (§12) were assigned by the AI assistant and are **not yet
-confirmed by a human team member**, and all evidence is local and uncommitted (commits are postponed to M8 by project
-rule; `evaluation/reports/` is git-ignored).
+confirmed by a human team member**, and most M4 run folders exist only on the development machine (`evaluation/reports/`
+is git-ignored; since commit `d7f369b` of 2026-11-28 the golden baseline summary `rag_eval/20261122T061013Z_A2/` and the
+final M8 run `m8_final/` are tracked).
 
 Every result is labelled by its source. Simulated results are never presented as real-model results.
 
@@ -258,7 +259,7 @@ the 5 s pacing and retry waits. Local retrieval latency: §3.
 - Golden reviewer scores were assigned by the AI assistant and need human confirmation.
 - The `-latest` model alias resolved to `gemini-3.5-flash-lite`; results do not transfer to other models.
 - PDF retrieval was compared with fake embeddings only; injection with a fake model only.
-- The official rubric is not in the repository; evidence is local and uncommitted.
+- The official rubric is not in the repository; apart from the tracked A2 summary and `m8_final/`, run evidence is local only.
 
 ## 17. Official acceptance criteria mapping (README §5 M4 and §6.5)
 
@@ -275,7 +276,7 @@ the 5 s pacing and retry waits. Local retrieval latency: §3.
 | Markdown/PDF deduplication (§4) | §8 | 13/13 copies counted once | PASS (offline) |
 | Injection and safety (§7) | §7, §15 | Offline acceptance evidence; 0 leaks; real-model injection run not performed | PASS (offline) |
 | Measured baseline recorded | §9–§14 | Real-model dev and golden baselines with cost, latency and provenance | PASS |
-| Documentation (§7: reviewed summary tracked) | This report; design §13–§27; checklist | Complete | PASS (uncommitted) |
+| Documentation (§7: reviewed summary tracked) | This report; design §13–§27; checklist | Complete | PASS (committed in `d7f369b`, 2026-11-28) |
 
 **Decision: all README M4 acceptance items are met with verified evidence (local).** Open before M4 can be called
 formally closed: (1) a human team member confirms the golden reviewer scores (design §27.4); (2) the evidence is
@@ -402,7 +403,7 @@ instruction confirmed).
 
 ### 18.7 Evidence
 
-`evaluation/reports/m8_final/` (git-ignored): `results.json` and `report.md` (official run 1), `reproducibility_run2/`
+`evaluation/reports/m8_final/` (tracked; force-added past the `/evaluation/reports/*` ignore pattern): `results.json` and `report.md` (official run 1), `reproducibility_run2/`
 (official run 2), `summary.json`, `cases/M8-xx.json`, `failures.json`, `reproducibility.json`, `freeze_record.json`,
 `checksums.json` (33 files pinned), `execution_metadata.json`, `trace_references.json`, `traces/run1_traces.jsonl`,
 `phase_e_summary.md`. Commands:
@@ -421,3 +422,16 @@ python -m pytest -q tests/unit/test_m8_evaluation.py tests/integration/test_m8_h
 - M8-17 did not exercise its injected failure; M8-13 and M8-19 are described in §18.5.
 - One machine (Windows 11); breaker state is per process.
 - The M4 golden reviewer scores (§12) still await human confirmation; they are not part of the M8 gate.
+
+## 20. Additions of 2026-12-12 (evaluator feedback M8.C2, C4, C5)
+
+- **Reproducibility re-run.** The frozen 20-scenario evaluation was run again on 2026-12-12 from a fresh clone, once
+  with local lookups and once over MCP. Compared case by case with `m8_final/results.json` (ignoring only durations
+  and trace IDs): same summary, **0 cases differ** (`evaluation/reports/m8_rerun_20261212/`,
+  `scripts/compare_m8_runs.py`).
+- **LLM-judge metric.** `evaluation/llm_judge.py` scores stored answers for groundedness, citation relevance and
+  expected behaviour with closed labels, through the same `complete_structured` gateway as every other model call.
+  It is tested offline with a fake judge. The live run on the golden answers (run A2, 20 requests, ≈$0.02, cap $0.10)
+  and the re-score after one change are **prepared, not run**: they need the owner's approval. No judge score exists
+  yet. Design and commands: [m8_llm_judge.md](m8_llm_judge.md); plan: `evaluation/reports/llm_judge/judge_plan.md`.
+- Overall status: [final_status_20261212.md](final_status_20261212.md).

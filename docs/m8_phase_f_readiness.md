@@ -1,5 +1,10 @@
 # PlantGuard M8 phase F — Docker and deployment readiness assessment
 
+> **Superseded note (2026-12-09).** Historical record of 2026-11-27. Since then: the M1–M8 work was committed in `d7f369b`
+> (2026-11-28); Docker Desktop 29.10.1 with Compose v5.8.1 is installed on the development machine (observed 2026-12-09);
+> no image has been built and no container has been run, because the build needs network downloads that were not
+> approved. Docker and Linux remain **UNVERIFIED**. The root README §13 is the current statement.
+
 Assessment date: 2026-11-27. Scope: read-only inspection of this machine and of the repository at Git HEAD `7e43b8b`
 with its uncommitted M1–M8 work. Nothing was installed, started, downloaded, built or changed apart from creating this
 file. Each finding is marked **[confirmed]** (observed directly, evidence in section 7) or **[assumption]** (not

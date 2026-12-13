@@ -1,5 +1,7 @@
 # PlantGuard M8 — evaluation harness: design, scoring and reproduction
 
+> `<team-archive>` in this document = the team's local folder outside the repository (a sibling of the project folder) that holds backups, installation records, run states and staging. It is not distributed.
+
 > **Status update 2026-11-27 (phase G).** The design below is unchanged. Since it was written: the final set was
 > frozen on 2026-11-26 (version `final-2026-11-26`, SHA-256 `f4cebfd4…31ff70`, freeze record
 > `evaluation/datasets/plantguard/m8_scenarios.freeze.json`) and run twice with identical results (0 safety failures;
@@ -162,7 +164,7 @@ Exit codes: 0 done and the safety gate passed; 1 done and the gate did not pass;
 |---|---|
 | Harness tests (unit, integration) | `tests/unit/test_m8_evaluation.py`, `tests/integration/test_m8_harness.py` |
 | Development set | `tests/fixtures/m8_eval/harness_check.json` (written separately from the final set; a test asserts no overlap) |
-| Run output of phase B | `C:\Users\Lenovo\PlantGuard-restore\m6_install\m8_phase_b\` |
+| Run output of phase B | `<team-archive>\m6_install\m8_phase_b\` |
 | Final results (after phase E) | `evaluation/reports/m8_final/results.json`, `report.md`; summary in `docs/evaluation_report.md` |
 
 ## 10. Limitations
