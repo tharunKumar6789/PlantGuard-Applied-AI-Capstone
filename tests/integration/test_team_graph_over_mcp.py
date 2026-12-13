@@ -18,6 +18,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import team_run_helpers as h  # noqa: E402
 import test_workflow_nodes as tn  # noqa: E402
+import pg_helpers as pg  # noqa: E402
 
 from capstone.mcp.client import McpErpClient  # noqa: E402
 from capstone.schemas import team as tm  # noqa: E402
@@ -26,6 +27,7 @@ from capstone.tools.erp_lookups import LocalErpLookups, erp_dependencies, erp_re
 from capstone.workflows import team_runner as trn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+pytestmark = pg.requires("runtime_seed")  # team_run_helpers.team_deps reads the seeded runtime copy
 MOCK = ROOT / "runtime" / "mock_api"
 REFERENCE_DATE = tn.SETTINGS.intake.reference_date
 ROBOT_CHUNK = "manual-robot-weld#s2-01"  # names four parts; two are below their reorder point in the seeded tables
