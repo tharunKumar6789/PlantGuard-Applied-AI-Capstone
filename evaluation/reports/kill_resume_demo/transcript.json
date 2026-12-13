@@ -424,6 +424,234 @@
         "mock_purchase_records_equal_0_or_0_if_draft_had_no_lines": true
       },
       "passed": true
+    },
+    {
+      "asset_tag": "VPW-PUMP-CENT-01",
+      "criticality": "A",
+      "purchase_lines": [
+        {
+          "part_number": "VPW-P-00007",
+          "quantity": 8,
+          "line_total_inr": 9600
+        }
+      ],
+      "draft_notes": [
+        {
+          "kind": "possible_duplicate",
+          "code": "existing_purchase_order",
+          "part_number": "VPW-P-00030"
+        }
+      ],
+      "draft_verdict": "escalated",
+      "draft_can_be_confirmed": false,
+      "purchase_errors_after_resume": [
+        {
+          "step": "create_purchase_record",
+          "kind": "approved_but_not_created",
+          "detail": "draft_not_passed"
+        }
+      ],
+      "name": "team_critical_pump_approve_killed_before_purchase_step",
+      "workflow": "M6 five-role team over MCP",
+      "fixture": "tests/fixtures/team/critical_pump_parts_to_buy.json",
+      "decision": "approve",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "B",
+          "command": "approve",
+          "block_point": "team_before_purchase_record",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false,
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "E",
+          "command": "approve again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false,
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 1,
+        "review_requests": 1,
+        "mock_purchase_records": 0
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_1": true,
+        "one_review_request": true,
+        "escalated_draft_never_became_a_purchase_record": true,
+        "critical_asset_draft_has_purchase_lines": true
+      },
+      "passed": true
+    },
+    {
+      "asset_tag": "VPW-PUMP-CENT-01",
+      "criticality": "A",
+      "purchase_lines": [
+        {
+          "part_number": "VPW-P-00007",
+          "quantity": 8,
+          "line_total_inr": 9600
+        }
+      ],
+      "draft_notes": [
+        {
+          "kind": "possible_duplicate",
+          "code": "existing_purchase_order",
+          "part_number": "VPW-P-00030"
+        }
+      ],
+      "draft_verdict": "escalated",
+      "draft_can_be_confirmed": false,
+      "purchase_errors_after_resume": [
+        {
+          "step": "create_purchase_record",
+          "kind": "approved_but_not_created",
+          "detail": "draft_not_passed"
+        }
+      ],
+      "name": "team_critical_pump_approve_killed_after_purchase_step",
+      "workflow": "M6 five-role team over MCP",
+      "fixture": "tests/fixtures/team/critical_pump_parts_to_buy.json",
+      "decision": "approve",
+      "steps": [
+        {
+          "process": "A",
+          "command": "start",
+          "exit_code": 0,
+          "waiting_for_decision": true,
+          "status": "awaiting_approval",
+          "outcome": null,
+          "approval_status": "pending",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "B",
+          "command": "approve",
+          "block_point": "team_after_purchase_record",
+          "blocked_interpreter_terminated": true,
+          "blocked_interpreter_killed_directly": false,
+          "killed_from_outside": true,
+          "worker_exit_was_normal": false,
+          "after_kill": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "C",
+          "command": "status",
+          "exit_code": 0,
+          "status": "running",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false
+        },
+        {
+          "process": "D",
+          "command": "resume",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false,
+          "after_resume": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        },
+        {
+          "process": "E",
+          "command": "approve again (same decision)",
+          "exit_code": 0,
+          "status": "completed",
+          "outcome": "approved_recorded",
+          "approval_status": "approved",
+          "purchase_record_in_state": false,
+          "after_repeat": {
+            "decisions": 1,
+            "approved_actions": 1,
+            "review_requests": 1,
+            "mock_purchase_records": 0
+          }
+        }
+      ],
+      "final_counts": {
+        "decisions": 1,
+        "approved_actions": 1,
+        "review_requests": 1,
+        "mock_purchase_records": 0
+      },
+      "checks": {
+        "worker_was_killed_at_the_block_point": true,
+        "run_was_left_unfinished_by_the_kill": true,
+        "resume_completed_the_run": true,
+        "exactly_one_decision": true,
+        "approved_actions_equal_1": true,
+        "one_review_request": true,
+        "escalated_draft_never_became_a_purchase_record": true,
+        "critical_asset_draft_has_purchase_lines": true
+      },
+      "passed": true
     }
   ],
   "passed": true

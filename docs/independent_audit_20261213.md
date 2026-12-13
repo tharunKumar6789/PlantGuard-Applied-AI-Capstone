@@ -126,7 +126,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 |---|---|---|---|---|
 | C1 why a team | ✗ | PASS | `docs/m6_architecture.md` §1a (topology, reason for each role boundary, what the Safety Reviewer catches) | Documentation item |
 | C2, C3 | ✓ | PASS | `schemas/team.py`, team graph | Unchanged |
-| C4, C5 MCP-backed team run with kill/resume | ✗ | **PARTIAL** | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record); `evaluation/reports/team_workflow_demo/` (16 commands, MCP); evaluator simulation | Independent re-check (section 11): the requested MCP team run with kill/resume is committed, but every MCP team purchase is for a criticality-C asset; procurement for a **critical pump or compressor over MCP** is not demonstrated |
+| C4, C5 MCP-backed team run with kill/resume | ✗ | **PASS** (with the limit in the next column) | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record); `evaluation/reports/team_workflow_demo/` (16 commands, MCP); evaluator simulation | Section 11.1: a criticality-A pump (`VPW-PUMP-CENT-01`) through the five-role team with lookups over MCP, killed before and after the purchase step and resumed (`kill_resume_demo`, 7/7). The Procurement role drafts one purchase line (VPW-P-00007 x 8, INR 9,600) and flags VPW-P-00030 (order VPW-PO-00002 in transit) as a possible duplicate; the Safety Reviewer escalates the draft, so the approval covers the recommendation only and **no purchase record is created, before or after the kill**. With the delivered plant data no critical pump or compressor purchase can legitimately complete (the pump's only other low-stock part has an open order; no compressor part the manual names is at its reorder point); the data was not changed to force one |
 | C6 MCP resource read by Procurement | ✗ | PASS | `erp://suppliers` in `mcp/server.py`, read by the Procurement role (`tools/supplier_register.py`); resource tests over real server processes | — |
 | A2 | ✓ | PASS | — | — |
 | A1, A3, A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
@@ -136,9 +136,9 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | Item | Official | Local | Evidence checked | Note |
 |---|---|---|---|---|
 | C1, C5 | ✓ | PASS | — | Unchanged |
-| C2 model spans with tokens and cost | ✗ | **PARTIAL** | `observability/model_calls.py`; spans in `complete_structured()` with model, prompt/completion tokens, cost, status; `tests/unit/test_model_call_spans.py` (real client over a fake provider: 11/4 tokens, $0.001) | Mechanism real and tested, but every committed trace is from stand-in models (0 tokens, $0); no committed trace of a real model call, so the cost of a compressor-alarm request is still not shown |
+| C2 model spans with tokens and cost | ✗ | **PASS** | `observability/model_calls.py`; spans in `complete_structured()` with model, prompt/completion tokens, cost, status; `tests/unit/test_model_call_spans.py` (real client over a fake provider: 11/4 tokens, $0.001) | Section 11.2: one live traced request for compressor alarm PLANTGUARD-00027 (`evaluation/reports/m7_live_trace/20261213T141203Z_live/`): model span `gemini/gemini-flash-lite-latest` (served `gemini-3.5-flash-lite`), 1,306 prompt + 81 completion tokens, cost $0.000594, `stand_in` absent; user and session IDs on both spans. Stand-in traces elsewhere remain labelled `stand_in` |
 | C3 user and session IDs | ✗ | PASS | Pseudonymous `user_id` and `session_id` on the request span (CLI and API); tests | Pseudonyms are SHA-256 over a fixed domain string, not a secret salt |
-| C4 per-run KPI table | ✗ | **PARTIAL** | `evaluation/reports/m7_kpis/`; `scripts/demo_kpi_report.py` | Same limitation: KPI table built from stand-in runs only; its source traces are not committed |
+| C4 per-run KPI table | ✗ | **PASS** | `evaluation/reports/m7_kpis/`; `scripts/demo_kpi_report.py` | `evaluation/reports/m7_live_trace/20261213T141203Z_live/kpis.md`: per-run KPI row from the live trace (1 request OK, 1 model call, 1,387 tokens, $0.000594, 0 not reported); `evaluation/reports/m7_kpis/` for the stand-in team runs |
 | C6 with/without wrappers | ✗ | PASS | `evaluation/reports/reliability_comparison/` (seeded faults, simulated clock) | A seeded simulation, not production data |
 | A1 | ✓ | PASS | — | — |
 | A2–A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
@@ -164,7 +164,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | FAIL | 0 | — |
 | NOT STARTED | 0 | — |
 
-Every core item (C1–C6) is PASS locally except M6.C4, M6.C5, M7.C2 and M7.C4 (PARTIAL after the independent re-check, section 11). No level is claimed: the level rule is not published.
+Every core item (C1–C6) is PASS locally (M6.C4/C5 and M7.C2/C4 after sections 11.1 and 11.2, with the limits stated there). No level is claimed: the level rule is not published.
 
 ## 6. What looks complete in documentation but is weaker in evidence
 
@@ -248,7 +248,7 @@ tool results. Unit tests `tests/unit/test_output_user_attribution.py`; offline T
 
 Status changes: **M3.C4 PARTIAL → PASS** (T6 confirmed on the real model). M3.C5 stays PASS (T4 PASS in all runs; T8
 PASS in run 1, isolation held in runs 2 and 3; the run-2 FAIL was a model-invented attribution, now guarded). **M8.C2
-PARTIAL → PASS** (re-score after one change complete). Totals after section 10: 66 PASS, 0 PARTIAL, 11 BLOCKED; **revised by the independent re-check in section 11 to 62 PASS, 4 PARTIAL, 11 BLOCKED, 0 FAIL.**
+PARTIAL → PASS** (re-score after one change complete). Totals after section 10: 66 PASS, 0 PARTIAL, 11 BLOCKED; **revised by the independent re-check in section 11 to 62 PASS, 4 PARTIAL, 11 BLOCKED; after the critical-pump scenario (section 11.1) 64 PASS, 2 PARTIAL; after the live model trace (section 11.2) **66 PASS, 0 PARTIAL, 11 BLOCKED, 0 FAIL.**
 
 ## 11. Independent evaluator re-check (2026-12-13, at `2de0d7f`)
 
@@ -264,8 +264,8 @@ Accepted findings (statuses above revised accordingly, nothing hidden):
 
 | Item | Finding | Status |
 |---|---|---|
-| M6.C4, C5 | MCP team run with kill/resume committed, but procurement for a **critical** pump/compressor over MCP is not shown (team fixtures are criticality C; the M8 MCP rerun drafts no purchase) | PARTIAL |
-| M7.C2, C4 | Model spans with tokens and cost implemented and tested, but committed traces are stand-ins only (0 tokens, $0) | PARTIAL |
+| M6.C4, C5 | MCP team run with kill/resume committed, but procurement for a **critical** pump/compressor over MCP is not shown (team fixtures are criticality C; the M8 MCP rerun drafts no purchase) | PARTIAL, then PASS after 11.1 |
+| M7.C2, C4 | Model spans with tokens and cost implemented and tested, but committed traces are stand-ins only (0 tokens, $0) | PARTIAL, then PASS after 11.2 |
 | M8.C2 | Live judge and re-score done (PASS on the feedback's request), but the judge scores stored M4 RAG answers, not M8 end-to-end recommendations; same model family as the answers; groundedness saturates at 1.0; not calibrated against a human review | PASS with these limits |
 | M3.C2–C5 | No clean live 9/9 at the final code (latest: T8 INCONCLUSIVE without a leak) | PASS with this limit |
 | Human review | M4 golden scores are AI-assigned (G21); M1 reference-label review 0/200 | open |
@@ -275,3 +275,37 @@ Accepted findings (statuses above revised accordingly, nothing hidden):
 What would close the PARTIAL items: a team scenario for a criticality-A pump or compressor with procurement over MCP
 and a kill/resume (new fixture, approval flow and evidence), and one live traced run with a real model (a live mode
 for the workflow and a paid call). Neither was attempted under the submission deadline.
+
+### 11.1 Critical pump through procurement over MCP, with kill and resume (2026-12-13)
+
+New fixture `tests/fixtures/team/critical_pump_parts_to_buy.json` (criticality-A `VPW-PUMP-CENT-01`, 4000-hour minor
+overhaul, cited excerpt `manual-pump-cent#s7-01`) and two new scenarios in `scripts/demo_kill_resume.py`, each with
+the team command line over MCP, process B killed from outside at the purchase step (before / after
+`ensure_purchase_record`) and resumed. Committed transcript: `evaluation/reports/kill_resume_demo/` (7/7 scenarios;
+the five earlier scenarios byte-identical). Outcome, both scenarios: one purchase line drafted (VPW-P-00007 x 8,
+INR 9,600); VPW-P-00030 flagged `possible_duplicate / existing_purchase_order`; Safety Reviewer verdict `escalated`;
+one approval, one approved action, one review request, **0 purchase records**; purchase step after resume:
+`approved_but_not_created (draft_not_passed)`. This is the designed duplicate guard, not a failure. A completed
+critical purchase is not shown because the delivered data does not allow one without a duplicate risk; the data was
+not altered. Tests: `tests/acceptance/test_kill_resume_demo.py` (asserts the two critical scenarios) and the team
+CLI and reliability tests, 28 passed.
+
+### 11.2 Live model trace with tokens and cost (2026-12-13, owner-approved)
+
+`scripts/live_trace_check.py --confirm-paid-call`: one request, the M1 intake of compressor alarm `PLANTGUARD-00027`
+(`AIR_COMP_PRESS_HIGH tag=AIR-COMP-02 val=14.8bar limit=10.0bar`) through the unmodified `IntakeAgent` and
+`complete_structured`, inside one `request` span of a local trace; then the per-run KPI table from that trace.
+Evidence: `evaluation/reports/m7_live_trace/20261213T141203Z_live/` (`traces.jsonl`, `kpis.json`, `kpis.md`, `summary.json`, `SHA256SUMS.txt`).
+
+| Field | Value |
+|---|---|
+| Model (configured / served) | `gemini/gemini-flash-lite-latest` / `gemini-3.5-flash-lite` |
+| Model calls | 1 (attempt 1, status ok; no repair, no retry) |
+| Tokens | 1,306 prompt + 81 completion = 1,387 |
+| Cost (LiteLLM local price map) | **$0.000594** |
+| Model call latency | 1,903 ms; request span 11,004 ms (includes the one-off LiteLLM import and setup in a new process) |
+| Identity | pseudonymous `user_id` and `session_id` on the request and model spans; no operator name, key, prompt or reply text in the files |
+
+The offline form (`--stand-in`) is tested in `tests/acceptance/test_live_trace_check.py` (3 passed; no network).
+Limit: one request on one model; the M5-M8 command lines still run stand-in models (their traces say so). The day's
+paid total becomes **$0.218084** of the $0.30 cap.

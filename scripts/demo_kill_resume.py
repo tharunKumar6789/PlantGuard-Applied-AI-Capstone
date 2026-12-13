@@ -276,10 +276,28 @@ def scenario(kind: str, name: str, fixture: Path, decision: str, point: str, pla
         f"approved_actions_equal_{expected_records}": final["approved_actions"] == expected_records,
         "one_review_request": final["review_requests"] == 1,
     }
-    if team:
+    procurement = request.get("procurement") or {}
+    escalated_draft = bool(procurement.get("line_count")) and procurement.get("can_confirm") is False
+    if team and escalated_draft:
+        # a draft the Safety Reviewer escalated can never become a purchase record, approved, killed or resumed
+        checks["escalated_draft_never_became_a_purchase_record"] = final["mock_purchase_records"] == 0
+    elif team:
         checks[f"mock_purchase_records_equal_{expected_records}_or_0_if_draft_had_no_lines"] = (
-            final["mock_purchase_records"] == (expected_records if request.get("procurement", {}).get("draft_hash") else 0))
-    return {"name": name, "workflow": "M5 single-agent workflow" if kind == "m5" else "M6 five-role team over MCP",
+            final["mock_purchase_records"] == (expected_records if procurement.get("draft_hash") else 0))
+    extra: dict[str, Any] = {}
+    if request.get("criticality") == "A" and team:
+        draft = (started.get("run") or {}).get("draft") or {}
+        lines = draft.get("lines") or []
+        extra = {"asset_tag": request.get("asset_tag"), "criticality": "A",
+                 "purchase_lines": [{k: line.get(k) for k in ("part_number", "quantity", "line_total_inr")}
+                                    for line in lines],
+                 "draft_notes": [{k: note.get(k) for k in ("kind", "code", "part_number")}
+                                 for note in draft.get("notes") or []],
+                 "draft_verdict": procurement.get("verdict"), "draft_can_be_confirmed": procurement.get("can_confirm"),
+                 "purchase_errors_after_resume": [{k: e.get(k) for k in ("step", "kind", "detail")}
+                                                  for e in ((resumed or {}).get("run") or {}).get("errors") or []]}
+        checks["critical_asset_draft_has_purchase_lines"] = bool(lines)
+    return {**extra, "name": name, "workflow": "M5 single-agent workflow" if kind == "m5" else "M6 five-role team over MCP",
             "fixture": fixture.relative_to(PROJECT_ROOT).as_posix(), "decision": decision, "steps": steps,
             "final_counts": final, "checks": checks, "passed": all(checks.values())}
 
@@ -295,6 +313,11 @@ SCENARIOS = [
      "team_after_purchase_record"),
     ("team", "team_reject_killed_before_close", TEAM_FIXTURES / "minor_robot_rejected.json", "reject",
      "m5_before_record_rejection"),
+    # criticality-A centrifugal pump (independent re-check of M6.C4/C5): procurement for a critical asset over MCP
+    ("team", "team_critical_pump_approve_killed_before_purchase_step",
+     TEAM_FIXTURES / "critical_pump_parts_to_buy.json", "approve", "team_before_purchase_record"),
+    ("team", "team_critical_pump_approve_killed_after_purchase_step",
+     TEAM_FIXTURES / "critical_pump_parts_to_buy.json", "approve", "team_after_purchase_record"),
 ]
 
 
@@ -307,8 +330,18 @@ def render(report: dict[str, Any]) -> str:
              f"({sum(s['passed'] for s in report['scenarios'])}/{len(report['scenarios'])}).", ""]
     for item in report["scenarios"]:
         lines += [f"## {item['name']} — {item['workflow']}", "",
-                  f"Fixture `{item['fixture']}`, decision **{item['decision']}**.", "",
-                  "| Process | Command | Exit | Status | Outcome | Approval | Counts |", "|---|---|---|---|---|---|---|"]
+                  f"Fixture `{item['fixture']}`, decision **{item['decision']}**.", ""]
+        if item.get("criticality"):
+            bought = ", ".join(f"{p['part_number']} x {p['quantity']} = INR {p['line_total_inr']:,}"
+                               for p in item["purchase_lines"]) or "none"
+            notes = ", ".join(f"{n['kind']} / {n['code']} / {n['part_number']}" for n in item["draft_notes"]) or "none"
+            errors = ", ".join(f"{e['step']}: {e['kind']} ({e['detail']})"
+                               for e in item["purchase_errors_after_resume"]) or "none"
+            lines += [f"Asset `{item['asset_tag']}`, criticality **{item['criticality']}**. Draft purchase lines: "
+                      f"{bought}. Draft notes: {notes}. Safety Reviewer verdict on the draft: "
+                      f"**{item['draft_verdict']}** (can be confirmed: {item['draft_can_be_confirmed']}). "
+                      f"Purchase step after resume: {errors}.", ""]
+        lines += ["| Process | Command | Exit | Status | Outcome | Approval | Counts |", "|---|---|---|---|---|---|---|"]
         for step in item["steps"]:
             numbers = step.get("after_kill") or step.get("after_resume") or step.get("after_repeat") or {}
             exit_text = "killed" if step["process"] == "B" else str(step.get("exit_code"))

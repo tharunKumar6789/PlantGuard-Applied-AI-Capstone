@@ -32,7 +32,13 @@ def test_killed_decisions_resume_to_exactly_one_record(tmp_path, only):
         final = item["final_counts"]
         assert final["decisions"] == 1 and final["approved_actions"] == (1 if item["decision"] == "approve" else 0)
         if "mock_purchase_records" in final:
-            assert final["mock_purchase_records"] == (1 if item["decision"] == "approve" else 0)
+            escalated = item.get("draft_can_be_confirmed") is False  # an escalated draft never becomes a record
+            assert final["mock_purchase_records"] == (1 if item["decision"] == "approve" and not escalated else 0)
+    if only == "m6":  # independent re-check of M6.C4/C5: a criticality-A pump through procurement over MCP
+        critical = [s for s in report["scenarios"] if s.get("criticality") == "A"]
+        assert len(critical) == 2 and all(s["asset_tag"] == "VPW-PUMP-CENT-01" and s["purchase_lines"] for s in critical)
+        assert all(s["draft_verdict"] == "escalated" and s["final_counts"]["mock_purchase_records"] == 0
+                   for s in critical)
     committed = ROOT / "evaluation" / "reports" / "kill_resume_demo" / "transcript.json"
     if committed.exists():
         names = {s["name"] for s in report["scenarios"]}

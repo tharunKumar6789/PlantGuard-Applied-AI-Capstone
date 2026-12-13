@@ -26,3 +26,4 @@ evaluation/reports/llm_judge/run_20261213/** -text
 evaluation/reports/llm_judge/rescore_20261213/** -text
 evaluation/reports/memory_test/20261213T101237Z_gemini-gemini-flash-lite-latest/** -text
 evaluation/reports/memory_test/20261213T102337Z_gemini-gemini-flash-lite-latest/** -text
+evaluation/reports/m7_live_trace/** -text

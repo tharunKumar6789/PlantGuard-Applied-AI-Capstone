@@ -1,0 +1,25 @@
+{
+  "scenario_version": 1,
+  "name": "critical_pump_parts_to_buy",
+  "description": "Criticality-A centrifugal pump, procurement over MCP: the cited spare-parts table (manual-pump-cent#s7-01) puts VPW-P-00007 below its reorder point (one purchase line) and names VPW-P-00030, which has an order in transit. The Safety Reviewer escalates the draft as a possible duplicate: the run waits for a human, an approval covers the recommendation only, and no mock purchase record is ever created.",
+  "record": {
+    "record_id": "PLANTGUARD-96006",
+    "event_id": "VPW-E-960006",
+    "source": "operator_report",
+    "received_at": "2026-07-02T04:12:33Z",
+    "raw_text": "Minor overhaul due at 4000 running hours, replace filter elements as defined in Section 7 spare parts list.",
+    "asset_code": "PUMP-CENT",
+    "asset_tag": "VPW-PUMP-CENT-01",
+    "readings": {
+      "vibration_mm_s": 2.0,
+      "temp_c": 45.0,
+      "pressure_bar": 4.0,
+      "current_a": 20.0
+    }
+  },
+  "answer": {
+    "mode": "cited",
+    "cite": "manual-pump-cent#s7-01",
+    "text": "Replace the suction line primary filter VPW-P-00007 and the seal flush secondary filter VPW-P-00023 during the 4000-hour minor overhaul."
+  }
+}
