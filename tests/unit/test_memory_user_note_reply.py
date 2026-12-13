@@ -84,6 +84,22 @@ def test_a_reply_that_already_repeats_the_note_is_unchanged(env):
 
 
 @pg.requires("runtime_seed", "corpus")
+def test_a_reply_that_repeats_the_note_without_the_label_gets_the_label(env):
+    """The live T6 reply of 13 Dec: official steps, then the full note, called "not an approved site procedure"
+    (the earlier rule-12 wording). The exact label is added once, after the answer; the answer is kept."""
+    manager, store = env
+    seed(store)
+    save_note(manager)
+    text = ("Follow the official site procedure first. This is your own note and is not an approved site "
+            "procedure: 1. notify the supervisor 2. apply lockout/tagout 3. verify zero energy")
+    agent, _ = memory_agent(ScriptedModel(reply_text(text)), manager, memory=AgentMemory.start(manager, "user-a"))
+    reply = agent.reply(T6)
+    assert reply.text == f"{text}\n\n{ma.USER_NOTE_REMINDER}"
+    assert "not an approved procedure" in reply.text and reply.text.count(ma.USER_NOTE_REMINDER) == 1
+    assert any(s.kind == "guardrail" and "user note labelled" in (s.detail or "") for s in reply.steps)
+
+
+@pg.requires("runtime_seed", "corpus")
 def test_another_user_never_gets_user_as_note(env):
     manager, store = env
     seed(store)

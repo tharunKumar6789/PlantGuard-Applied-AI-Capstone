@@ -112,7 +112,7 @@ def test_with_memory_the_prompt_adds_the_memory_usage_rule_and_only_then(env):
     assert agent._fixed_tokens == expected  # the rule is counted in the fixed budget
     rule = MEMORY_RULES.lower()
     assert "official site procedure first" in rule and "never replaces or shortens" in rule
-    assert "not an approved site procedure" in rule and "preference" in rule
+    assert '"not an approved procedure"' in rule and "preference" in rule  # the exact label (13 Dec live T6)
     for leak in ("your note", "your preference", "your fact", "your event", "[last session]"):
         assert leak not in rule  # the rule never names user B-visible memory labels
 
