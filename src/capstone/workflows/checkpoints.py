@@ -50,7 +50,7 @@ from capstone.schemas.state import (
     validate_state,
 )
 from capstone.schemas.state import recommendation_hash as compute_recommendation_hash
-from capstone.schemas.state import ActionType, run_id_for
+from capstone.schemas.state import ActionType, fresh_attempt_input, run_id_for
 from capstone.tools.workflow_actions import (
     ActionStoreError,
     DecisionConflict,
@@ -479,6 +479,9 @@ def start_run(raw_record: Mapping[str, Any], deps: GraphDeps, checkpoint_dir: Pa
                 _record_retry(saver, existing, attempt, now)  # committed before the new attempt writes anything
             except sqlite3.Error as error:
                 raise CheckpointUnavailable(f"the retry could not be recorded: {type(error).__name__}") from None
+            # A new attempt starts with empty audit lists: the reducers would otherwise merge the failed attempt's
+            # actions and errors into it (M5.C1 reducers; before them the input replaced the lists).
+            state = fresh_attempt_input(state)
         _invoke(graph, state, run_id)
         result = _advance(graph, run_id, deps)
     return RunResult(result.state, result.waiting, result.request, result.invocations + 1)

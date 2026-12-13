@@ -45,6 +45,7 @@ from capstone.schemas.state import (
     Route,
     RunStatus,
     WorkflowStateDict,
+    apply_update,
     initial_state,
     to_graph_state,
     validate_state,
@@ -90,8 +91,8 @@ class GraphDeps:
 
 
 def _errors(state: Mapping[str, Any], node: str, kind: str, detail: Any = None) -> list[dict[str, Any]]:
-    current = [dict(e) for e in state.get("errors", [])]
-    return (current + [wn._entry(node, kind, detail)])[-50:]
+    """The new error entry only: the ``errors`` reducer appends it to the state's errors."""
+    return [wn._entry(node, kind, detail)]
 
 
 def _failed(state: Mapping[str, Any], node: str, kind: str, detail: Any = None) -> dict[str, Any]:
@@ -105,7 +106,7 @@ def _guarded(name: str, function: Callable[[Mapping[str, Any]], dict[str, Any]])
     def node(state: WorkflowStateDict) -> dict[str, Any]:
         try:
             update = function(state)
-            validate_state({**state, **update})
+            validate_state(apply_update(state, update))
             return update
         except GraphBubbleUp:  # the approval interrupt is control flow, not a failure
             raise
@@ -117,10 +118,8 @@ def _guarded(name: str, function: Callable[[Mapping[str, Any]], dict[str, Any]])
 
 
 def _with_action(state: Mapping[str, Any], result: ActionResult) -> list[dict[str, Any]]:
-    """The state's actions with this action's entry (replacing an earlier entry of the same type)."""
-    entry = result.as_state_action()
-    kept = [dict(a) for a in state.get("actions", []) if a.get("action_type") != entry["action_type"]]
-    return kept + [entry]
+    """This action's entry only: the ``actions`` reducer replaces an earlier entry of the same type with it."""
+    return [result.as_state_action()]
 
 
 _ACTION_ERROR_KINDS = ((ActionConflict, "action_conflict"), (ApprovalEvidenceMissing, "approval_evidence_missing"),

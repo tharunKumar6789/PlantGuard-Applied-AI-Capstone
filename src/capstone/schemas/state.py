@@ -248,11 +248,71 @@ class UsageTotals(_Frozen):
         return self
 
 
+# ====================================================================== reducers for the audit lists
+#
+# ``actions`` and ``errors`` are audit lists. A node returns only the entries it adds; LangGraph combines the update
+# with the current value through these reducers, so updates from two branches that run in the same step are both
+# kept instead of the later one overwriting the earlier one (evaluator feedback M5.C1). ``apply_update`` applies the
+# same rules where a node's update is merged outside the graph (the M6 team roles, tests).
+#
+# A new attempt of a failed run (``start_run(retry_failed=True)``) must start with empty lists, as before the
+# reducers existed. Its input therefore begins each list with ``RESET_ENTRY``: the reducer then drops the current
+# value and keeps only the entries after the marker. The marker is plain JSON, so a checkpointed input keeps it.
+
+RESET_KEY = "__reset__"
+RESET_ENTRY: dict[str, Any] = {RESET_KEY: True}
+
+
+def _base_and_new(current: list[dict[str, Any]] | None,
+                  new: list[dict[str, Any]] | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    entries = list(new or [])
+    if entries and isinstance(entries[0], Mapping) and dict(entries[0]) == RESET_ENTRY:
+        return [], entries[1:]
+    return list(current or []), entries
+
+
+def fresh_attempt_input(state: Mapping[str, Any]) -> dict[str, Any]:
+    """The graph input of a new attempt on an existing thread: every reducer list replaces the stored one."""
+    return {**state, **{name: [dict(RESET_ENTRY), *(state.get(name) or [])] for name in REDUCED_FIELD_NAMES}}
+
+
+def append_errors(current: list[dict[str, Any]] | None, new: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Error log: the new entries are appended in order; only the last ``MAX_LIST_ITEMS`` are kept."""
+    base, entries = _base_and_new(current, new)
+    return [dict(e) for e in [*base, *entries]][-MAX_LIST_ITEMS:]
+
+
+def upsert_actions(current: list[dict[str, Any]] | None, new: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """Action list: at most one entry per ``action_type``. A new entry replaces the earlier entry of its type (the
+    action store's view of that action is newer) and goes to the end; entries of other types keep their order."""
+    merged: dict[Any, dict[str, Any]] = {}
+    base, entries = _base_and_new(current, new)
+    for entry in [*base, *entries]:  # re-inserting moves a replaced type to the end
+        merged.pop(entry.get("action_type"), None)
+        merged[entry.get("action_type")] = dict(entry)
+    return list(merged.values())
+
+
+REDUCED_FIELDS = {"actions": upsert_actions, "errors": append_errors}
+REDUCED_FIELD_NAMES = tuple(REDUCED_FIELDS)
+
+
+def apply_update(state: Mapping[str, Any], update: Mapping[str, Any]) -> dict[str, Any]:
+    """The state after one node update, exactly as the graph's channels combine it: reducer fields through their
+    reducer, every other field replaced."""
+    merged = {**state, **update}
+    for name, reducer in REDUCED_FIELDS.items():
+        if name in update:
+            merged[name] = reducer(state.get(name), update.get(name))
+    return merged
+
+
 # ====================================================================== the state
 
 
 class WorkflowStateDict(TypedDict, total=False):
-    """LangGraph channel type. Values are plain JSON; see ``WorkflowState`` for meaning and rules."""
+    """LangGraph channel type. Values are plain JSON; see ``WorkflowState`` for meaning and rules. ``actions`` and
+    ``errors`` have reducers (above): a node returns only the entries it adds."""
 
     schema_version: int
     run_id: str
@@ -273,10 +333,10 @@ class WorkflowStateDict(TypedDict, total=False):
     risk_reasons: list[str]
     approval_status: str | None
     approval: dict[str, Any] | None
-    actions: list[dict[str, Any]]
+    actions: Annotated[list[dict[str, Any]], upsert_actions]
     status: str
     outcome: str | None
-    errors: list[dict[str, Any]]
+    errors: Annotated[list[dict[str, Any]], append_errors]
     usage: dict[str, Any]
 
 

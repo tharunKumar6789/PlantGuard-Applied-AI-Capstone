@@ -64,8 +64,7 @@ class EvidenceMismatch(Exception):
 
 
 def _failed(state: Mapping[str, Any], node: str, kind: str, detail: Any = None) -> dict[str, Any]:
-    errors = [dict(e) for e in state.get("errors", [])] + [wn._entry(node, kind, detail)]
-    return {"status": RunStatus.FAILED.value, "outcome": None, "errors": errors[-50:]}
+    return {"status": RunStatus.FAILED.value, "outcome": None, "errors": [wn._entry(node, kind, detail)]}
 
 
 def no_recommendation_record() -> dict[str, Any]:
@@ -207,13 +206,10 @@ def execute_approved_node(state: Mapping[str, Any], store: ActionStore) -> dict[
         result = store.record_approved_recommendation(state)
     except ActionStoreError as error:
         return _failed(state, EXECUTE_APPROVED, _kind(error), str(error))
-    entry = result.as_state_action()
-    actions = [dict(a) for a in state.get("actions", []) if a.get("action_type") != entry["action_type"]] + [entry]
-    update: dict[str, Any] = {"actions": actions, "status": RunStatus.COMPLETED.value,
+    update: dict[str, Any] = {"actions": [result.as_state_action()], "status": RunStatus.COMPLETED.value,
                               "outcome": Outcome.APPROVED_RECORDED.value}
     if not result.mirror_ok:
-        update["errors"] = ([dict(e) for e in state.get("errors", [])]
-                            + [wn._entry(EXECUTE_APPROVED, "mirror_unavailable", result.mirror_error)])[-50:]
+        update["errors"] = [wn._entry(EXECUTE_APPROVED, "mirror_unavailable", result.mirror_error)]
     return update
 
 

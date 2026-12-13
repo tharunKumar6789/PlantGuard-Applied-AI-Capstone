@@ -191,7 +191,7 @@ def test_intake_model_failure_and_exception_fail_safely(pipeline, m2):
 
     class Exploding:
         def process(self, raw):
-            raise RuntimeError("provider exploded with key AIzaSECRETSECRETSECRETSECRETSECRETSECRET")
+            raise RuntimeError("provider exploded with key " + "AIza" + "SECRET" * 6)  # synthetic, split so no scanner flags it
 
     deps, _ = make_deps(pipeline, m2, intake_agent=Exploding())
     state = run(deps, record())

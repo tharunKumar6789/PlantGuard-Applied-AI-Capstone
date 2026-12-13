@@ -57,7 +57,7 @@ from capstone.agents.procurement_agent import ProcurementRole
 from capstone.agents.rag_agent import CorpusEvidence, ManualRagRole
 from capstone.agents.safety_reviewer import HANDOFF_LIMIT_REACHED, REVISION_LIMIT_REACHED, SafetyReviewer
 from capstone.agents.team_roles import LogIntakeRole, MaintenanceRecommendationRole, part_numbers_in, record_handoff
-from capstone.schemas.state import MAX_DETAIL_CHARS, MAX_LIST_ITEMS, ApprovalStatus, Route, RunStatus
+from capstone.schemas.state import MAX_DETAIL_CHARS, MAX_LIST_ITEMS, ApprovalStatus, Route, RunStatus, apply_update
 from capstone.schemas.team import (
     HUMAN,
     MAX_HANDOFFS,
@@ -339,7 +339,7 @@ def store_draft_node(state: Mapping[str, Any], deps: TeamDeps) -> dict[str, Any]
 def _m5_node(state: Mapping[str, Any], function: Callable[[Mapping[str, Any]], dict[str, Any]], *,
              final: bool = False) -> dict[str, Any]:
     workflow = state["workflow"]
-    return _with_workflow(state, {**workflow, **function(workflow)}, final=final)
+    return _with_workflow(state, apply_update(workflow, function(workflow)), final=final)
 
 
 def auto_log_node(state: Mapping[str, Any], deps: TeamDeps) -> dict[str, Any]:

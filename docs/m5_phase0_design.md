@@ -1,5 +1,8 @@
 # PlantGuard M5 — Phase 0: Design and Implementation Plan (Workflow + checkpointing)
 
+> **Historical record (design and phase statuses as of 2026-11-22).** "Local, uncommitted" statements in this document
+> predate the commit `d7f369b` of 2026-11-28.
+
 Status: **P0 design REVISION 5 (2026-11-22; phase records up to P7). Revision 3 (atomic concurrency control §9.1, approval-evidence
 recovery rule §9.2, dependency dry run §12.1) was approved by the user together with the storage architecture.
 Revision 4 documents the recovery strategy for the M2 review queue (§9.1) and records phase M5-P1 (§20):

@@ -32,6 +32,7 @@ from capstone.schemas.state import (
     WorkflowState,
     WorkflowStateDict,
     recommendation_hash,
+    apply_update,
     to_graph_state,
     validate_state,
 )
@@ -68,8 +69,9 @@ class WorkflowDeps:
 
 
 def merge(state: Mapping[str, Any], update: Mapping[str, Any]) -> WorkflowStateDict:
-    """Apply a node's update and validate the whole state (raises ``StateError`` for a contradictory result)."""
-    return to_graph_state(validate_state({**state, **update}))
+    """Apply a node's update as the graph's channels do (reducers for ``actions`` and ``errors``) and validate the
+    whole state (raises ``StateError`` for a contradictory result)."""
+    return to_graph_state(validate_state(apply_update(state, update)))
 
 
 def _code(value: Any, default: str = "unknown") -> str:
@@ -89,9 +91,8 @@ def _entry(node: str, kind: str, detail: Any = None) -> dict[str, Any]:
 
 
 def _error(state: WorkflowState, node: str, kind: str, detail: Any = None, *more: dict[str, Any]) -> list[dict[str, Any]]:
-    """The state's errors plus new entries (bounded)."""
-    errors = [e.model_dump(mode="json") for e in state.errors]
-    return (errors + [_entry(node, kind, detail), *more])[-MAX_LIST_ITEMS:]
+    """The new error entries of this node (the ``errors`` reducer appends them to the state's errors)."""
+    return [_entry(node, kind, detail), *more][-MAX_LIST_ITEMS:]
 
 
 def _usage(state: WorkflowState, *, calls: int = 0, prompt: int | None = 0, completion: int | None = 0,
@@ -202,7 +203,7 @@ def context_node(state: Mapping[str, Any], deps: WorkflowDeps) -> dict[str, Any]
         update["history"] = []
         new_errors.append(_entry("context", "plant_history_unavailable", type(error).__name__))
     if new_errors:
-        update["errors"] = ([e.model_dump(mode="json") for e in current.errors] + new_errors)[-MAX_LIST_ITEMS:]
+        update["errors"] = new_errors[-MAX_LIST_ITEMS:]
     return update
 
 
