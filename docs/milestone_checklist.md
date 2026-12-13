@@ -1,5 +1,10 @@
 # Milestone checklist
 
+> **Current status (2026-12-13):** the rows below are kept as written at the time (dates in each row). The current
+> per-item status, with the 2026-12-13 live runs and the evaluator re-check, is
+> [docs/independent_audit_20261213.md](independent_audit_20261213.md); it supersedes any PARTIAL, "not committed" or
+> "commit ..." note below.
+
 Evidence for each milestone item, with the commands that reproduce it. Status follows the programme rubric:
 an item is met only with evidence (a run, a committed output or cited code). **PARTIAL means not met.**
 Responsible team member: _to be filled in by the team_.

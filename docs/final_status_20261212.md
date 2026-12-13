@@ -16,7 +16,8 @@ milestone tracker, per-milestone reports) link here.
 - **Offline is not live.** M5–M8 run on deterministic stand-in models. Results there measure control logic (routing,
   approval, refusal, fallback, tracing), not live-model quality. Nothing on this page claims a real-model validation
   that did not happen.
-- **No paid call** was made in this pass. Paid work that the owner still has to approve is listed in section 4.
+- **No paid call** was made in the 2026-12-12 pass. The owner-approved paid validations of 2026-12-13 (M3 live runs, M8
+  judge and re-score, M7 live trace) are in `docs/independent_audit_20261213.md` §3, §10 and §11.2.
 
 ## 2. Evaluation matrix
 

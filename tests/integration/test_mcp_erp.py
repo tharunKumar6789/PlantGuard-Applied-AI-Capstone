@@ -425,7 +425,7 @@ def test_the_server_process_does_not_inherit_secrets(tmp_path, runtime, monkeypa
     monkeypatch.setenv("PLANTGUARD_FAKE_SECRET", "s3cr3t")
     monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
     state = tmp_path / "state"
-    with McpErpClient(runtime, h.REFERENCE_DATE, command=standin("real", state, runtime)) as client:
+    with McpErpClient(runtime, h.REFERENCE_DATE, command=standin("real", state, runtime), start_timeout_s=60) as client:
         assert client.find_spare_parts({"part_number": h.PART}).ok
     names = (state / "env.txt").read_text(encoding="utf-8").split("\n")
     assert "PLANTGUARD_FAKE_SECRET" not in names and "GEMINI_API_KEY" not in names

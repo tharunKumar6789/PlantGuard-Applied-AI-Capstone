@@ -38,7 +38,7 @@ Total spent in this first round: **$0.066359** (second round: section 10). The M
 only the nine cases part 1 never sent (EV-012…EV-020); part 3 sent EV-011 once, on the owner's later instruction to
 complete the judge evaluation for every golden case ($0.000483, one attempt, within the original $0.10 judge cap).
 The part-1 failure stays in the record (`superseded_failures` in `judge_summary_combined.json`). The optional M8
-re-score after one change was **not** run (needs separate approval).
+re-score after one change was **not** run in this first round (it was run later, with approval: section 10).
 
 The T6 root cause was in the product, not the harness: rule 12 of the system prompt asked for the "site" wording.
 Fixed in `6ed045b` (one exact label in the prompt and the reply header; when a reply repeats the note without the
@@ -158,8 +158,8 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 
 | Status | Count | Items |
 |---|---|---|
-| PASS | 64 | all others |
-| PARTIAL | 2 | M3.C4, M8.C2 |
+| PASS | 66 | all others (M3.C4 and M8.C2 after section 10; M6.C4/C5 and M7.C2/C4 after sections 11.1 and 11.2) |
+| PARTIAL | 0 | — |
 | BLOCKED | 11 | M4.A1–A3, M5.A4, M6.A1, A3, A4, M7.A2–A4, M8.A4 |
 | FAIL | 0 | — |
 | NOT STARTED | 0 | — |
@@ -168,10 +168,15 @@ Every core item (C1–C6) is PASS locally (M6.C4/C5 and M7.C2/C4 after sections 
 
 ## 6. What looks complete in documentation but is weaker in evidence
 
-1. **M7.C2/C4:** the mechanism is real and tested, but no committed trace contains a real model call. A reviewer
-   reading `m7_kpis` sees cost 0 (correctly labelled stand-in). Closing this needs one live traced run (paid).
-2. **M8.C2:** the live judge run exists; the "re-score after one change" half of the feedback does not.
-3. **M3.C4:** the live run failed T6; the fix is offline-tested only.
+Items 1–3 and 7 below were written before sections 10 and 11 and are kept as found; each says how it was resolved.
+
+1. **M7.C2/C4:** the mechanism is real and tested, but no committed trace contained a real model call. *Resolved in
+   section 11.2:* one live traced request (1,387 tokens, $0.000594). Remaining limit: the team command lines still
+   run stand-in models, so per-agent token use is not shown live.
+2. **M8.C2:** the live judge run existed; the "re-score after one change" half did not. *Resolved in section 10*
+   (both runs 36/36). Remaining limit: the judge scores stored M4 answers, not M8 end-to-end recommendations.
+3. **M3.C4:** the live run failed T6; the fix was offline-tested only. *Resolved in section 10* (T6 PASS live in
+   runs 2 and 3).
 4. **M4.C5:** the comparison is honest but shows a trade-off (dev Hit@1 down 2 cases against dense-only).
 5. **Golden-set human review (G21):** the 20 golden scores are the AI assistant's; no human has confirmed them. The
    review pack `docs/m4_golden_review_pack.md` is ready; the sheet `docs/m4_golden_review_sheet.md` is empty in its
@@ -179,14 +184,14 @@ Every core item (C1–C6) is PASS locally (M6.C4/C5 and M7.C2/C4 after sections 
 6. **Evidence pointers fixed during this audit:** `docs/final_status_20261212.md` cited
    `evaluation/reports/m4_baseline_vs_change/` (the folder is `evaluation/reports/rag_eval/m4_baseline_vs_change/`);
    README §6 still said the AI4I file comes only from the package (tracked since `049d8c2`).
-7. **The evaluator's view:** until a push to `personal`, the evaluator still sees `d7f369b`, where every gap of the
-   PDF is still present.
+7. **The evaluator's view:** until a push to `personal`, the evaluator still saw `d7f369b`. *Resolved:* `c44a69e`
+   was pushed to `personal/main` on 2026-12-13 with the owner's approval.
 
 ## 7. Audit gaps G01–G25
 
 | Gap | Status | Evidence or reason |
 |---|---|---|
-| G01, G02 push and tracking | NOT STARTED | Remote actions; need the owner's explicit approval |
+| G01, G02 push and tracking | PASS | Pushed to `personal/main` on 2026-12-13 (owner approval) |
 | G03 key-like literals | PASS | `4aa1dac` |
 | G04 clean-clone suite | PASS | `evaluation/reports/final_validation_20261213/` |
 | G05 user documentation | PASS | committed |
@@ -207,10 +212,11 @@ Every core item (C1–C6) is PASS locally (M6.C4/C5 and M7.C2/C4 after sections 
 
 | Action | Closes | Cost | Who |
 |---|---|---|---|
-| Push the local commits to `personal` | Makes every local PASS visible (G01, G02) | none | owner approval |
-| One live T1–T9 run on the fixed code | M3.C4 | ≈$0.06 (cap $0.20) | owner approval |
-| M8 re-score after one change | M8.C2 | ≈$0.04 per run (two runs) | owner approval |
-| One live traced team run | M7.C2/C4 limitation | small; needs a live mode for the team workflow | owner decision |
+| ~~Push the local commits to `personal`~~ | done 2026-12-13 | — | — |
+| ~~One live T1–T9 run on the fixed code~~ | done (section 10; run 3 T8 INCONCLUSIVE without a leak) | — | — |
+| ~~M8 re-score after one change~~ | done (section 10) | — | — |
+| One live traced **team** run | remaining M7 limit (per-agent token use; a single live intake span exists, section 11.2) | small; needs a live mode for the team workflow | owner decision |
+| A completed critical-asset purchase | remaining M6 limit (section 11.1) | needs plant data without an open order for the cited parts | owner decision |
 | Human review of the 20 golden cases | G21 | reviewer time | a team member |
 | The rubric text for the BLOCKED items | 11 BLOCKED items | — | instructor |
 

@@ -25,7 +25,7 @@ page says what the archive holds, where it must be unpacked and how to verify it
 Since 2026-12-11 a clean clone also contains the synthetic data snapshot, and the runtime copies are regenerated
 offline (section 4 and the root README §6): `/health`, the demonstrations and the M8 evaluation check then run without
 the package and without an API key (verified on clean clones on 2026-12-13). The package is still needed for the Qdrant
-index with real embeddings and the AI4I file; without it the tests that need them skip themselves with a reason.
+index with real embeddings (the AI4I file is tracked in Git since 2026-12-13); without it the tests that need them skip themselves with a reason.
 (Earlier text, before 2026-12-11: without the package `/health` answered 503 and the demonstrations could not run.)
 
 ## 3. Contents

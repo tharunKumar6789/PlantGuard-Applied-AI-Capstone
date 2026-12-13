@@ -5,6 +5,10 @@ Consolidated status against the repository's acceptance map (README §5 and §6.
 the repository, so no rubric-only items are listed. **PASS (local)** = verified on the development machine; the code and
 the tracked evidence were committed in `d7f369b` on 2026-11-28 (the root README §10 lists which run folders are tracked).
 
+> **Current status (2026-12-13):** this page keeps its historical rows. The current per-item status is in
+> [docs/independent_audit_20261213.md](independent_audit_20261213.md) (66 PASS, 0 PARTIAL, 11 BLOCKED) and the update
+> note at the top of this page; where a row below says PARTIAL or "not committed", that audit supersedes it.
+
 Last updated: **2026-12-09**. Full offline suite: **5,344 passed, 0 failed, 3 xfailed (DEF-03), 32 deselected (live)**,
 exit 0, 42 min 31 s (2026-11-28; the phase G run of 2026-11-27 gave 5,324 passed before the AI4I tests were added; an
 earlier attempt was interrupted by an unexpected shutdown and stays unverified). M5 manifest 37/37; M4 freeze unchanged.

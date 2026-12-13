@@ -135,11 +135,11 @@ offline (below) and runs every offline demonstration, the API and the M8 evaluat
 [DATA_PACKAGE.md](DATA_PACKAGE.md) for the contents, the required location, the verification commands and the
 download-link field, and [docs/submission_guide.md](docs/submission_guide.md) §3) is still the delivery for the one
 item that is not in Git and cannot be rebuilt offline: the Qdrant index with real embeddings (the AI4I file is also in
-the package, and tracked in Git since 2026-12-12, commit `049d8c2`). The package contains:
+the package, and tracked in Git since 2026-12-13, commit `049d8c2`). The package contains:
 
 | Folder | Content | Needed for |
 |---|---|---|
-| `data/plantguard/` | Data Toolkit output: corpus (13 Markdown + 13 PDF documents, `index.json`), intake records (200), mock tables (14 tables, CSV + JSON), golden set, manifest | everything |
+| `data/plantguard/` | Data Toolkit output: corpus (13 Markdown + 13 PDF documents, `index.json`), intake records (200), mock tables (14 tables, CSV + JSON), golden set, manifest | everything; **also tracked in Git**, so a clone has these files without the package |
 | `data/processed/plantguard/` | Ingested corpus: `chunks.jsonl` (135 chunks), `documents.jsonl`, `ingestion_report.json` | retrieval, workflow, API, evaluation |
 | `data/external/ai4i2020/` | AI4I 2020 public sensor dataset (UCI, CC BY 4.0) | provenance only — **not used by any code** (open question for the instructor) |
 | `runtime/mock_api/` | Seeded copy of the 14 mock tables + `seed_manifest.json` | tools, workflow, API |
@@ -187,7 +187,7 @@ disabled) and `PLANTGUARD_API_LOOKUPS` (`local` or `mcp`). The API never reads `
 
 ## 8. Running PlantGuard
 
-Three command-line entry points share the same state layout (`--state-dir`, default `runtime/`):
+These command-line entry points share the same state layout (`--state-dir`, default `runtime/`):
 
 | Command | Milestone | Purpose |
 |---|---|---|
@@ -297,7 +297,7 @@ what they would delete unless `--yes` is given.
 | Discard a workflow/API state folder | delete the folder given as `--state-dir` or `PLANTGUARD_STATE_DIR` (for example `Remove-Item -Recurse C:\Temp\pg_api`) | removes that folder's runs, decisions, checkpoints, traces and API sequence counter | irreversible; never point it at a folder you want to keep. The default state folder is `runtime/`, which also holds the read-only seed data (`runtime/mock_api`, `runtime/memory`, `runtime/qdrant`): do **not** delete `runtime/` as a whole |
 | Reset the default workflow state only | delete `runtime/outputs/workflow_actions.sqlite3` and the contents of `runtime/checkpoints/` (keep the `.gitkeep` files) | the default `runtime/` state starts empty | irreversible; deleting `checkpoints/` alone removes run history but not the action database |
 | Reset the simulated human-review queue (M2) | `python scripts/reset_human_reviews.py` (dry run), then `python scripts/reset_human_reviews.py --yes` | deletes only `runtime/outputs/human_review_requests.jsonl` | discards every recorded review request; refuses without `--yes` |
-| Re-seed the mock plant tables | `python scripts/seed_runtime.py --check` (compare), then `python scripts/seed_runtime.py --reset` | replaces `runtime/mock_api/` with a fresh copy of `data/plantguard/mock_api/` and a new `seed_manifest.json` | needs `data/plantguard/mock_api/` (data package) |
+| Re-seed the mock plant tables | `python scripts/seed_runtime.py --check` (compare), then `python scripts/seed_runtime.py --reset` | replaces `runtime/mock_api/` with a fresh copy of `data/plantguard/mock_api/` and a new `seed_manifest.json` | needs `data/plantguard/mock_api/` (tracked in Git) |
 | Delete the Qdrant collection | `python scripts/reset_index.py` (dry run), then `python scripts/reset_index.py --yes` | deletes only the configured collection in `runtime/qdrant`; corpus files untouched | rebuilding the real index needs **paid** embeddings (`scripts/build_index.py --confirm-paid-calls`, approval required); otherwise restore `runtime/qdrant/` from the data package |
 | Restore the M3 memory database | replace `runtime/memory/plantguard_memory.sqlite3` with the copy from the data package (verify its checksum) | back to the delivered 429 plant records | `scripts/memory_admin.py` has `init`, `seed`, `purge` and `delete-user`, but no full reset; `seed` refreshes the plant namespace and is not guaranteed to reproduce the delivered file byte for byte |
 
@@ -376,9 +376,11 @@ python scripts/demo_team_workflow.py     # M6: 16 commands — team run, exact-d
 python scripts/demo_reliability.py       # M7: retries, circuit breaker, safe fallback, traces
 ```
 
-Note: without an output option, `demo_team_workflow.py`, `demo_reliability.py` and `demo_kill_resume.py` overwrite
-their committed transcripts under `evaluation/reports/`. To keep the committed evidence untouched, pass
-`--report-dir <new folder>` (`--out <new folder>` for `demo_kill_resume.py`). `demo_agent.py` always writes a new
+Note: without an output option, `demo_team_workflow.py` and `demo_kill_resume.py` overwrite their committed
+transcripts under `evaluation/reports/`; `demo_reliability.py` writes to `evaluation/reports/reliability_demo/` (not
+tracked). To keep the committed evidence untouched, pass `--report-dir <new folder>` (`--out <new folder>` for
+`demo_kill_resume.py`). `demo_reliability.py` uses real 2-second dependency timeouts: on a heavily loaded machine its
+first step can time out; run it again on its own. `demo_agent.py` always writes a new
 timestamped folder (`--out-dir` to choose another).
 
 Step-by-step presenter guide including the API and evaluation: [docs/demo_steps.md](docs/demo_steps.md).
@@ -397,7 +399,7 @@ PLANTGUARD_API_KEY='<16+ characters>' docker compose up -d --build
 (all pinned Linux wheels installed, `pip check` clean), runs as uid 10001, contains no data, database or key, becomes
 `healthy` with the data mounted and `unhealthy` (503) without them, enforces the key, keeps its numbering across a
 restart, and its volume survives a backup and restore. The full test suite also passed in a Linux container (5,735
-passed, 0 failed, network disabled). Not tested: a deployment on another machine or a cloud host, TLS, and access from
+passed, 0 failed, network disabled; 5,744 passed at `24d09de`, see the update note at the top). Not tested: a deployment on another machine or a cloud host, TLS, and access from
 another computer. Guide, the 11 checks and their results:
 [docs/m8_deployment_guide.md](docs/m8_deployment_guide.md) §11; evidence in
 `evaluation/reports/final_validation_20261213/`.
