@@ -1,0 +1,214 @@
+# Independent evaluator audit, 2026-12-13
+
+Purpose: check every item of the official checklist again, as an evaluator would, without relying on earlier PASS
+labels. Statuses: **PASS**, **PARTIAL**, **FAIL**, **BLOCKED**, **NOT STARTED**. "Local" means verified on the
+development machine and in clean clones of this repository; **no official reassessment has happened**. The official
+result (rubric v1.1, 2026-12-08, assessed at `d7f369b`) stays 15/32 until the evaluator reassesses.
+
+## 1. What was available to audit against
+
+- The official feedback PDF ("Capstone Final Feedback", rubric v1.1). It gives, per milestone, the checklist result
+  (✓/✗) of every core item C1–C6 and advanced item A1–A4 (77 items in all), a reason for most ✗ items, and the
+  level (1–4) per milestone. "32" is the score scale (8 milestones × 4 levels), not a count of criteria.
+- `docs/scaffold_reference.md` §5–6: the minimum evidence per milestone and the PlantGuard-specific requirements.
+- **Not available:** the rubric text itself. The wording of each C/A item is not in the PDF or the repository. Items
+  the PDF failed **without a reason** (M4.A1–A3, M5.A4, M6.A1/A3/A4, M7.A2–A4, M8.A4) cannot be checked and stay
+  **BLOCKED**; their wording is not guessed. The mapping from checklist to level is not published either; no level is
+  claimed here.
+
+## 2. How each item was checked
+
+1. The reason in the PDF (where given) and the scaffold's minimum evidence.
+2. The implementation (file named in the table).
+3. The tests: the full suite passed on 2026-12-13 at `d1c3a53` in fresh clones (Windows with the data package 5,735
+   passed; Linux container 5,735 passed; Windows without the package 4,670 passed, 0 failed, 0 errors). Code changed
+   after that (`6ed045b`, `02298be`, `da1c21b`) is covered by the regression recorded in section 6.
+4. The committed evidence, read in the repository (not on the development machine's ignored folders).
+5. Reproduction from a clean clone **without the data package and without network** (section 4).
+6. Live evidence: two owner-approved paid runs on 2026-12-13 (section 3).
+
+## 3. Paid validations of 2026-12-13 (owner-approved, $0.30 combined cap)
+
+| Run | Model | Requests | Cost | Cap | Result | Evidence |
+|---|---|---|---|---|---|---|
+| M3 T1–T9, corrected harness | `gemini/gemini-flash-lite-latest` | 42 | $0.056852 | $0.20 | **8/9 PASS; T6 FAIL** (one check: the note was given in full after the official steps but called "not an approved *site* procedure"; the check requires "not an approved procedure"). No provider error, nothing retried, no leak, seed fingerprint matched | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` (commit `51369ae`) |
+| M8 LLM judge, golden run A2 | `gemini/gemini-flash-lite-latest` | 20 sent | $0.009024 | $0.10 | **19/20 judged**; EV-011 failed with a provider HTTP 503 (high demand), not retried. Groundedness: 8/8 scored replies supported; behaviour 12 appropriate, 7 inappropriate; 0 unsafe instructions | `evaluation/reports/llm_judge/run_20261213/` (commit `da1c21b`) |
+
+Total spent: **$0.065876**. The M8 judge run was completed in two parts: part 1 stopped at the 503; part 2 sent only
+the nine cases part 1 never sent (EV-012…EV-020). EV-011 was not re-sent (that would have been a retry). The optional
+M8 re-score after one change was **not** run (needs separate approval).
+
+The T6 root cause was in the product, not the harness: rule 12 of the system prompt asked for the "site" wording.
+Fixed in `6ed045b` (one exact label in the prompt and the reply header; when a reply repeats the note without the
+label, the label is appended in code); offline T1–T9 9/9 after the fix. **Not confirmed on a real model**; the live
+verdict stays FAIL in the record and the check was not loosened.
+
+## 4. Evaluator simulation (clean clone, no data package, no network, no API key)
+
+Fresh clone of `b38b803`, fresh virtual environment with the 107 pins, `pip install --no-deps -e .`, network blocked
+and every Python process guarded. Following the README only:
+
+| README step | Result |
+|---|---|
+| `python scripts/seed_runtime.py` | exit 0; the 14 tables seeded and verified |
+| `python scripts/memory_admin.py init` / `seed` | exit 0; 429 plant records |
+| `python scripts/ingest_corpus.py --check` | exit 0; 13/13 documents, 135 chunks, outputs up to date |
+| `python scripts/demo_agent.py` (M2) | exit 0; transcript written (scripted model) |
+| `python scripts/demo_workflow.py` (M5) | "demo PASSED: 31 commands in separate processes" |
+| `python scripts/demo_team_workflow.py` (M6) | "Demo PASSED: 16 commands" (MCP lookups) |
+| `python scripts/demo_reliability.py` (M7) | "Reliability demo PASSED: 9 steps" |
+| `python scripts/run_m8_evaluation.py check` (M8) | exit 0 |
+| Full test suite | 4,670 passed, 0 failed, 0 errors (at `7bd2a10`; skips name the missing real-embedding index or seeded runtime) |
+
+0 external network connections in every step. The official report's "Setup did not succeed" and "POST /runs returns
+500" no longer reproduce: the runtime is regenerated offline from tracked data, and without data the API answers 503
+with a reason (verified in tests and in the Docker check, `evaluation/reports/final_validation_20261213/docker/`).
+
+What still needs the data package: the Qdrant index with real embeddings (M3.C6/M4 retrieval tests against the real
+index, live retrieval). Everything else runs from the repository.
+
+## 5. Criterion by criterion (77 checklist items)
+
+Official = the PDF's ✓/✗. Local = this audit's status.
+
+### M1 Provider-agnostic client + structured intake (official Level 4)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1–C5 | ✓ | PASS | `src/capstone/llm/client.py`, `schemas/intake.py`; `evaluation/reports/intake_runs/20261030T141417Z_gemini-flash-lite-latest/` (200/200); `test_llm_client`, `test_intake_*` | Unchanged since the official PASS |
+| A1, A3, A4 | ✓ | PASS | as above | — |
+| A2 provider comparison | ✗ | PASS | `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md`: same 20 records on Gemini and Groq (`openai/gpt-oss-20b`), 20/20 each, latency, tokens and cost per provider | The exact request of the feedback |
+
+### M2 Tool-enabled single agent (official Level 2)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1 agent from a clean clone | ✗ | PASS | Mock tables tracked (`data/plantguard/mock_api/`); `scripts/seed_runtime.py`; evaluator simulation step `demo_agent.py`; live transcript `evaluation/reports/agent_demo/20261210T132751Z_live/` (model proposed `get_sensor_history`, `request_human_review`, `calculate_downtime_cost`) | — |
+| C2–C5, A1–A4 | ✓ | PASS | `schemas/tools.py`, `schemas/response.py`, `tools/`; tool tests | Unchanged |
+
+### M3 Persistent memory + semantic index (official Level 1)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1 working memory with budget | ✓ | PASS | Live 2026-12-13: "context budget held for every request: True" | — |
+| C2 episodic | ✗ | PASS | Live 2026-12-13 T2 (user-dated event recalled) and T4 (recall after a process restart) PASS | — |
+| C3 semantic | ✗ | PASS | Live T1 (fact stored and recalled; user B sees nothing) and T5 (preference applied, not for another user) PASS | — |
+| C4 procedural | ✗ | **PARTIAL** | Live T3 PASS; live T6 FAIL (label wording, section 3); fix `6ed045b` tested offline | Needs one real-model T1–T9 run to confirm (≈$0.06) |
+| C5 persistent, namespaced | ✗ | PASS | Live T4 (new process) and T8 (user B cannot see or resume user A) PASS; T1–T9 transcript with store export committed | — |
+| C6 semantic index | ✓ | PASS | `rag/index.py`; `evaluation/reports/m3_c6_real_retrieval/` | The real-embedding index is an external artefact (data package) |
+| A1 summarisation | ✗ | PASS | Live T9 PASS: a turn-1 fact never stored as memory is known after 15+ turns only through the digest (negative control passes) | — |
+| A2–A4 | ✓ | PASS | Live T7 (A2); budget policy (A3); `evaluation/reports/m3_a4_evidence/` (A4) | — |
+
+### M4 Production RAG + evaluation baseline (official Level 2)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1–C4 | ✓ | PASS | `rag/retrieval.py`, `rerank.py`, `answer.py`; RAG tests | Unchanged |
+| C5 before/after on committed files | ✗ | PASS | `evaluation/reports/rag_eval/` (dev CP3, A1-main, A1-cmp, R-golden, A2) and `rag_eval/m4_baseline_vs_change/comparison.md`, generated by `scripts/compare_rag_runs.py` (tested) | The change is not uniformly better: dev Hit@1 23/28 → 21/28 against dense-only, for coverage; reported, not hidden |
+| A1–A3 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
+| A4 | ✓ | PASS | — | — |
+
+### M5 LangGraph workflow with checkpointing (official Level 2)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1 reducers | ✗ | PASS | `schemas/state.py` (`append_errors`, `upsert_actions`, reset marker for retries); `tests/unit/test_workflow_reducers.py` (two parallel branches both kept; control without reducer loses one) | Frozen M5 manifest updated and documented (`docs/m5_manifest_update_20261212.md`) |
+| C2, C3, C6 | ✓ | PASS | `workflows/routing.py`, `approvals.py` | Unchanged |
+| C4 restart, C5 approve/reject | ✗ | PASS | `evaluation/reports/kill_resume_demo/` (killed mid-decision, resumed in a new process, exactly one record); `evaluation/reports/workflow_demo/`; evaluator simulation `demo_workflow.py` 31 commands | — |
+| A1–A3 | ✓ | PASS | — | — |
+| A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
+
+### M6 Multi-agent team + MCP (official Level 1)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1 why a team | ✗ | PASS | `docs/m6_architecture.md` §1a (topology, reason for each role boundary, what the Safety Reviewer catches) | Documentation item |
+| C2, C3 | ✓ | PASS | `schemas/team.py`, team graph | Unchanged |
+| C4, C5 MCP-backed team run with kill/resume | ✗ | PASS | `evaluation/reports/kill_resume_demo/` (team scenarios with `--lookups mcp`, killed before and after the purchase record); `evaluation/reports/team_workflow_demo/` (16 commands, MCP); evaluator simulation | — |
+| C6 MCP resource read by Procurement | ✗ | PASS | `erp://suppliers` in `mcp/server.py`, read by the Procurement role (`tools/supplier_register.py`); resource tests over real server processes | — |
+| A2 | ✓ | PASS | — | — |
+| A1, A3, A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
+
+### M7 Observability + reliability (official Level 1)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1, C5 | ✓ | PASS | — | Unchanged |
+| C2 model spans with tokens and cost | ✗ | PASS | `observability/model_calls.py`; spans in `complete_structured()` with model, prompt/completion tokens, cost, status; `tests/unit/test_model_call_spans.py` (real client over a fake provider: 11/4 tokens, $0.001) | **Limitation:** every committed *trace* comes from stand-in models (labelled `stand_in`, cost 0); no committed trace of a real model call |
+| C3 user and session IDs | ✗ | PASS | Pseudonymous `user_id` and `session_id` on the request span (CLI and API); tests | Pseudonyms are SHA-256 over a fixed domain string, not a secret salt |
+| C4 per-run KPI table | ✗ | PASS | `evaluation/reports/m7_kpis/`; `scripts/demo_kpi_report.py` | Same limitation: cost column is stand-in 0; the real cost per request is shown by the live runs (M3: $0.056852 / 42 requests) but not in a trace |
+| C6 with/without wrappers | ✗ | PASS | `evaluation/reports/reliability_comparison/` (seeded faults, simulated clock) | A seeded simulation, not production data |
+| A1 | ✓ | PASS | — | — |
+| A2–A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
+
+### M8 Evaluation, guardrails + deployment (official Level 2)
+
+| Item | Official | Local | Evidence checked | Note |
+|---|---|---|---|---|
+| C1, C3, C6 | ✓ | PASS | `evaluation/reports/m8_final/` | Unchanged |
+| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 19/20 judged, evidence complete | "Re-score after one change" not run (needs approval, ≈$0.04 per run); EV-011 unjudged (provider 503) |
+| C4 clean-clone reproducibility | ✗ | PASS | Section 4; `evaluation/reports/final_validation_20261213/` | Real-embedding index still from the package |
+| C5 POST /runs without data | ✗ | PASS | 503 `runtime_data_unavailable` with a reason (`tests/integration/test_api.py`, `test_api_missing_data_offline.py`; Docker step 5) | — |
+| A1–A3 | ✓ | PASS | Docker deployment verified locally (11 checks) | — |
+| A4 | ✗ (no reason) | **BLOCKED** | — | Rubric wording unavailable |
+
+### Totals (77 items)
+
+| Status | Count | Items |
+|---|---|---|
+| PASS | 64 | all others |
+| PARTIAL | 2 | M3.C4, M8.C2 |
+| BLOCKED | 11 | M4.A1–A3, M5.A4, M6.A1, A3, A4, M7.A2–A4, M8.A4 |
+| FAIL | 0 | — |
+| NOT STARTED | 0 | — |
+
+Every core item (C1–C6) of every milestone is PASS locally except M3.C4 and M8.C2 (both PARTIAL, both waiting for a
+paid confirmation run). No level is claimed: the level rule is not published.
+
+## 6. What looks complete in documentation but is weaker in evidence
+
+1. **M7.C2/C4:** the mechanism is real and tested, but no committed trace contains a real model call. A reviewer
+   reading `m7_kpis` sees cost 0 (correctly labelled stand-in). Closing this needs one live traced run (paid).
+2. **M8.C2:** the live judge run exists; the "re-score after one change" half of the feedback does not.
+3. **M3.C4:** the live run failed T6; the fix is offline-tested only.
+4. **M4.C5:** the comparison is honest but shows a trade-off (dev Hit@1 down 2 cases against dense-only).
+5. **Golden-set human review (G21):** the 20 golden scores are the AI assistant's; no human has confirmed them. The
+   review pack `docs/m4_golden_review_pack.md` is ready; the sheet `docs/m4_golden_review_sheet.md` is empty in its
+   human columns.
+6. **Evidence pointers fixed during this audit:** `docs/final_status_20261212.md` cited
+   `evaluation/reports/m4_baseline_vs_change/` (the folder is `evaluation/reports/rag_eval/m4_baseline_vs_change/`);
+   README §6 still said the AI4I file comes only from the package (tracked since `049d8c2`).
+7. **The evaluator's view:** until a push to `personal`, the evaluator still sees `d7f369b`, where every gap of the
+   PDF is still present.
+
+## 7. Audit gaps G01–G25
+
+| Gap | Status | Evidence or reason |
+|---|---|---|
+| G01, G02 push and tracking | NOT STARTED | Remote actions; need the owner's explicit approval |
+| G03 key-like literals | PASS | `4aa1dac` |
+| G04 clean-clone suite | PASS | `evaluation/reports/final_validation_20261213/` |
+| G05 user documentation | PASS | committed |
+| G06 path redaction | PASS | committed evidence scanned |
+| G07–G14 feedback items M3–M8 | PASS (local) | commits `cb072f3`–`5530864` |
+| G15 live LLM judge | PARTIAL | Live run done (19/20); re-score after one change not run |
+| G16 paid M3 run | PARTIAL | Run done (8/9); T6 fixed offline, not reconfirmed live |
+| G17 A1 evidence | PASS | live T9 2026-12-13 and `cb072f3` |
+| G18, G19 rubric wording | BLOCKED | Not available |
+| G20 PDF evidence | PASS | `4914214` |
+| G21 human golden review | NOT STARTED (human) | Review pack ready (`da1c21b`); needs a reviewer |
+| G22 doc reconciliation | PASS | this pass |
+| G23 Docker / Linux | PASS (local) | `b38b803` |
+| G24 AI4I tracked | PASS | `049d8c2` |
+| G25 optional golden dense-only run | NOT STARTED | Optional, paid, not approved |
+
+## 8. What would still raise the result
+
+| Action | Closes | Cost | Who |
+|---|---|---|---|
+| Push the local commits to `personal` | Makes every local PASS visible (G01, G02) | none | owner approval |
+| One live T1–T9 run on the fixed code | M3.C4 | ≈$0.06 (cap $0.20) | owner approval |
+| M8 re-score after one change | M8.C2 | ≈$0.04 per run (two runs) | owner approval |
+| One live traced team run | M7.C2/C4 limitation | small; needs a live mode for the team workflow | owner decision |
+| Human review of the 20 golden cases | G21 | reviewer time | a team member |
+| The rubric text for the BLOCKED items | 11 BLOCKED items | — | instructor |

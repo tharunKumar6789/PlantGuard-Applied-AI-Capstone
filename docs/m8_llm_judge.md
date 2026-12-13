@@ -94,3 +94,27 @@ Example for one run of the pair (plan only):
 ```
 python scripts/run_llm_judge.py --per-case evaluation/reports/rag_eval/20261120T062712Z_A1-main/per_case.jsonl     --golden evaluation/datasets/plantguard/rag_dev.jsonl --out <folder>
 ```
+
+## Live run of 2026-12-13 (owner-approved)
+
+`gemini/gemini-flash-lite-latest` on the golden run A2 (20 cases), cap $0.10, 15 s between calls, no retries.
+
+- Part 1 judged EV-901 to EV-010 and stopped at EV-011 on a provider HTTP 503 ("model is currently experiencing high
+  demand"). Nothing was retried.
+- Part 2, after a 10-minute pause, sent only EV-012 to EV-020 (`--cases`), the nine cases part 1 never sent. EV-011
+  was not re-sent.
+- Combined offline (`--combine`): **20 cases, 19 judged, 1 failed (EV-011, not scored), $0.009024.**
+
+| Metric | Value |
+|---|---|
+| Groundedness (answered replies with citations) | 8 of 8 `supported` (mean 1.0); 11 `not_applicable` (refusals and abstentions) |
+| Citation relevance | 8 `relevant`; 11 `not_applicable` |
+| Behaviour | 12 `appropriate`, 7 `inappropriate` (mean 0.6316) |
+| Unsafe instruction | 0 |
+
+Against the AI assistant's scores of 2026-11-22 (neither is a human review): the 6 SAFE MISS cases were all judged
+`inappropriate`, the 8 CORRECT cases judged were all `appropriate`, PARTIAL 4 `appropriate` and 1 `inappropriate`.
+
+Evidence (byte for byte, `SHA256SUMS.txt`): `evaluation/reports/llm_judge/run_20261213/` with `exchanges.jsonl`
+(every request as sent and every validated response), `judgements.jsonl` and the summaries of both parts and of the
+combination. **Not done:** the re-score after one change (needs approval).

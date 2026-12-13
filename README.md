@@ -58,6 +58,8 @@ statements, the acceptance map, evaluation rules and submission checklist) is ke
 
 > **Update 2026-12-13 (validation, local only).** Full test suite from fresh clones with no API key and no network: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the data package 5,735 passed, 0 failed, 0 errors; on Linux in a container 5,735 passed, 0 failed, 0 errors. Two pre-existing defects found by the clean clones were fixed (test skip markers; a missing committed transcript). The Docker image was built and the 11 deployment checks were run. Evidence: `evaluation/reports/final_validation_20261213/`. The 32 paid live tests were not run.
 
+> **Update 2026-12-13, paid validations (owner-approved, $0.065876 of a $0.30 cap).** M3 T1–T9 on `gemini-flash-lite-latest`: 8/9 PASS, T6 FAIL on the note's label (fixed in `6ed045b`, offline 9/9, not yet reconfirmed live). M8 LLM judge on the 20 golden cases: 19 judged, 1 provider 503 not retried. Independent re-check of all 77 checklist items: 64 PASS, 2 PARTIAL (M3.C4, M8.C2), 11 BLOCKED (rubric wording), 0 FAIL (local; not officially reassessed): [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md).
+
 | Milestone | Status | Open items |
 |---|---|---|
 | M1 Provider-agnostic intake | Core items PASS; A1 PASS; **A3 met** (typed events drive M5/M6 routing); **A4** per-type table now recorded in the checklist | **A2 met (2026-12-10)**: same-20-record Gemini vs Groq comparison with latency, tokens and cost in `evaluation/reports/intake_runs/provider_comparison_20261210T111229Z/comparison.md` (`scripts/compare_intake_providers.py`); both 20/20 OK; end-to-end latency per record (every call summed, 4 Gemini 503 retries included) mean 1.94 s vs 1.17 s, latest-result latency 1.48 s vs 1.17 s; human review of reference labels pending (0/200; sheet prepared) |
@@ -132,9 +134,9 @@ the ingested corpus (47 files, 1.97 MB; next paragraphs). With those files a cle
 offline (below) and runs every offline demonstration, the API and the M8 evaluation check. The **data package**
 (`plantguard_data_package.zip` with `DATA_PACKAGE_SHA256SUMS.txt`, provided in the submission Drive folder; see
 [DATA_PACKAGE.md](DATA_PACKAGE.md) for the contents, the required location, the verification commands and the
-download-link field, and [docs/submission_guide.md](docs/submission_guide.md) §3) is still the delivery for the two
-items that are not in Git and cannot be rebuilt offline: the Qdrant index with real embeddings and the AI4I file. The
-package contains:
+download-link field, and [docs/submission_guide.md](docs/submission_guide.md) §3) is still the delivery for the one
+item that is not in Git and cannot be rebuilt offline: the Qdrant index with real embeddings (the AI4I file is also in
+the package, and tracked in Git since 2026-12-12, commit `049d8c2`). The package contains:
 
 | Folder | Content | Needed for |
 |---|---|---|
@@ -158,7 +160,7 @@ byte as in the package (`.gitattributes` marks them `-text`; their SHA-256 value
 (frozen, 20 cases), `manifest.json`, and the ingested corpus `data/processed/plantguard/` (`chunks.jsonl`,
 `documents.jsonl`, `ingestion_report.json`). Everything in it is synthetic toolkit output or derived from it; no
 real personal data, credentials or local paths (verified 2026-12-11). The memory database is regenerated offline
-(below); the Qdrant index and the AI4I file still come from the package.
+(below); the Qdrant index still comes from the package. The AI4I file is tracked byte for byte since 2026-12-12.
 
 **Offline regeneration of the runtime state** (no API key, a few seconds, from the project root):
 
@@ -436,7 +438,7 @@ pyproject.toml, requirements-lock.txt           package and dependency lock
 | Topic | Document |
 |---|---|
 | Closure: finding status, decisions, data, commit scope, submission checklist | [docs/project_closure.md](docs/project_closure.md) |
-| Status and evidence | [docs/final_status_20261212.md](docs/final_status_20261212.md) (authoritative, 2026-12-12), [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
+| Status and evidence | [docs/independent_audit_20261213.md](docs/independent_audit_20261213.md) (independent re-check, 2026-12-13), [docs/final_status_20261212.md](docs/final_status_20261212.md) (matrix), [docs/m4_golden_review_pack.md](docs/m4_golden_review_pack.md) (human review pack), [docs/milestone_tracker.md](docs/milestone_tracker.md), [docs/milestone_checklist.md](docs/milestone_checklist.md) |
 | Architecture and demonstration | [docs/architecture.md](docs/architecture.md), [docs/demo_steps.md](docs/demo_steps.md) |
 | Evaluation | [docs/evaluation_report.md](docs/evaluation_report.md), [docs/m8_evaluation_design.md](docs/m8_evaluation_design.md) |
 | Security | [docs/m8_security_report.md](docs/m8_security_report.md); Phase 1 remediation (fixes and remaining limitations): [docs/phase1_security_remediation.md](docs/phase1_security_remediation.md) |

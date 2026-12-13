@@ -491,6 +491,7 @@ P3 = optional.
 ## Status of the gaps on 2026-12-13 (added after the completion pass; the audit above is unchanged)
 
 Local commits only; nothing pushed. Authoritative matrix: [final_status_20261212.md](final_status_20261212.md).
+Re-check of every checklist item and of these gaps after the paid runs: [independent_audit_20261213.md](independent_audit_20261213.md) (it supersedes the G15, G16 and G21 rows here).
 
 | Gap | Status | Evidence or reason |
 |---|---|---|
@@ -500,12 +501,12 @@ Local commits only; nothing pushed. Authoritative matrix: [final_status_20261212
 | G05 | PASS | User documentation committed |
 | G06 | PASS | Path redaction in committed evidence |
 | G07–G14 | PASS (local, offline) | Commits `cb072f3`–`5530864`; see the matrix |
-| G15 | PARTIAL | LLM-judge metric implemented and tested offline; **live run BLOCKED pending approval** (≈$0.02, cap $0.10) |
-| G16 | **BLOCKED: needs approval** | Paid M3 T1–T9 run with the corrected harness (≈$0.06, cap $0.20) |
+| G15 | PARTIAL | Live judge run 2026-12-13 (owner-approved): 19/20 judged, EV-011 provider 503 not retried, $0.009024 (`da1c21b`); the re-score after one change is not run (needs approval) |
+| G16 | PARTIAL | Paid M3 T1–T9 run 2026-12-13 (owner-approved): 8/9 PASS, T6 FAIL on the note label, $0.056852 (`51369ae`); product fix `6ed045b` offline 9/9, not reconfirmed live |
 | G17 | PASS (local, offline) | A1 evidence committed (`cb072f3`) |
 | G18, G19 | **BLOCKED** | Official rubric wording not available; not invented |
 | G20 | PASS | PDF ingestion evidence committed (`4914214`) |
-| G21 | **NOT STARTED: needs a human reviewer** | Golden-set human review |
+| G21 | **NOT STARTED: needs a human reviewer** | Review pack ready: `docs/m4_golden_review_pack.md` (`da1c21b`); decisions go into `docs/m4_golden_review_sheet.md` |
 | G22 | PASS | Status documents reconciled (`4aa1dac` and the validation commit of 2026-12-13) |
 | G23 | **PASS (local)** | Image built and the 11 checks run in Docker Desktop; full suite on Linux in a container: 5,735 passed, 0 failed, 0 errors. Not tested: another host, TLS, remote access |
 | G24 | PASS | AI4I 2020 dataset tracked byte for byte (`049d8c2`) |

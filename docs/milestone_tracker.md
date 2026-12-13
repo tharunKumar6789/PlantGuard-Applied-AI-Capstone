@@ -14,6 +14,8 @@ Git: HEAD `d7f369b` (2026-11-28), committed and pushed to the project repository
 
 > **Update 2026-12-13 (validation, local only).** Full test suite from fresh clones with no API key and no network: without the data package 4,670 passed, 0 failed, 0 errors (skips with reasons); with the data package 5,735 passed, 0 failed, 0 errors; on Linux in a container 5,735 passed, 0 failed, 0 errors. Two pre-existing defects found by the clean clones were fixed (test skip markers; a missing committed transcript). The Docker image was built and the 11 deployment checks were run. Evidence: `evaluation/reports/final_validation_20261213/`. The 32 paid live tests were not run.
 
+> **Update 2026-12-13, paid validations (owner-approved, $0.065876 of a $0.30 cap).** M3 T1–T9 on `gemini-flash-lite-latest`: 8/9 PASS, T6 FAIL on the note's label (fixed in `6ed045b`, offline 9/9, not yet reconfirmed live). M8 LLM judge on the 20 golden cases: 19 judged, 1 provider 503 not retried. Independent re-check of all 77 checklist items: 64 PASS, 2 PARTIAL (M3.C4, M8.C2), 11 BLOCKED (rubric wording), 0 FAIL (local; not officially reassessed): [independent_audit_20261213.md](independent_audit_20261213.md).
+
 ## Summary
 
 | Milestone | Status | Main open items |

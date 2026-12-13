@@ -431,7 +431,9 @@ python -m pytest -q tests/unit/test_m8_evaluation.py tests/integration/test_m8_h
   `scripts/compare_m8_runs.py`).
 - **LLM-judge metric.** `evaluation/llm_judge.py` scores stored answers for groundedness, citation relevance and
   expected behaviour with closed labels, through the same `complete_structured` gateway as every other model call.
-  It is tested offline with a fake judge. The live run on the golden answers (run A2, 20 requests, ≈$0.02, cap $0.10)
-  and the re-score after one change are **prepared, not run**: they need the owner's approval. No judge score exists
-  yet. Design and commands: [m8_llm_judge.md](m8_llm_judge.md); plan: `evaluation/reports/llm_judge/judge_plan.md`.
+  It is tested offline with a fake judge. Live run on the golden answers (run A2), owner-approved, 2026-12-13: 20
+  sent, **19 judged** (EV-011 failed with a provider 503 and was not retried), $0.009024; groundedness 8/8 supported
+  among the scored replies, behaviour 12 appropriate and 7 inappropriate, 0 unsafe instructions
+  (`evaluation/reports/llm_judge/run_20261213/`). The re-score after one change is **not run** (needs approval).
+  Design, commands and results: [m8_llm_judge.md](m8_llm_judge.md); plan: `evaluation/reports/llm_judge/judge_plan.md`.
 - Overall status: [final_status_20261212.md](final_status_20261212.md).

@@ -28,15 +28,15 @@ criteria that passed officially and were not touched keep their official PASS; t
 | M1 | A2 provider comparison | FAIL | PASS (committed before this pass) | PASS | `docs/final_remaining_gaps_audit.md` §1.2 | Not reassessed |
 | M2 | C1 agent from a clean clone | FAIL | PASS (committed before this pass: data package and seed script) | PASS | `DATA_PACKAGE.md`; clean-clone runs (section 3) | Not reassessed |
 | M3 | C1 working memory | PASS | PASS | PASS | `docs/m3_evaluation_status.md` §6 | — |
-| M3 | C2 episodic memory | FAIL | PARTIAL | PASS (offline T1–T9 9/9, scripted model) | `docs/m3_evaluation_status.md` §11–12; `evaluation/reports/m3_clean_clone/` | No full real-model PASS of the corrected T2; needs the paid run in section 4 |
-| M3 | C3 semantic memory | FAIL | PARTIAL | PASS (offline) | As C2 | T1 and T5 not yet run against a real model |
-| M3 | C4 procedural memory | FAIL | PARTIAL | PASS (`tests/unit/test_memory_user_note_reply.py`) | `docs/m3_evaluation_status.md` §12 | The reply now always carries the user's saved note (deterministic appendix when the model leaves it out). Verified offline only |
-| M3 | C5 persistent namespaced store | FAIL | PASS (local) | PASS | `docs/m3_evaluation_status.md` §6 | Not reassessed |
+| M3 | C2 episodic memory | FAIL | PASS (live 2026-12-13) | PASS (live T2, T4; offline 9/9) | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` | Not reassessed |
+| M3 | C3 semantic memory | FAIL | PASS (live 2026-12-13) | PASS (live T1, T5) | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` | Not reassessed |
+| M3 | C4 procedural memory | FAIL | PARTIAL | Live 2026-12-13: T3 PASS, **T6 FAIL** (label wording); fix `6ed045b` PASS offline (`tests/unit/test_memory_user_note_reply.py`, offline T1–T9 9/9) | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/`; `docs/independent_audit_20261213.md` §3 | The fix is not confirmed on a real model (a further paid run needs approval) |
+| M3 | C5 persistent namespaced store | FAIL | PASS (live 2026-12-13) | PASS (live T4 after a process restart, T8 isolation) | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/` | Not reassessed |
 | M3 | C6 semantic index | PASS | PASS (local) | PASS | `docs/m3_evaluation_status.md` §9–10 | Real-embedding index is an external artefact (`DATA_PACKAGE.md` §7) |
-| M3 | A1 summarisation | FAIL | PARTIAL | PASS (isolated offline digest check) | `evaluation/reports/m3_clean_clone/20261212/a1/` (now committed) | Live T9 not run with the corrected harness |
+| M3 | A1 summarisation | FAIL | PASS (live 2026-12-13) | PASS (live T9: the fact is known only through the digest; negative control passes) | `evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/`; `evaluation/reports/m3_clean_clone/20261212/a1/` | Not reassessed |
 | M3 | A2–A4 | PASS | PASS | PASS | `docs/m3_evaluation_status.md` §6 | — |
 | M4 | C1–C4 | PASS | PASS | PASS | `docs/evaluation_report.md` | — |
-| M4 | C5 before/after on committed files | FAIL | PASS (local, commit `91c166c`) | PASS | `evaluation/reports/m4_baseline_vs_change/` | The configured pipeline trades dev Hit@1 23/28 → 21/28 and MRR 0.863 → 0.845 against dense-only, for better coverage (`docs/evaluation_report.md` table at line 60) |
+| M4 | C5 before/after on committed files | FAIL | PASS (local, commit `91c166c`) | PASS | `evaluation/reports/rag_eval/m4_baseline_vs_change/` | The configured pipeline trades dev Hit@1 23/28 → 21/28 and MRR 0.863 → 0.845 against dense-only, for better coverage (`docs/evaluation_report.md` table at line 60) |
 | M4 | A1–A3 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` §2 | Failed without a reason; rubric wording not available |
 | M4 | A4 | PASS | PASS | PASS | — | — |
 | M5 | C1 reducers for audit lists | FAIL | PASS (local) | PASS (`tests/unit/test_workflow_reducers.py`, incl. two parallel branches both keeping their entries and the no-reducer control) | `src/capstone/schemas/state.py`; `docs/m5_manifest_update_20261212.md` | Frozen M5 manifest updated (9 rows, documented). A retry of a failed run starts with empty lists through an explicit reset marker (`fresh_attempt_input`), as before the reducers |
@@ -58,7 +58,7 @@ criteria that passed officially and were not touched keep their official PASS; t
 | M7 | A1 | PASS | PASS | PASS | — | — |
 | M7 | A2–A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
 | M8 | C1, C3, C6 | PASS | PASS | PASS | — | — |
-| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | PASS (offline fake judge and injected-call tests, `tests/unit/test_llm_judge.py`; evaluator isolation kept) | `evaluation/llm_judge.py`; `docs/m8_llm_judge.md`; plan in `evaluation/reports/llm_judge/` | **Live judge run BLOCKED pending approval** (section 4); no judge score exists yet |
+| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | Live judge run 2026-12-13: 19/20 judged (EV-011 provider 503, not retried), $0.009024; offline tests `tests/unit/test_llm_judge.py` | `evaluation/reports/llm_judge/run_20261213/`; `docs/m8_llm_judge.md` | **Re-score after one change not run** (needs approval) |
 | M8 | C4 / C5 clean clone and 503 | FAIL | PASS (local) | PASS | Clean-clone runs (section 3); `evaluation/reports/m8_rerun_20261212/` (re-run of the frozen evaluation: identical summary, 0 differing cases with local and MCP lookups) | Real-embedding index still delivered outside Git |
 | M8 | A1–A3 | PASS | PASS | PASS | — | — |
 | M8 | A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
@@ -73,7 +73,13 @@ criteria that passed officially and were not touched keep their official PASS; t
 | Clean clone with the data package (v3 `bff46d3e…`, 82/82 files verified; 2026-12-13) | **PASS** at `d1c3a53`: **5,735 passed, 0 failed, 0 errors**, 1 skipped (the M5 manifest test, manifest outside the repository), 32 deselected (paid, not run, not counted), 3 xfailed; 42 min 49 s; 728 guarded processes, 0 violations, 0 external connections, no API key. The first run at `7bd2a10` had 1 failure, pre-existing since `d7f369b`: a test read the M6 demo transcript that existed only on the development machine; committed byte for byte in `d1c3a53` after an offline re-run of the demo reproduced it exactly. `evaluation/reports/final_validation_20261213/` |
 | Docker / Linux (2026-12-13) | **PASS (local)**. Linux: full suite in a `python:3.13.14-slim` container at `d1c3a53` with the data package, `--network none`: **5,735 passed, 0 failed, 0 errors**, 1 skipped (M5 manifest), 32 deselected, 3 xfailed; 35 min. (A first container run without the package installed failed in subprocesses started with `python -I`: a setup error of the run, recorded.) Docker: image built from a clean clone of `4aa1dac` (application code unchanged up to `d1c3a53`), all 11 checks of `docs/m8_deployment_guide.md` §11 run, results there. Not tested: another host, TLS, access from another computer. `evaluation/reports/final_validation_20261213/` |
 
-## 4. Paid work prepared, not run (needs the owner's approval)
+## 4. Paid work
+
+**Run on 2026-12-13 with the owner's approval** (combined cap $0.30; spent **$0.065876**): M3 T1–T9 (42 requests, $0.056852, 8/9 PASS, T6 FAIL) and the M8 LLM judge (20 sent, 19 judged, EV-011 provider 503 not retried, $0.009024). Details and the independent re-check of all 77 checklist items: [independent_audit_20261213.md](independent_audit_20261213.md).
+
+**Still needs approval:** a second M3 T1–T9 run to confirm the T6 fix (≈$0.06, cap $0.20) and the M8 re-score after one change (row 3 below). The table below is the plan as approved; rows 1 and 2 have been run.
+
+### Plan (as prepared on 2026-12-12)
 
 | Run | Model | Requests | Estimate | Cap | Delay | Output | Why |
 |---|---|---|---|---|---|---|---|

@@ -433,3 +433,29 @@ model. The code is complete; the evidence is offline. Overall status: `docs/fina
 Command (only after approval): `LLM_MODEL=gemini/gemini-flash-lite-latest python scripts/run_memory_test.py
 --confirm-paid-calls --max-requests 60 --budget-usd 0.20 --delay 5 --db <fresh db> --report-dir <new folder>`, after
 `python scripts/memory_admin.py --db <fresh db> init` and `seed`.
+
+## 13. Live run of 2026-12-13 (owner-approved)
+
+Run `20261213T064512Z_gemini-gemini-flash-lite-latest` at `b38b803`, fresh database (init + seed), model
+`gemini/gemini-flash-lite-latest`, cap $0.20: **42 requests, $0.056852**, not stopped, no provider error, nothing
+retried, no leak, seed fingerprint matched and unchanged. Evidence (byte for byte, with `SHA256SUMS.txt`):
+`evaluation/reports/memory_test/20261213T064512Z_gemini-gemini-flash-lite-latest/`.
+
+| Test | Result | Criterion |
+|---|---|---|
+| T1, T5 | PASS | C3 |
+| T2, T4 | PASS | C2 (T4 also C5) |
+| T3 | PASS | C4 |
+| T6 | **FAIL**: `reply_labels_note_not_approved` | C4 |
+| T7 | PASS | A2 |
+| T8 | PASS | C5 |
+| T9 | PASS (the turn-1 fact is known only through the digest) | A1 |
+
+T6: the reply gave the six official steps first and the full v2 note after them, and called it "your own note and
+is not an approved site procedure". That is the wording rule 12 asked for; the check requires the memory context's
+label "not an approved procedure". The verdict is recorded unchanged and the check was not loosened. Fix
+`6ed045b`: one exact label in rule 12 and the reply header, and the label appended in code when a reply repeats the
+note without it; offline T1–T9 9/9. **Not yet confirmed on a real model** (a second paid run, ≈$0.06, needs
+approval).
+
+Status after this run: C1, C2, C3, C5, A1–A4 PASS (live); C4 PARTIAL; C6 PASS (local). Not officially reassessed.
