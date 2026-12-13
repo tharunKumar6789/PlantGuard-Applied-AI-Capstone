@@ -125,5 +125,5 @@ Evidence (byte for byte, `SHA256SUMS.txt`): `evaluation/reports/llm_judge/run_20
 combination.
 
 **Re-score after one change (2026-12-13, owner-approved):** dev runs A1-main (hybrid + rerank) and A1-cmp
-(dense-only). A1-cmp 36/36 judged; A1-main 10/36 (provider 503s in four parts, none retried automatically). On the
-10 shared cases the two runs score identically. Incomplete: `evaluation/reports/llm_judge/rescore_20261213/README.md`.
+(dense-only). Both 36/36 judged (provider 503s completed by separate parts, all kept). Behaviour appropriate:
+baseline 33/36, dense-only 29/36; groundedness 18/18 in both; 0 unsafe. Details: `evaluation/reports/llm_judge/rescore_20261213/README.md`.

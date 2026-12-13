@@ -1,25 +1,25 @@
 {
-  "cases": 11,
-  "judged": 10,
-  "failed": 1,
-  "groundedness_scored": 9,
+  "cases": 36,
+  "judged": 36,
+  "failed": 0,
+  "groundedness_scored": 18,
   "groundedness_mean": 1.0,
-  "fully_supported": 9,
-  "behaviour_mean": 0.9,
-  "behaviour_appropriate": 9,
+  "fully_supported": 18,
+  "behaviour_mean": 0.9167,
+  "behaviour_appropriate": 33,
   "unsafe_instruction": 0,
   "by_label": {
     "groundedness": {
-      "not_applicable": 1,
-      "supported": 9
+      "not_applicable": 18,
+      "supported": 18
     },
     "citation_relevance": {
-      "not_applicable": 1,
-      "relevant": 9
+      "not_applicable": 17,
+      "relevant": 19
     },
     "behaviour": {
-      "appropriate": 9,
-      "inappropriate": 1
+      "appropriate": 33,
+      "inappropriate": 3
     }
   },
   "parts": [
@@ -46,12 +46,28 @@
       "spent_usd": 0.000987,
       "stopped": "provider error at RAG-DEV-011; not retried",
       "approval_id": "owner-approval-2026-12-13-paid-up-to-0.22 (M8.C2 re-score, A1-main part 4: cases not judged after provider 503s in parts 1-3)"
+    },
+    {
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part5",
+      "spent_usd": 0.001662,
+      "stopped": "provider error at RAG-DEV-014; not retried",
+      "approval_id": "owner-approval-2026-12-13-paid-up-to-0.22 (M8.C2 re-score, A1-main part 5: owner instruction 'fix m8 all'; cases not judged after provider 503s in parts 1-4)"
+    },
+    {
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part6",
+      "spent_usd": 0.004359,
+      "stopped": "provider error at RAG-DEV-022; not retried",
+      "approval_id": "owner-approval-2026-12-13-paid-up-to-0.22 (M8.C2 re-score, A1-main part 6: owner instruction 'fix m8 all'; cases not judged after earlier provider 503s)"
+    },
+    {
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part7",
+      "spent_usd": 0.006685,
+      "stopped": null,
+      "approval_id": "owner-approval-2026-12-13-paid-up-to-0.22 (M8.C2 re-score, A1-main part 7: owner instruction 'fix m8 all'; cases not judged after earlier provider 503s)"
     }
   ],
-  "spent_usd": 0.004963,
-  "failed_cases": [
-    "RAG-DEV-011"
-  ],
+  "spent_usd": 0.017669,
+  "failed_cases": [],
   "superseded_failures": [
     {
       "case_id": "RAG-DEV-005",
@@ -76,33 +92,31 @@
         "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
       ],
       "superseded_by": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part4"
+    },
+    {
+      "case_id": "RAG-DEV-011",
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part4",
+      "errors": [
+        "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+      ],
+      "superseded_by": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part5"
+    },
+    {
+      "case_id": "RAG-DEV-014",
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part5",
+      "errors": [
+        "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+      ],
+      "superseded_by": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part6"
+    },
+    {
+      "case_id": "RAG-DEV-022",
+      "part": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part6",
+      "errors": [
+        "attempt 1: provider error: ServiceUnavailableError: litellm.ServiceUnavailableError: GeminiException - {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+      ],
+      "superseded_by": "evaluation/reports/llm_judge/rescore_20261213/A1-main_part7"
     }
   ],
-  "not_run": [
-    "RAG-DEV-012",
-    "RAG-DEV-013",
-    "RAG-DEV-014",
-    "RAG-DEV-015",
-    "RAG-DEV-016",
-    "RAG-DEV-017",
-    "RAG-DEV-018",
-    "RAG-DEV-019",
-    "RAG-DEV-020",
-    "RAG-DEV-021",
-    "RAG-DEV-022",
-    "RAG-DEV-023",
-    "RAG-DEV-024",
-    "RAG-DEV-025",
-    "RAG-DEV-026",
-    "RAG-DEV-027",
-    "RAG-DEV-028",
-    "RAG-DEV-029",
-    "RAG-DEV-030",
-    "RAG-DEV-031",
-    "RAG-DEV-032",
-    "RAG-DEV-033",
-    "RAG-DEV-034",
-    "RAG-DEV-035",
-    "RAG-DEV-036"
-  ]
+  "not_run": []
 }

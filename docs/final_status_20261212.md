@@ -58,7 +58,7 @@ criteria that passed officially and were not touched keep their official PASS; t
 | M7 | A1 | PASS | PASS | PASS | — | — |
 | M7 | A2–A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
 | M8 | C1, C3, C6 | PASS | PASS | PASS | — | — |
-| M8 | C2 LLM-judge metric on a live run | FAIL | PARTIAL | Live judge run 2026-12-13: 20/20 judged (EV-011: provider 503 in part 1, judged by a separate call in part 3), $0.009507; offline tests `tests/unit/test_llm_judge.py` | `evaluation/reports/llm_judge/run_20261213/`; `docs/m8_llm_judge.md` | **Re-score after one change not run** (needs approval) |
+| M8 | C2 LLM-judge metric on a live run | FAIL | PASS (live 2026-12-13) | Live judge run: 20/20 judged; re-score after one change: baseline and dense-only each 36/36 (behaviour appropriate 33/36 → 29/36); offline tests `tests/unit/test_llm_judge.py` | `evaluation/reports/llm_judge/run_20261213/`, `evaluation/reports/llm_judge/rescore_20261213/`; `docs/m8_llm_judge.md` | — |
 | M8 | C4 / C5 clean clone and 503 | FAIL | PASS (local) | PASS | Clean-clone runs (section 3); `evaluation/reports/m8_rerun_20261212/` (re-run of the frozen evaluation: identical summary, 0 differing cases with local and MCP lookups) | Real-embedding index still delivered outside Git |
 | M8 | A1–A3 | PASS | PASS | PASS | — | — |
 | M8 | A4 | FAIL | BLOCKED | — | `docs/final_remaining_gaps_audit.md` G19 | Failed without a reason; rubric wording not available |
@@ -77,7 +77,7 @@ criteria that passed officially and were not touched keep their official PASS; t
 
 **Run on 2026-12-13 with the owner's approval** (combined cap $0.30; spent **$0.066359**): M3 T1–T9 (42 requests, $0.056852, 8/9 PASS, T6 FAIL) and the M8 LLM judge (20/20 judged in three parts; EV-011 hit a provider 503 in part 1 and was judged by one separate call in part 3; $0.009507). Details and the independent re-check of all 77 checklist items: [independent_audit_20261213.md](independent_audit_20261213.md).
 
-**Second round, same day (owner approval of up to $0.22, spent $0.138425; day total $0.204784):** two more M3 T1–T9 runs (T6 fix confirmed live; run 3 T1–T7, T9 PASS, T8 INCONCLUSIVE without a leak) and the M8 re-score (dense-only 36/36, baseline 10/36 after provider 503s); details in `independent_audit_20261213.md` §10. **Still open:** the rest of the A1-main re-score (≈26 judge calls, ≈$0.013, needs approval). The table below is the plan as approved on 2026-12-12.
+**Second round, same day (owner approval of up to $0.22):** two more M3 T1–T9 runs (T6 fix confirmed live; run 3 T1–T7, T9 PASS, T8 INCONCLUSIVE without a leak) and the M8 re-score after one change; details in `independent_audit_20261213.md` §10. The re-score was completed later (both runs 36/36; behaviour appropriate 33/36 → 29/36); round total $0.151131, day total $0.217490. The table below is the plan as approved on 2026-12-12.
 
 ### Plan (as prepared on 2026-12-12)
 

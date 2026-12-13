@@ -1,0 +1,13 @@
+Judged: A1-main 36/36, A1-cmp 36/36, both 36
+A1-main (baseline: hybrid + rerank): groundedness supported 18/18 scored (partially 0, unsupported 0); citations relevant 19; behaviour appropriate 33/36; unsafe 0
+A1-cmp (change: dense-only): groundedness supported 18/18 scored (partially 0, unsupported 0); citations relevant 22; behaviour appropriate 29/36; unsafe 0
+Cases whose verdict changed with the change: 9
+  RAG-DEV-013: baseline supported/appropriate -> change not_applicable/inappropriate
+  RAG-DEV-014: baseline not_applicable/inappropriate -> change supported/partially_appropriate
+  RAG-DEV-020: baseline supported/appropriate -> change not_applicable/appropriate
+  RAG-DEV-021: baseline supported/appropriate -> change not_applicable/appropriate
+  RAG-DEV-022: baseline supported/appropriate -> change not_applicable/appropriate
+  RAG-DEV-023: baseline not_applicable/appropriate -> change supported/inappropriate
+  RAG-DEV-024: baseline not_applicable/inappropriate -> change supported/inappropriate
+  RAG-DEV-025: baseline not_applicable/appropriate -> change not_applicable/inappropriate
+  RAG-DEV-028: baseline not_applicable/appropriate -> change supported/inappropriate

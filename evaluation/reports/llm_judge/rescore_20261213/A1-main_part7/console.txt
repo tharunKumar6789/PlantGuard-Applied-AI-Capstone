@@ -1,0 +1,32 @@
+18:08:51
+18:08:55 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-022: ok=True cost=0.0004401
+18:09:56 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-023: ok=True cost=0.000387
+18:10:57 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-024: ok=True cost=0.0004706
+18:11:58 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-025: ok=True cost=0.0004176
+18:12:59 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-026: ok=True cost=0.0005283999999999999
+18:14:00 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-027: ok=True cost=0.0007158
+18:15:01 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-028: ok=True cost=0.0004009
+18:16:01 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-029: ok=True cost=0.00039630000000000004
+18:17:02 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-030: ok=True cost=0.0004216
+18:18:03 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-031: ok=True cost=0.00038290000000000004
+18:19:04 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-032: ok=True cost=0.00037569999999999997
+18:20:06 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-033: ok=True cost=0.0004344
+18:21:07 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-034: ok=True cost=0.0003838
+18:22:07 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-035: ok=True cost=0.0004089
+18:23:08 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+RAG-DEV-036: ok=True cost=0.0005212
+exit=0

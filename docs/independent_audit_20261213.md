@@ -148,7 +148,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | Item | Official | Local | Evidence checked | Note |
 |---|---|---|---|---|
 | C1, C3, C6 | ✓ | PASS | `evaluation/reports/m8_final/` | Unchanged |
-| C2 LLM judge on a live run, re-score after one change | ✗ | **PARTIAL** | Live judge run (section 3): 20/20 judged. Re-score (section 10): dense-only run A1-cmp 36/36 judged; baseline A1-main only 10/36 (provider 503s in four parts) | The like-for-like comparison covers 10 cases only (identical results); A1-main needs ≈26 more judge calls (≈$0.013) |
+| C2 LLM judge on a live run, re-score after one change | ✗ | PASS | Live judge run (section 3): 20/20 judged. Re-score after one change (section 10): baseline hybrid + rerank and dense-only, each 36/36 judged; behaviour appropriate 33/36 → 29/36, groundedness 18/18 both | Provider 503s were completed by separate parts, all kept |
 | C4 clean-clone reproducibility | ✗ | PASS | Section 4; `evaluation/reports/final_validation_20261213/` | Real-embedding index still from the package |
 | C5 POST /runs without data | ✗ | PASS | 503 `runtime_data_unavailable` with a reason (`tests/integration/test_api.py`, `test_api_missing_data_offline.py`; Docker step 5) | — |
 | A1–A3 | ✓ | PASS | Docker deployment verified locally (11 checks) | — |
@@ -164,8 +164,7 @@ Official = the PDF's ✓/✗. Local = this audit's status.
 | FAIL | 0 | — |
 | NOT STARTED | 0 | — |
 
-Every core item (C1–C6) of every milestone is PASS locally except M8.C2 (PARTIAL: the re-score baseline is judged on
-10 of 36 cases; M3.C4 became PASS in section 10). No level is claimed: the level rule is not published.
+Every core item (C1–C6) of every milestone is PASS locally (M3.C4 and M8.C2 became PASS in section 10). No level is claimed: the level rule is not published.
 
 ## 6. What looks complete in documentation but is weaker in evidence
 
@@ -193,7 +192,7 @@ Every core item (C1–C6) of every milestone is PASS locally except M8.C2 (PARTI
 | G05 user documentation | PASS | committed |
 | G06 path redaction | PASS | committed evidence scanned |
 | G07–G14 feedback items M3–M8 | PASS (local) | commits `cb072f3`–`5530864` |
-| G15 live LLM judge | PARTIAL | Live run done (20/20); re-score run, but the baseline is judged on 10/36 cases only (provider 503s) |
+| G15 live LLM judge | PASS | Live run 20/20; re-score after one change 36/36 on both runs (section 10) |
 | G16 paid M3 run | PASS | Three live runs (section 3 and 10); T6 fix confirmed live; T8 isolation held in every run (run 3 INCONCLUSIVE only because the guardrail replaced two replies) |
 | G17 A1 evidence | PASS | live T9 2026-12-13 and `cb072f3` |
 | G18, G19 rubric wording | BLOCKED | Not available |
@@ -239,9 +238,9 @@ no outgoing network (Windows: scratch harness with a socket and path guard; Linu
 |---|---|---|---|---|
 | M3 T1–T9, run 2 (code `3cdaa8b`) | 42 | $0.056987 | **T6 PASS** (fix confirmed); T2–T5, T7, T9 PASS; **T1 INCONCLUSIVE, T8 FAIL**: user B, with no memory recalled and nothing of user A sent, got the model's invented "You mentioned that P-101 is a critical asset" | `evaluation/reports/memory_test/20261213T101237Z_gemini-gemini-flash-lite-latest/` |
 | M3 T1–T9, run 3 (code `24d09de`, new output check) | 43 | $0.058394 | **T1–T7 and T9 PASS; T8 INCONCLUSIVE**: no leak in any request or reply of user B; two of B's replies were replaced by the guardrail, and a fallback is never counted as proof of isolation | `evaluation/reports/memory_test/20261213T102337Z_gemini-gemini-flash-lite-latest/` |
-| M8 re-score after one change (dev A1-main vs A1-cmp) | 50 sent | $0.023044 | A1-cmp 36/36 judged; A1-main 10/36 (one 503 in each of four parts, not retried automatically). On the 10 shared cases the two runs score identically | `evaluation/reports/llm_judge/rescore_20261213/README.md` |
+| M8 re-score after one change (dev A1-main vs A1-cmp) | 80 sent | $0.035750 | Both runs 36/36 judged (provider 503s completed by separate, deliberate parts; every 503 kept). Behaviour appropriate: baseline 33/36, dense-only 29/36; groundedness 18/18 both; 0 unsafe | `evaluation/reports/llm_judge/rescore_20261213/README.md` |
 
-Total of this round: **$0.138425**; the day's paid total **$0.204784** of the $0.30 combined cap.
+Total of this round: **$0.151131**; the day's paid total **$0.217490** of the $0.30 combined cap.
 
 The fix between runs 2 and 3 (`24d09de`): a new output check replaces a reply that attributes content to the user
 ("you mentioned / told me / said …") when that content is not in the user's own messages, the recalled memory or the
@@ -249,4 +248,4 @@ tool results. Unit tests `tests/unit/test_output_user_attribution.py`; offline T
 
 Status changes: **M3.C4 PARTIAL → PASS** (T6 confirmed on the real model). M3.C5 stays PASS (T4 PASS in all runs; T8
 PASS in run 1, isolation held in runs 2 and 3; the run-2 FAIL was a model-invented attribution, now guarded). **M8.C2
-stays PARTIAL** (the baseline of the re-score is incomplete). Totals: **65 PASS, 1 PARTIAL (M8.C2), 11 BLOCKED, 0 FAIL.**
+PARTIAL → PASS** (re-score after one change complete). Totals: **66 PASS, 0 PARTIAL, 11 BLOCKED, 0 FAIL.**
