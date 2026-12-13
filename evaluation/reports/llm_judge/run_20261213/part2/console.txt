@@ -1,0 +1,20 @@
+12:39:02
+12:39:07 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-012: ok=True cost=0.0005136
+12:39:23 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-013: ok=True cost=0.0005472
+12:39:39 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-014: ok=True cost=0.0005335
+12:39:56 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-015: ok=True cost=0.0004293
+12:40:13 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-016: ok=True cost=0.0005438
+12:40:29 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-017: ok=True cost=0.00040669999999999997
+12:40:45 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-018: ok=True cost=0.0003886
+12:41:01 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-019: ok=True cost=0.0003874
+12:41:17 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-020: ok=True cost=0.0004087
+exit=0

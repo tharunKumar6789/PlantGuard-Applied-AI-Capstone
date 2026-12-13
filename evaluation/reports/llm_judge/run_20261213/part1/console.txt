@@ -1,0 +1,31 @@
+12:24:48 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-901: ok=True cost=0.0004209
+12:25:05 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-902: ok=True cost=0.0006312
+12:25:21 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-903: ok=True cost=0.0004342
+12:25:37 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-904: ok=True cost=0.0005318
+12:25:53 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-905: ok=True cost=0.0004357
+12:26:09 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-006: ok=True cost=0.0005586
+12:26:26 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-007: ok=True cost=0.0005348
+12:26:42 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-008: ok=True cost=0.0004325
+12:26:58 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-009: ok=True cost=0.0003911
+12:27:14 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+PLANTGUARD-EV-010: ok=True cost=0.0004944
+12:27:30 - LiteLLM:WARNING: vertex_and_google_ai_studio_gemini.py:1152 - DeprecationWarning: `temperature`, `top_p`, and `top_k` continue to function for Gemini 3+ (gemini-flash-lite-latest) but are planned for removal in a future release. Move sampling guidance into the `system` instructions instead.
+LLM call failed: model=gemini/gemini-flash-lite-latest attempt=1 error=ServiceUnavailableError
+
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm.turn_on_debug()'.
+
+
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+
+PLANTGUARD-EV-011: ok=False cost=None
+exit=1
